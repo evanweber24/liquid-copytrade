@@ -147,10 +147,14 @@ liq[["name", "passes", "score", "return_30d", "return_90d", "sharpe_90d", "drawd
 md("""
 ## 7. Paper trading (simulated $500)
 
-The daily job turns strong signals into simulated trades: it enters only when 4+ top traders hold a market and 75%+ agree, at 3x, with up to 3 positions that don't move together, a stop-loss at 5% of margin, and fees, slippage and funding included. No real orders are placed.
+The daily job turns strong signals into simulated trades: it enters only when 4+ top traders hold a market and 75%+ agree, at 3x, with up to 3 positions that don't move together. It runs every morning, and a quick checker re-reads the top traders' positions every 15 minutes,, a stop-loss at 5% of margin, and fees, slippage and funding included. No real orders are placed.
 """)
 code("""
-p = paper.load_paper(str(DB))
+try:
+    PAPER = data.fetch_latest(pathlib.Path.cwd().parent / "data" / "paper.sqlite", asset="paper.sqlite.gz", max_age_hours=0.25)
+except RuntimeError as e:
+    print(e); PAPER = pathlib.Path.cwd().parent / "data" / "paper.sqlite"
+p = paper.load_paper(str(PAPER))
 eq = p["equity"]
 if len(eq):
     fig, ax = plt.subplots()

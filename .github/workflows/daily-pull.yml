@@ -60,19 +60,6 @@ jobs:
           if [ -n "${{ inputs.limit_wallets }}" ]; then ARGS="--limit-wallets ${{ inputs.limit_wallets }}"; fi
           python -m lcr.collect --db "$DB" $ARGS
 
-      - name: Paper trade (simulated only)
-        run: python -m lcr.paper --db "$DB"
-
-      - name: Write vault notes
-        run: |
-          python -m lcr.vault --db "$DB" --vault vault
-          git config user.name "liquid-copytrade bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vault/Data
-          if git diff --cached --quiet; then echo "no vault changes"; exit 0; fi
-          git commit -m "Vault: data notes for $(date -u +%F)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
-
       - name: Upload database
         if: always()
         run: |
@@ -93,9 +80,50 @@ jobs:
           {
             echo "### Last run"
             sqlite3 -header -markdown "$DB" "SELECT run_id, datetime(started_ms/1000,'unixepoch') AS started, leaderboard_rows, pool_size, tracked, errors FROM runs ORDER BY run_id DESC LIMIT 1;"
-            echo; echo "### Paper account"
-            sqlite3 -header -markdown "$DB" "SELECT datetime(ts_ms/1000,'unixepoch') AS at, ROUND(equity,2) AS equity, open_positions FROM paper_equity ORDER BY ts_ms DESC LIMIT 1;" || true
-            sqlite3 -header -markdown "$DB" "SELECT coin, side, holders, action, reason FROM paper_decisions WHERE ts_ms=(SELECT MAX(ts_ms) FROM paper_decisions);" || true
             echo; echo "### Table sizes"
             sqlite3 -header -markdown "$DB" "SELECT 'fills' t, COUNT(*) n FROM fills UNION ALL SELECT 'position_snapshots', COUNT(*) FROM position_snapshots UNION ALL SELECT 'wallets', COUNT(*) FROM wallets UNION ALL SELECT 'leaderboard_snapshots', COUNT(*) FROM leaderboard_snapshots UNION ALL SELECT 'portfolio_history', COUNT(*) FROM portfolio_history;"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  paper:
+    # Paper trading and vault notes. Shares the "paper" group with the 15-minute checker
+    # so the two never write the paper account at the same time.
+    needs: pull
+    if: always() && needs.pull.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: paper
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - name: Download databases
+        run: |
+          mkdir -p data
+          gh release download "$RELEASE_TAG" -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
+          gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data && gunzip -f data/paper.sqlite.gz || echo "no paper account yet"
+      - name: Paper trade (simulated only)
+        run: python -m lcr.paper --db "$DB" --paper-db data/paper.sqlite
+      - name: Upload paper account
+        run: |
+          gzip -kf data/paper.sqlite
+          gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
+      - name: Write vault notes
+        run: |
+          python -m lcr.vault --db "$DB" --vault vault --paper-db data/paper.sqlite
+          git config user.name "liquid-copytrade bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vault/Data
+          if git diff --cached --quiet; then echo "no vault changes"; exit 0; fi
+          git commit -m "Vault: data notes for $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - name: Summary
+        run: |
+          {
+            echo "### Paper account"
+            sqlite3 -header -markdown data/paper.sqlite "SELECT datetime(ts_ms/1000,'unixepoch') AS at, ROUND(equity,2) AS equity, open_positions FROM paper_equity ORDER BY ts_ms DESC LIMIT 1;"
+            sqlite3 -header -markdown data/paper.sqlite "SELECT coin, side, holders, action, reason FROM paper_decisions WHERE ts_ms=(SELECT MAX(ts_ms) FROM paper_decisions);"
           } >> "$GITHUB_STEP_SUMMARY"

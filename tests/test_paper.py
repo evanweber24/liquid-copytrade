@@ -113,3 +113,47 @@ def test_consensus_ignores_high_leverage_holders():
     c = scoring.consensus(scored, pos).set_index("coin")
     assert c.loc["BTC", "traders"] == 2 and not c.loc["BTC", "signal"]
     assert scoring.consensus(scored, pos, max_holder_leverage=None).set_index("coin").loc["BTC", "traders"] == 4
+
+
+class WatchClient(FakeClient):
+    """Positions for the watchlist, flat prices, no stop hit."""
+    def __init__(self, positions):
+        super().__init__(high=100.5)
+        self.positions = positions
+
+    def clearinghouse_state(self, user, dex=""):
+        if dex:
+            return {"marginSummary": {"accountValue": "0", "totalNtlPos": "0"}, "assetPositions": []}
+        coin, szi = self.positions[user]
+        return {"marginSummary": {"accountValue": "10000", "totalNtlPos": "20000"},
+                "assetPositions": [{"position": {"coin": coin, "szi": str(szi), "positionValue": "20000",
+                                                 "leverage": {"value": 5}}}]}
+
+    def meta_and_asset_ctxs(self, dex=""):
+        return ([{"name": "BTC"}], [{"markPx": "100", "funding": "0"}]) if not dex else ([], [])
+
+    def candles(self, coin, interval, start, end):
+        step = 86_400_000 if interval == "1d" else 60_000
+        n = 40 if interval == "1d" else 5
+        return [{"t": start + i * step, "o": 100, "h": 100.5, "l": 99.5, "c": 100 + (i % 3)} for i in range(n)]
+
+
+def test_watch_trades_on_fresh_positions_of_watchlist(tmp_path):
+    db = str(tmp_path / "paper.sqlite")
+    conn = paper.connect(db)
+    addrs = ["a", "b", "c", "d", "e"]
+    conn.executemany("INSERT INTO watchlist VALUES (?,?,?,?)", [(NOW - DAY, a, 90 - i, 2.0) for i, a in enumerate(addrs)])
+    conn.commit(); conn.close()
+    # 4 of 5 short BTC now: clears the 4-holder, 75% bar
+    pos = {"a": ("BTC", -1), "b": ("BTC", -1), "c": ("BTC", -1), "d": ("BTC", -1), "e": ("BTC", 1)}
+    s = paper.watch(db, WatchClient(pos), now_ms=NOW)
+    assert s["opened"] == ["BTC"]
+    # 15 minutes later they've mostly closed: the trade closes, and only opens/closes are logged
+    pos = {a: ("BTC", 0) for a in addrs}
+    s = paper.watch(db, WatchClient(pos), now_ms=NOW + 15 * 60_000)
+    assert s["closed"] == ["BTC"]
+    d = paper.load_paper(db)["decisions"]
+    assert set(d.action) == {"open", "close"}
+    # and it can't jump straight back in
+    pos = {"a": ("BTC", -1), "b": ("BTC", -1), "c": ("BTC", -1), "d": ("BTC", -1), "e": ("BTC", -1)}
+    assert paper.watch(db, WatchClient(pos), now_ms=NOW + 30 * 60_000)["opened"] == []

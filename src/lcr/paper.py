@@ -11,7 +11,12 @@ Each run:
      current equity, skipping markets that move with one already held.
   4. Log equity and every decision, including the reason for skipping a signal.
 
-Run:  python -m lcr.paper --db data/hl.sqlite
+The paper account lives in its own small file (data/paper.sqlite) so the
+15-minute checker (`lcr.paper --watch`) can run without the big database:
+it re-reads only the watchlisted traders' open positions.
+
+Run:  python -m lcr.paper --db data/hl.sqlite --paper-db data/paper.sqlite   (daily, after collect)
+      python -m lcr.paper --watch --paper-db data/paper.sqlite              (every 15 minutes)
 """
 
 from __future__ import annotations
@@ -53,6 +58,11 @@ CREATE TABLE IF NOT EXISTS paper_trades (
 CREATE TABLE IF NOT EXISTS paper_equity (
     ts_ms INTEGER PRIMARY KEY, equity REAL, realized REAL, unrealized REAL, open_positions INTEGER
 );
+-- Who to watch between daily runs: the top passers from the last daily scoring.
+CREATE TABLE IF NOT EXISTS watchlist (
+    asof_ms INTEGER NOT NULL, address TEXT NOT NULL, score REAL, effective_leverage REAL,
+    PRIMARY KEY (asof_ms, address)
+);
 CREATE TABLE IF NOT EXISTS paper_decisions (
     ts_ms INTEGER NOT NULL, coin TEXT NOT NULL, side TEXT, holders INTEGER, agreement REAL,
     action TEXT NOT NULL, reason TEXT
@@ -77,6 +87,8 @@ class PaperRules:
     max_correlation: float = 0.7           # skip a market whose daily returns track an open one this closely
     correlation_days: int = 30
     cooldown_days: int = 3                 # no re-entry into a market for this long after a stop-out
+    reentry_wait_hours: int = 24           # ...and this long after any other close, so a flickering
+                                           # consensus can't churn in and out every 15 minutes
     consensus_top_n: int = 25
     max_holder_leverage: float = 7.0
 
@@ -164,30 +176,38 @@ def close_trade(conn, t, px, now_ms, reason, rules):
 
 
 def check_stops_and_funding(conn, client, now_ms, rules) -> list[tuple]:
-    """Walk hourly candles since each open trade was last checked."""
+    """For each open trade, walk the candles since it was last checked (1-minute candles
+    for gaps up to 3 days, hourly beyond) for a stop hit, and settle hourly funding."""
     closed = []
     for t in open_trades(conn).itertuples():
         since = int(t.funding_through_ms or t.opened_ms)
+        step = 60_000 if now_ms - since <= 3 * DAY_MS else HOUR_MS
         try:
-            candles = client.candles(t.coin, "1h", since, now_ms)
-            funding = client.funding_history(t.coin, since, now_ms)
+            candles = client.candles(t.coin, "1m" if step == 60_000 else "1h", since, now_ms)
+            funding = client.funding_history(t.coin, since + 1, now_ms)
         except Exception as e:
             log.warning("stop/funding check %s failed: %s", t.coin, e)
             continue
-        rates = {int(f["time"]) // HOUR_MS: float(f["fundingRate"]) for f in funding}
-        paid, stop_hit = 0.0, None
-        for c in sorted(candles, key=lambda c: int(c["t"])):
-            ct = int(c["t"])
-            if ct + HOUR_MS <= since:
+        candles = sorted((c for c in candles if int(c["t"]) >= since - step + 1), key=lambda c: int(c["t"]))
+        stop_hit = None
+        for c in candles:
+            if int(c["t"]) < since:          # candle straddles the last check: only its close is new
                 continue
-            hi, lo, close = float(c["h"]), float(c["l"]), float(c["c"])
+            hi, lo = float(c["h"]), float(c["l"])
             if (t.side == "long" and lo <= t.stop_px) or (t.side == "short" and hi >= t.stop_px):
-                stop_hit = ct + HOUR_MS
+                stop_hit = int(c["t"]) + step
                 break
-            # Longs pay positive funding, shorts receive it.
-            paid += -_sign(t.side) * rates.get(ct // HOUR_MS + 1, 0.0) * close * t.size
+        end = stop_hit or now_ms
+        closes = [(int(c["t"]) + step, float(c["c"])) for c in candles]
+        paid = 0.0
+        for f in funding:
+            ft = int(f["time"])
+            if since < ft <= end:
+                px = next((p for ct, p in reversed(closes) if ct <= ft), t.entry_px)
+                # Longs pay positive funding, shorts receive it.
+                paid += -_sign(t.side) * float(f["fundingRate"]) * px * t.size
         conn.execute("UPDATE paper_trades SET funding=funding+?, funding_through_ms=? WHERE trade_id=?",
-                     (paid, stop_hit or now_ms, int(t.trade_id)))
+                     (paid, end, int(t.trade_id)))
         if stop_hit:
             row = next(pd.read_sql("SELECT * FROM paper_trades WHERE trade_id=?", conn,
                                    params=(int(t.trade_id),)).itertuples())
@@ -221,6 +241,8 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
     cool_since = now_ms - rules.cooldown_days * DAY_MS
     stopped = {r[0] for r in conn.execute(
         "SELECT coin FROM paper_trades WHERE exit_reason='stop-loss' AND closed_ms >= ?", (cool_since,))}
+    recent = {r[0] for r in conn.execute("SELECT coin FROM paper_trades WHERE closed_ms >= ?",
+                                         (now_ms - rules.reentry_wait_hours * HOUR_MS,))}
     cands = cons[(cons.traders >= rules.min_holders_entry) & (cons.agreement >= rules.min_agreement_entry)]
     cands = cands.assign(strength=cands.traders * cands.agreement).sort_values("strength", ascending=False)
     for c in cands.itertuples():
@@ -230,6 +252,9 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
             continue
         if c.coin in stopped:
             decisions.append((*row, "skip", f"stopped out in the last {rules.cooldown_days} days"))
+            continue
+        if c.coin in recent:
+            decisions.append((*row, "skip", f"closed in the last {rules.reentry_wait_hours} hours"))
             continue
         if len(held_coins) >= rules.max_positions:
             decisions.append((*row, "skip", f"already at {rules.max_positions} open positions"))
@@ -263,26 +288,21 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
     return decisions
 
 
-def run(db_path: str, client=None, rules: PaperRules = PaperRules(), now_ms: int | None = None,
-        dexes=("", "xyz")) -> dict:
-    client = client or HyperliquidClient()
-    now_ms = now_ms or int(time.time() * 1000)
-    conn = connect(db_path)
-
+def cycle(conn, client, rules: PaperRules, cons: pd.DataFrame, now_ms: int, dexes=("", "xyz"),
+          log_all: bool = True) -> dict:
+    """One pass: prices, stops and funding, exits, entries, equity. `log_all=False` records
+    only opens and closes (the 15-minute checker would otherwise log the same skips all day)."""
     marks = snapshot_markets(conn, client, dexes, now_ms)
     stops = check_stops_and_funding(conn, client, now_ms, rules)
     conn.commit()
-
-    data = scoring.load(db_path)
-    scored = scoring.score(scoring.wallet_metrics(data, now_ms=now_ms))
-    cons = scoring.consensus(scored, data["positions"], top_n=rules.consensus_top_n,
-                             max_holder_leverage=rules.max_holder_leverage)
     held = list(open_trades(conn).coin)
     want = list(dict.fromkeys(held + list(cons[cons.traders >= rules.min_holders_entry].coin)))
-    rets = daily_returns(client, want, now_ms, rules.correlation_days)
+    rets = daily_returns(client, want, now_ms, rules.correlation_days) if want else pd.DataFrame()
 
     decisions = [(c, s, None, None, "close", f"stop-loss; pnl {p:+.2f}") for c, s, _, p in stops]
     decisions += decide(conn, rules, cons, marks, rets, now_ms)
+    if not log_all:
+        decisions = [d for d in decisions if d[4] in ("open", "close")]
     conn.executemany("INSERT INTO paper_decisions VALUES (?,?,?,?,?,?,?)", [(now_ms, *d) for d in decisions])
 
     ot = open_trades(conn)
@@ -290,15 +310,93 @@ def run(db_path: str, client=None, rules: PaperRules = PaperRules(), now_ms: int
     eq = rules.starting_equity + real + unreal
     conn.execute("INSERT OR REPLACE INTO paper_equity VALUES (?,?,?,?,?)", (now_ms, eq, real, unreal, len(ot)))
     conn.commit()
+    return {"equity": round(eq, 2), "open": list(ot.coin),
+            "opened": [d[0] for d in decisions if d[4] == "open"],
+            "closed": [d[0] for d in decisions if d[4] == "close"]}
+
+
+def _adopt_old_tables(conn, main_db: str) -> None:
+    """The first version kept the paper account inside the main database. Copy it over once."""
+    if conn.execute("SELECT COUNT(*) FROM paper_trades").fetchone()[0]:
+        return
+    conn.execute("ATTACH DATABASE ? AS old", (main_db,))
+    try:
+        have = {r[0] for r in conn.execute("SELECT name FROM old.sqlite_master WHERE type='table'")}
+        for tbl in ("paper_trades", "paper_equity", "paper_decisions", "market_snapshots"):
+            if tbl in have:
+                conn.execute(f"INSERT OR IGNORE INTO main.{tbl} SELECT * FROM old.{tbl}")
+        conn.commit()
+    finally:
+        conn.execute("DETACH DATABASE old")
+
+
+def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules(),
+        now_ms: int | None = None, dexes=("", "xyz")) -> dict:
+    """Daily: score from the full database, refresh the watchlist, then trade."""
+    client = client or HyperliquidClient()
+    now_ms = now_ms or int(time.time() * 1000)
+    conn = connect(paper_db)
+    _adopt_old_tables(conn, db_path)
+
+    data = scoring.load(db_path)
+    scored = scoring.score(scoring.wallet_metrics(data, now_ms=now_ms))
+    top = scored[scored.passes].head(rules.consensus_top_n)
+    conn.executemany("INSERT OR REPLACE INTO watchlist VALUES (?,?,?,?)",
+                     [(now_ms, r.address, float(r.score), None if pd.isna(r.effective_leverage)
+                       else float(r.effective_leverage)) for r in top.itertuples()])
+    cons = scoring.consensus(scored, data["positions"], top_n=rules.consensus_top_n,
+                             max_holder_leverage=rules.max_holder_leverage)
+    summary = cycle(conn, client, rules, cons, now_ms, dexes)
     conn.close()
-    summary = {"equity": round(eq, 2), "open": list(ot.coin), "decisions": len(decisions),
-               "opened": sum(d[4] == "open" for d in decisions), "closed": sum(d[4] == "close" for d in decisions)}
-    log.info("paper %s", summary)
+    log.info("paper daily %s", summary)
     return summary
 
 
-def load_paper(db_path: str) -> dict[str, pd.DataFrame]:
-    conn = connect(db_path)
+def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, pd.Series]:
+    """Current open positions and whole-account leverage for a few wallets (cheap: weight 2 per call)."""
+    rows, ntl, acct = [], {}, {}
+    for a in addresses:
+        for dex in dexes:
+            try:
+                st = client.clearinghouse_state(a, dex)
+            except Exception as e:
+                log.warning("positions %s/%s failed: %s", a, dex or "main", e)
+                continue
+            ms = st.get("marginSummary") or {}
+            ntl[a] = ntl.get(a, 0.0) + float(ms.get("totalNtlPos") or 0)
+            acct[a] = acct.get(a, 0.0) + float(ms.get("accountValue") or 0)
+            for ap in st.get("assetPositions") or []:
+                p = ap.get("position") or {}
+                rows.append((a, p.get("coin"), float(p.get("szi") or 0), float(p.get("positionValue") or 0),
+                             float((p.get("leverage") or {}).get("value") or 0)))
+    lev = pd.Series({a: ntl[a] / acct[a] for a in acct if acct[a] > 0}, dtype=float)
+    return pd.DataFrame(rows, columns=["address", "coin", "szi", "position_value", "leverage"]), lev
+
+
+def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: int | None = None,
+          dexes=("", "xyz")) -> dict:
+    """Every 15 minutes: re-read the watchlisted traders' positions and trade on the fresh consensus."""
+    client = client or HyperliquidClient()
+    now_ms = now_ms or int(time.time() * 1000)
+    conn = connect(paper_db)
+    wl = pd.read_sql("SELECT * FROM watchlist WHERE asof_ms = (SELECT MAX(asof_ms) FROM watchlist)", conn)
+    if wl.empty:
+        conn.close()
+        log.info("no watchlist yet: the daily run creates it")
+        return {"skipped": "no watchlist"}
+    positions, lev = live_positions(client, list(wl.address), dexes)
+    scored = wl.assign(passes=True, effective_leverage=wl.address.map(lev).fillna(wl.effective_leverage))
+    scored = scored.sort_values("score", ascending=False)
+    cons = scoring.consensus(scored, positions, top_n=rules.consensus_top_n,
+                             max_holder_leverage=rules.max_holder_leverage)
+    summary = cycle(conn, client, rules, cons, now_ms, dexes, log_all=False)
+    conn.close()
+    log.info("paper watch %s", summary)
+    return summary
+
+
+def load_paper(paper_db: str) -> dict[str, pd.DataFrame]:
+    conn = connect(paper_db)
     q = lambda sql: pd.read_sql(sql, conn)
     out = {"trades": q("SELECT * FROM paper_trades ORDER BY opened_ms"),
            "equity": q("SELECT * FROM paper_equity ORDER BY ts_ms"),
@@ -309,10 +407,16 @@ def load_paper(db_path: str) -> dict[str, pd.DataFrame]:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--db", default="data/hl.sqlite")
+    ap.add_argument("--db", default="data/hl.sqlite", help="full database (daily mode)")
+    ap.add_argument("--paper-db", default="data/paper.sqlite")
+    ap.add_argument("--watch", action="store_true", help="quick check of the watchlist only")
+    ap.add_argument("--changed-file", help="write 1 here if a trade opened or closed, else 0")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    run(args.db)
+    summary = watch(args.paper_db) if args.watch else run(args.db, args.paper_db)
+    if args.changed_file:
+        changed = bool(summary.get("opened") or summary.get("closed"))
+        open(args.changed_file, "w").write("1" if changed else "0")
 
 
 if __name__ == "__main__":

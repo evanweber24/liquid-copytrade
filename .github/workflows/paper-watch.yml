@@ -1,0 +1,47 @@
+name: paper-watch
+# Every 15 minutes: re-read the watchlisted top traders' positions and update the
+# simulated paper account. Small and quick; the daily pull refreshes the watchlist.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  RELEASE_TAG: data
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - name: Download paper account
+        run: |
+          mkdir -p data
+          gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data && gunzip -f data/paper.sqlite.gz || { echo "no paper account yet: the daily run creates it"; exit 0; }
+      - name: Check positions (simulated only)
+        run: |
+          [ -f data/paper.sqlite ] || exit 0
+          python -m lcr.paper --watch --paper-db data/paper.sqlite --changed-file changed.txt
+          gzip -kf data/paper.sqlite
+          gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
+      - name: Update the vault note if a trade opened or closed
+        run: |
+          [ "$(cat changed.txt 2>/dev/null)" = "1" ] || { echo "no trades"; exit 0; }
+          python -m lcr.vault --paper-only --paper-db data/paper.sqlite --vault vault
+          git config user.name "liquid-copytrade bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "vault/Data/Paper Trading.md"
+          git diff --cached --quiet && exit 0
+          git commit -m "Paper: trade update $(date -u '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done

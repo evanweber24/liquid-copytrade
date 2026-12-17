@@ -91,7 +91,7 @@ def _frontmatter(d: dict) -> str:
 
 # ---------- main -------------------------------------------------------------
 def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None = None,
-                today: str | None = None, top_n: int = 25) -> dict:
+                today: str | None = None, top_n: int = 25, paper_db: str | None = None) -> dict:
     rules = rules or scoring.ScoreRules()
     data = scoring.load(db_path)
     scored = scoring.score(scoring.wallet_metrics(data), rules)
@@ -271,20 +271,27 @@ def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None =
         "",
     ]
     (root / "Data Index.md").write_text("\n".join(hub), encoding="utf-8")
-    write_paper_note(db_path, root, today)
+    write_paper_note(paper_db or str(Path(db_path).with_name("paper.sqlite")), root, today)
     return {"date": today, "ranked": len(ranked), "signals": len(signals), "trader_notes": len(note_addrs),
             "market_notes": len(market_notes)}
 
 
-def write_paper_note(db_path: str, root: Path, today: str) -> None:
-    p = paper.load_paper(db_path)
+def write_paper_note(paper_db: str, root: Path, today: str | None = None) -> None:
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    root.mkdir(parents=True, exist_ok=True)
+    p = paper.load_paper(paper_db)
     rules = paper.PaperRules()
     tr, eq, dec = p["trades"], p["equity"], p["decisions"]
     fmt_t = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     equity_now = float(eq.equity.iloc[-1]) if len(eq) else rules.starting_equity
     open_t, closed_t = tr[tr.closed_ms.isna()], tr[tr.closed_ms.notna()]
     wins = int((closed_t.pnl > 0).sum())
-    last = dec[dec.ts_ms == dec.ts_ms.max()] if len(dec) else dec
+    # The last full (daily) decision set: the latest run that logged a skip or hold, plus
+    # any opens/closes after it (the 15-minute checker logs only those).
+    full = dec[dec.action.isin(["skip", "hold"])]
+    since = full.ts_ms.max() if len(full) else (dec.ts_ms.max() if len(dec) else 0)
+    last = dec[dec.ts_ms >= since]
+    fmt_dt = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%m-%d %H:%M")
     mlink = lambda c: f"[[{market_title(c)}]]" if (root / "Markets" / f"{market_title(c)}.md").exists() else c
     body = [
         _frontmatter({"tags": ["paper-trading"], "updated": today}),
@@ -312,10 +319,13 @@ def write_paper_note(db_path: str, root: Path, today: str) -> None:
            f"{_usd(t.size * t.entry_px)} | {t.funding:+.2f} |" for t in open_t.itertuples()]
           or ["| – | none | | | | | |"]),
         "",
-        "## Today's decisions",
-        "| market | side | holders | action | why |", "|---|---|---|---|---|",
-        *([f"| {mlink(d.coin)} | {d.side or ''} | {'' if pd.isna(d.holders) else int(d.holders)} | "
-           f"{d.action} | {d.reason} |" for d in last.itertuples()] or ["| – | | | no signals today | |"]),
+        "## Latest decisions",
+        "Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).",
+        "",
+        "| time | market | side | holders | action | why |", "|---|---|---|---|---|---|",
+        *([f"| {fmt_dt(d.ts_ms)} | {mlink(d.coin)} | {d.side or ''} | "
+           f"{'' if pd.isna(d.holders) else int(d.holders)} | {d.action} | {d.reason} |"
+           for d in last.itertuples()] or ["| – | | | | no signals yet | |"]),
         "",
         "## Closed trades",
         "| market | side | opened | closed | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|---|",
@@ -331,8 +341,13 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default="data/hl.sqlite")
     ap.add_argument("--vault", default="vault")
+    ap.add_argument("--paper-db", default="data/paper.sqlite")
+    ap.add_argument("--paper-only", action="store_true", help="only rewrite Data/Paper Trading.md")
     args = ap.parse_args(argv)
-    print(write_vault(args.db, args.vault))
+    if args.paper_only:
+        write_paper_note(args.paper_db, Path(args.vault) / "Data")
+    else:
+        print(write_vault(args.db, args.vault, paper_db=args.paper_db))
 
 
 if __name__ == "__main__":
