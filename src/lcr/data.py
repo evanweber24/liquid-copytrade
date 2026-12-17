@@ -7,6 +7,7 @@ in the GITHUB_TOKEN environment variable.
 from __future__ import annotations
 
 import gzip
+import json
 import os
 import shutil
 import subprocess
@@ -45,16 +46,35 @@ def _download_with_token(dest_gz: Path, repo: str) -> bool:
     return True
 
 
-def fetch_latest(dest: str | Path = "data/hl.sqlite", repo: str = REPO, max_age_hours: float = 6) -> Path:
-    """Make sure `dest` holds a recent copy of the database and return its path.
+def _remote_updated(repo: str) -> float | None:
+    """Unix time the release asset was last uploaded, if gh can tell us."""
+    if not shutil.which("gh"):
+        return None
+    r = subprocess.run(["gh", "release", "view", TAG, "-R", repo, "--json", "assets"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    for a in json.loads(r.stdout).get("assets", []):
+        if a.get("name") == ASSET and a.get("updatedAt"):
+            from datetime import datetime
+            return datetime.fromisoformat(a["updatedAt"].replace("Z", "+00:00")).timestamp()
+    return None
 
-    Skips the download if the local copy is newer than `max_age_hours`.
+
+def fetch_latest(dest: str | Path = "data/hl.sqlite", repo: str = REPO, max_age_hours: float = 6) -> Path:
+    """Make sure `dest` holds the newest copy of the database and return its path.
+
+    Downloads when the cloud copy is newer than the local one. If that can't be
+    checked, re-downloads once the local copy is older than `max_age_hours`.
     """
     dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists() and time.time() - dest.stat().st_mtime < max_age_hours * 3600:
-        print(f"Using local copy {dest} (less than {max_age_hours:g}h old)")
-        return dest
+    if dest.exists():
+        remote = _remote_updated(repo)
+        local = dest.stat().st_mtime
+        fresh = (remote <= local) if remote is not None else (time.time() - local < max_age_hours * 3600)
+        if fresh:
+            print(f"Local copy {dest} is up to date")
+            return dest
     gz = dest.with_suffix(dest.suffix + ".gz")
     if not (_download_with_gh(gz, repo) or _download_with_token(gz, repo)):
         if dest.exists():
