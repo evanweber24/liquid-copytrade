@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import mirror, scoring
+from . import copier, mirror, scoring
 from .hl_api import HyperliquidClient
 
 log = logging.getLogger("lcr.paper")
@@ -393,9 +393,12 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
                              max_holder_leverage=rules.max_holder_leverage)
     summary = cycle(conn, client, rules, cons, now_ms, dexes)
     # Second account: mirror the watchlist's portfolios, rebalanced once a day on fresh positions.
-    pos, _, accts = live_positions(client, list(top.address), dexes)
+    pos, lev, accts = live_positions(client, list(top.address), dexes)
     summary["mirror"] = mirror.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=top[["address", "score"]],
                                      positions=pos, accounts=accts, force_rebalance=True)
+    # Third account: copy only new trades, within 15 minutes of seeing them.
+    summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=list(top.address),
+                                     positions=pos, accounts=accts, lev=lev)
     conn.close()
     log.info("paper daily %s", summary)
     return summary
@@ -434,13 +437,16 @@ def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: 
         conn.close()
         log.info("no watchlist yet: the daily run creates it")
         return {"skipped": "no watchlist"}
-    positions, lev, _ = live_positions(client, list(wl.address), dexes)
+    positions, lev, accts = live_positions(client, list(wl.address), dexes)
     scored = wl.assign(passes=True, effective_leverage=wl.address.map(lev).fillna(wl.effective_leverage))
     scored = scored.sort_values("score", ascending=False)
     cons = scoring.consensus(scored, positions, top_n=rules.consensus_top_n,
                              max_holder_leverage=rules.max_holder_leverage)
     summary = cycle(conn, client, rules, cons, now_ms, dexes, log_all=False)
     summary["mirror"] = mirror.cycle(conn, client, _marks(conn, now_ms), now_ms)   # mark only
+    order = list(wl.sort_values("score", ascending=False).address)
+    summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=order,
+                                     positions=positions, accounts=accts, lev=lev)
     conn.close()
     log.info("paper watch %s", summary)
     return summary
@@ -467,7 +473,8 @@ def main(argv=None) -> None:
     summary = watch(args.paper_db) if args.watch else run(args.db, args.paper_db)
     if args.changed_file:
         changed = bool(summary.get("opened") or summary.get("closed")
-                       or (summary.get("mirror") or {}).get("trades"))
+                       or (summary.get("mirror") or {}).get("trades")
+                       or (summary.get("copier") or {}).get("trades"))
         open(args.changed_file, "w").write("1" if changed else "0")
 
 
