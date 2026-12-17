@@ -35,6 +35,7 @@ class ScoreRules:
     copy_leverage: float = 2.5
     max_copy_drawdown: float = 0.15         # max drawdown you'd feel copying them at copy_leverage
     max_drawdown_pct: float | None = None   # optional extra cap on their raw (whole-account) drawdown
+    max_top_trade_share: float | None = None  # e.g. 0.40: drop traders whose biggest closed trade is >40% of 90d profit (hurt in backtest, off for now)
     # Composite weights (applied to percentile ranks among wallets that pass)
     weights: tuple[tuple[str, float], ...] = (
         ("sharpe_90d", 0.35),
@@ -59,7 +60,7 @@ def load(db_path: str) -> dict[str, pd.DataFrame]:
     last_run = int(out["runs"]["run_id"].max()) if len(out["runs"]) else -1
     out["positions"] = q(f"SELECT * FROM position_snapshots WHERE run_id = {last_run}")
     out["accounts"] = q(f"SELECT * FROM account_snapshots WHERE run_id = {last_run}")
-    out["fills"] = q("SELECT address, time_ms, coin, dir, px, sz, closed_pnl, fee FROM fills")
+    out["fills"] = q("SELECT address, time_ms, coin, dir, px, sz, start_position, closed_pnl, fee FROM fills")
     con.close()
     return out
 
@@ -130,6 +131,33 @@ def _return_stats(dt: np.ndarray, r: np.ndarray) -> dict:
     out["sharpe"] = (r.sum() / dt.sum()) / vol * np.sqrt(365) if vol > 0 else np.nan
     out["wins"] = dt[r > 0].sum() / dt[r != 0].sum() if (r != 0).any() else np.nan
     return out
+
+
+def trade_pnls(fills: pd.DataFrame) -> pd.DataFrame:
+    """Closed PnL per round-trip trade (open to flat, or to a flip), one row per fill-window piece.
+
+    A trade starts at a fill whose start_position is 0, or right after a fill that flipped
+    the position from long to short (or back). Spot fills are ignored."""
+    f = fills[~(fills.coin.str.startswith("@") | fills.coin.str.contains("/"))]
+    f = f.sort_values(["address", "coin", "time_ms"], kind="stable")
+    flip = f.dir.fillna("").str.contains(">")
+    grp = (f.address != f.address.shift()) | (f.coin != f.coin.shift())
+    new = grp | (f.start_position.fillna(0) == 0) | flip.shift(fill_value=False)
+    return f.assign(trade=new.cumsum())
+
+
+def top_trade_share(fills: pd.DataFrame, pnl_90d: pd.Series, now_ms: int, days: int = 90) -> pd.Series:
+    """Biggest single trade's closed PnL in the window, as a share of the account's 90-day profit.
+
+    Only closed PnL counts (an open trade's paper gain isn't included), and only the fills
+    we hold, so this can understate concentration for wallets with patchy fill history."""
+    if fills.empty or "start_position" not in fills:
+        return pd.Series(dtype=float)
+    t = trade_pnls(fills[fills.time_ms <= now_ms])
+    t = t[t.time_ms >= now_ms - days * DAY_MS]
+    best = t.groupby(["address", "trade"]).closed_pnl.sum().groupby(level=0).max().clip(lower=0)
+    denom = pnl_90d.where(pnl_90d > 0)
+    return (best.reindex(denom.index).fillna(0) / denom).rename("top_trade_share")
 
 
 def wallet_metrics(data: dict[str, pd.DataFrame], now_ms: int | None = None) -> pd.DataFrame:
@@ -218,6 +246,7 @@ def wallet_metrics(data: dict[str, pd.DataFrame], now_ms: int | None = None) -> 
     m = m.merge(act, left_on="address", right_index=True, how="left")
     m[["fills_30d", "fees_30d", "closed_pnl_30d"]] = m[["fills_30d", "fees_30d", "closed_pnl_30d"]].fillna(0)
     m["fee_drag_30d"] = m.fees_30d / m.closed_pnl_30d.abs().where(m.closed_pnl_30d.abs() > 0)
+    m["top_trade_share"] = m.address.map(top_trade_share(f, m.set_index("address").pnl_90d, now_ms))
 
     w = data["wallets"][["address", "display_name", "is_liquid", "liquid_name", "high_frequency"]]
     return m.merge(w, on="address", how="left")
@@ -248,6 +277,9 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
          f"drawdown@{rules.copy_leverage:g}x>{rules.max_copy_drawdown:.0%}")
     if rules.max_drawdown_pct is not None:
         fail(m.drawdown_90d > rules.max_drawdown_pct, f"raw drawdown>{rules.max_drawdown_pct:.0%}")
+    if rules.max_top_trade_share is not None and "top_trade_share" in m:
+        fail(m.top_trade_share > rules.max_top_trade_share,
+             f"one trade>{rules.max_top_trade_share:.0%} of profit")
     if rules.exclude_high_frequency:
         fail(m.high_frequency == 1, "high frequency")
 

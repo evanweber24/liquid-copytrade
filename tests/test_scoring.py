@@ -153,3 +153,24 @@ def test_vault_writer_creates_linked_notes_and_keeps_history(tmp_path):
     assert "[[Data 2026-01-02]]" in index
     trader = next((vault / "Data" / "Traders").glob("*.md")).read_text(encoding="utf-8")
     assert "| 2026-01-01 |" in trader and "| 2026-01-02 |" in trader   # history accumulates
+
+
+def test_top_trade_share_splits_round_trips_and_flips():
+    import pandas as pd
+    from lcr import scoring
+    day = scoring.DAY_MS
+    now = 100 * day
+    f = pd.DataFrame([
+        # BTC: open, close (+50), reopen, close (+10)
+        ("a", now - 10 * day, "BTC", "Open Long", 0.0, 0.0),
+        ("a", now - 9 * day, "BTC", "Close Long", 1.0, 50.0),
+        ("a", now - 8 * day, "BTC", "Open Long", 0.0, 0.0),
+        ("a", now - 7 * day, "BTC", "Close Long", 1.0, 10.0),
+        # ETH: long flips to short (+20), then short closes (+20)
+        ("a", now - 6 * day, "ETH", "Open Long", 0.0, 0.0),
+        ("a", now - 5 * day, "ETH", "Long > Short", 1.0, 20.0),
+        ("a", now - 4 * day, "ETH", "Close Short", -1.0, 20.0),
+        ("a", now - 3 * day, "@107", "Buy", 0.0, 999.0),   # spot, ignored
+    ], columns=["address", "time_ms", "coin", "dir", "start_position", "closed_pnl"])
+    share = scoring.top_trade_share(f, pd.Series({"a": 100.0}), now)
+    assert abs(share["a"] - 0.5) < 1e-9

@@ -47,6 +47,7 @@ class MirrorRules:
     slippage: float = 0.0005
     dd_stop: float | None = None      # go flat for a week if equity falls this far from its peak
     rebalance_hours: int = 1          # only rebalance every N hours (fewer trades, lower fees)
+    exclude: tuple = ()               # coins never to hold (e.g. ("BTC", "ETH"))
 
 
 class Data:
@@ -147,6 +148,10 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
     eq, peak, flat_until = 500.0, 500.0, -1
     pos = np.zeros(len(d.coins))          # notional, signed ($)
     curve, fees_paid, fund_paid, turnover = [], 0.0, 0.0, 0.0
+    coin_pnl = np.zeros(len(d.coins))     # net PnL per coin (moves + funding - costs)
+    ep_pnl = np.zeros(len(d.coins))       # PnL of each coin's current holding (open to flat/flip)
+    episodes = []                         # (coin, pnl) of finished holdings
+    skip = np.array([c in rules.exclude for c in d.coins])
     for k in range(k0, k1):
         h = d.hours[k]
         o, c = d.open[k], d.close[k]
@@ -154,6 +159,7 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
         # 1) rebalance at the open
         target = W[k] * rules.copy_mult
         target[~ok] = 0.0
+        target[skip] = 0.0
         g = np.abs(target).sum()
         if g > rules.max_gross:
             target *= rules.max_gross / g
@@ -168,12 +174,23 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
             trade = np.zeros(len(pos), dtype=bool)
         traded = np.abs(diff[trade]).sum()
         cost = traded * (rules.fee + rules.slippage)
+        cj = np.where(trade, np.abs(diff) * (rules.fee + rules.slippage), 0.0)
+        coin_pnl -= cj
+        ep_pnl -= cj
+        new = np.where(trade, tgt_ntl, pos)
+        ended = (pos != 0) & ((new == 0) | (np.sign(new) != np.sign(pos)))
+        for j in np.flatnonzero(ended):
+            episodes.append((d.coins[j], float(ep_pnl[j])))
+            ep_pnl[j] = 0.0
         pos[trade] = tgt_ntl[trade]
         eq -= cost
         fees_paid += cost
         turnover += traded
         # 2) hour's price move and funding
         r = np.where(ok & ~np.isnan(c), c / np.where(ok, o, 1) - 1, 0.0)
+        pj = pos * r - pos * d.funding[k]
+        coin_pnl += pj
+        ep_pnl += pj
         pnl = float((pos * r).sum())
         fund = float(-(pos * d.funding[k]).sum())
         pos = pos * (1 + r)
@@ -185,12 +202,24 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
         curve.append((int(h), eq))
         if eq <= 0:
             break
+    for j in np.flatnonzero(pos != 0):
+        episodes.append((d.coins[j], float(ep_pnl[j])))
     e = np.array([v for _, v in curve])
+    by_coin = {d.coins[j]: float(coin_pnl[j]) for j in np.flatnonzero(coin_pnl)}
+    best_coin = max(by_coin, key=by_coin.get) if by_coin else None
+    best_ep = max(episodes, key=lambda x: x[1]) if episodes else (None, 0.0)
+    profit = e[-1] - 500
     pk = np.maximum.accumulate(e)
     daily = pd.Series(e, index=[t // DAY for t, _ in curve]).groupby(level=0).last().pct_change().dropna()
     return {"return": e[-1] / 500 - 1, "max_drawdown": float(np.max(1 - e / pk)),
             "sharpe": float(daily.mean() / daily.std() * np.sqrt(365)) if daily.std() > 0 else 0.0,
             "fees": fees_paid, "funding": fund_paid, "turnover_x": turnover / 500,
+            "profit": profit, "best_trade": best_ep, "best_coin": (best_coin, by_coin.get(best_coin, 0.0)),
+            "best_trade_share": best_ep[1] / profit if profit > 0 else None,
+            "return_ex_best_trade": (profit - max(best_ep[1], 0)) / 500,
+            "return_ex_best_coin": (profit - max(by_coin.get(best_coin, 0.0), 0)) / 500,
+            "trades": len(episodes),
+            "top_coins": sorted(by_coin.items(), key=lambda x: -x[1])[:5],
             "curve": curve[::6]}
 
 

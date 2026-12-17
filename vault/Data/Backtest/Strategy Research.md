@@ -76,4 +76,26 @@ Same mirror engine (0.5x their exposure, 3x cap, daily rebalance, fees and fundi
 
 Code: `scripts/controls.py`.
 
+## Concentration check (40% rule)
+
+Evan's rule: no single trade should be more than 40% of the profit. Tested two ways.
+
+**Strategy check:** a result only counts if it still makes money with its best single trade removed, and with its best coin removed.
+
+| strategy | full return | max dd | Sharpe | without best trade | without best coin |
+|---|---|---|---|---|---|
+| Mirror (live Account 2) | +60.4% | 17.8% | 2.94 | +25.0% (BTC short) | +35.0% (BTC) |
+| Mirror, BTC/ETH left out | +38.1% | 10.7% | 2.11 | +27.1% (NEAR) | +22.2% (SNDK) |
+| Mirror + 40% trader filter | +32.0% | 23.6% | 1.69 | +4.1% | +15.5% |
+| Mirror + filter, no BTC/ETH | +21.8% | 9.4% | 1.39 | +13.4% | +8.6% |
+| Trend 20d BTC+ETH | +29.0% | 7.9% | 2.99 | +16.4% | +13.8% |
+
+By half (mirror, live rules): train +21.0% (ex best trade +10.7%), test +32.5% but only +3.6% without the BTC short. So over the full period the mirror passes the 40% rule (best trade is ~35% of profit), but its crash-period gain was mostly one trade.
+
+**Trader filter** (drop traders whose biggest closed trade is >40% of their 90-day profit): it made the mirror worse in both halves (train +4.9% vs +21.0%, test +20.4% vs +32.5%) with a deeper drawdown. Likely reasons: the passer pool is already small (often 3 to 10 traders a day), and the filter only sees closed trades, so it removes traders who took profit while keeping ones sitting on big open gains. Left off by default (`ScoreRules.max_top_trade_share`), the share is still computed.
+
+Without BTC and ETH, the mirror still made +38% with a lower drawdown, but almost all of it in Jul to Oct; in the Nov to Dec crash it made +2.6%.
+
+Code: `scripts/concentration.py`.
+
 Code: `scripts/research.py` (consensus), `scripts/mirror.py` (mirror), `scripts/research_cache.py`.

@@ -478,7 +478,7 @@ def load_all(db: str, history_db: str | None):
         base = int(data["fills"].time_ms.min())
         for a in set(fills.address) - set(known):
             known[a] = base
-    data["fills"] = fills[["address", "time_ms", "coin", "dir", "px", "sz", "closed_pnl", "fee"]]
+    data["fills"] = fills[["address", "time_ms", "coin", "dir", "px", "sz", "start_position", "closed_pnl", "fee"]]
     return data, fills, known, t0
 
 
