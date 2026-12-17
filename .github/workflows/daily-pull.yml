@@ -8,6 +8,10 @@ on:
         description: "Only pull the first N wallets (blank = all)"
         required: false
         default: ""
+      fresh_start:
+        description: "Ignore the stored database and start a new one"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # to store the database as a release asset
@@ -35,7 +39,10 @@ jobs:
       - name: Download yesterday's database
         run: |
           mkdir -p data
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+          if [ "${{ inputs.fresh_start }}" = "true" ]; then
+            echo "fresh start requested: not downloading the stored database"
+            gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" --title "Data" --notes "Database from the daily pull. Download hl.sqlite.gz and gunzip it." --latest=false
+          elif gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release download "$RELEASE_TAG" -p hl.sqlite.gz -D data || echo "no database yet"
             [ -f data/hl.sqlite.gz ] && gunzip -f data/hl.sqlite.gz || true
           else
