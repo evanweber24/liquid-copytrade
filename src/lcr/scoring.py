@@ -27,6 +27,7 @@ class ScoreRules:
     min_track_record_days: int = 60
     min_fills_30d: int = 10                 # too few trades = not enough evidence
     min_account_value: float = 10_000
+    min_return_90d: float = 0.10            # time-weighted, so big accounts can't pass on a tiny % gain
     exclude_high_frequency: bool = True     # bots / market makers: uncopyable after fees
     # Drawdown is judged at *your* leverage, not theirs: copying a trader running 8x at
     # 2.5x shrinks every move by 2.5/8. drawdown_at_copy = drawdown_90d * copy_leverage / their leverage.
@@ -87,55 +88,93 @@ def pnl_curve(curves: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)[["address", "t_ms", "value"]]
 
 
-def _interval_stats(t_ms: np.ndarray, pnl: np.ndarray, base: float) -> tuple[float, float]:
-    """Sharpe-like ratio and win ratio from an irregularly sampled PnL curve.
+def equity_curve(curves: pd.DataFrame) -> pd.DataFrame:
+    """Account value over time. Unlike PnL, account value is absolute in every window,
+    so the all-time, month and week samples can simply be merged."""
+    e = curves[(curves.kind == "account_value") & curves.period.isin(["allTime", "month", "week"])]
+    return (e.sort_values("t_ms").drop_duplicates(["address", "t_ms"], keep="last")[["address", "t_ms", "value"]])
 
-    Each step's PnL change is scaled by sqrt(days) so short and long gaps are
+
+MIN_EQUITY = 1_000  # ignore intervals where the account was nearly empty (returns blow up)
+
+
+def interval_returns(t_ms: np.ndarray, pnl: np.ndarray, eq_t: np.ndarray, eq_v: np.ndarray):
+    """Return per sampling interval = PnL made in the interval / account value at its start.
+
+    This is a time-weighted return: deposits and withdrawals change the account
+    value but not the PnL, so adding money can't make a trader look better.
+    A trader who makes $50k on a $5M account shows +1%, not "+$50k".
+    """
+    dt = np.diff(t_ms) / DAY_MS
+    dp = np.diff(pnl)
+    eq0 = np.interp(t_ms[:-1], eq_t, eq_v) if len(eq_t) else np.full(len(dp), np.nan)
+    keep = (dt > 0) & (eq0 >= MIN_EQUITY)
+    return dt[keep], dp[keep] / eq0[keep]
+
+
+def _return_stats(dt: np.ndarray, r: np.ndarray) -> dict:
+    """Compounded return, drawdown, Sharpe-like ratio and time-winning from interval returns.
+
+    Each interval's return is scaled by sqrt(days) so short and long gaps are
     comparable (random-walk scaling), then annualized.
     """
-    if len(pnl) < 4 or not base or base <= 0:
-        return np.nan, np.nan
-    dt = np.diff(t_ms) / DAY_MS
-    dp = np.diff(pnl) / base
-    keep = dt > 0
-    dt, dp = dt[keep], dp[keep]
-    if len(dt) < 3:
-        return np.nan, np.nan
-    vol = np.std(dp / np.sqrt(dt), ddof=1)
-    drift = dp.sum() / dt.sum()
-    sharpe = drift / vol * np.sqrt(365) if vol > 0 else np.nan
-    wins = dt[dp > 0].sum() / dt[dp != 0].sum() if (dp != 0).any() else np.nan
-    return sharpe, wins
+    out = dict(twr=np.nan, drawdown=np.nan, sharpe=np.nan, wins=np.nan)
+    if len(r) < 3:
+        return out
+    index = np.cumprod(1 + np.clip(r, -0.99, None))
+    peak = np.maximum.accumulate(np.r_[1.0, index])[1:]
+    out["twr"] = index[-1] - 1
+    out["drawdown"] = float(np.max(1 - index / peak))
+    vol = np.std(r / np.sqrt(dt), ddof=1)
+    out["sharpe"] = (r.sum() / dt.sum()) / vol * np.sqrt(365) if vol > 0 else np.nan
+    out["wins"] = dt[r > 0].sum() / dt[r != 0].sum() if (r != 0).any() else np.nan
+    return out
 
 
 def wallet_metrics(data: dict[str, pd.DataFrame], now_ms: int | None = None) -> pd.DataFrame:
     now_ms = now_ms or int(pd.Timestamp.now(tz="UTC").value // 1_000_000)
     curve = pnl_curve(data["curves"])
-    eq_all = data["curves"][(data["curves"].kind == "account_value") & (data["curves"].period == "allTime")]
+    equity = equity_curve(data["curves"])
+    eq_by = {a: (g.t_ms.to_numpy(), g.value.to_numpy()) for a, g in equity.groupby("address")}
     rows = []
     for addr, g in curve.groupby("address"):
         g = g.sort_values("t_ms")
         t, v = g.t_ms.to_numpy(), g.value.to_numpy()
+        et, ev = eq_by.get(addr, (np.array([]), np.array([])))
+
+        def window(days):
+            start = now_ms - days * DAY_MS
+            keep = t >= start
+            # include the value at the window start so the first interval is counted
+            if start > t[0] and keep.any():
+                tt = np.r_[start, t[keep]]
+                vv = np.r_[np.interp(start, t, v), v[keep]]
+            else:
+                tt, vv = t, v
+            return tt, vv
 
         def pnl_since(days):
-            start = now_ms - days * DAY_MS
-            return v[-1] - (np.interp(start, t, v) if start > t[0] else v[0])
+            tt, vv = window(days)
+            return vv[-1] - vv[0]
 
-        in90 = t >= now_ms - 90 * DAY_MS
-        e = eq_all[(eq_all.address == addr) & (eq_all.t_ms >= now_ms - 90 * DAY_MS)].value
-        base = float(e[e > 0].median()) if (e > 0).any() else np.nan  # typical account size
-        w = v[in90]
-        dd = float(np.max(np.maximum.accumulate(w) - w)) if len(w) else np.nan
-        sharpe, wins = _interval_stats(t[in90], w, base)
+        t90, v90 = window(90)
+        st = _return_stats(*interval_returns(t90, v90, et, ev))
+        e90 = ev[et >= now_ms - 90 * DAY_MS] if len(et) else ev
+        base = float(np.median(e90[e90 > 0])) if (e90 > 0).any() else np.nan
         rows.append({
             "address": addr,
             "pnl_7d": pnl_since(7), "pnl_30d": pnl_since(30), "pnl_90d": pnl_since(90),
             "typical_account_value": base,
-            "return_90d": pnl_since(90) / base if base and base > 0 else np.nan,
-            "sharpe_90d": sharpe,
-            "drawdown_90d": dd / base if base and base > 0 else np.nan,
-            "win_time_ratio_90d": wins,
-            "points_90d": int(in90.sum()),
+            "return_7d": _return_stats(*interval_returns(*window(7), et, ev))["twr"] if len(window(7)[0]) >= 4 else np.nan,
+            "return_30d": _return_stats(*interval_returns(*window(30), et, ev))["twr"],
+            "return_90d": st["twr"],
+            "sharpe_90d": st["sharpe"],
+            "drawdown_90d": st["drawdown"],
+            "win_time_ratio_90d": st["wins"],
+            # money moved in (+) or out (-) over 30 days = change in account value minus PnL
+            "net_flows_30d": ((np.interp(now_ms, et, ev) - np.interp(now_ms - 30 * DAY_MS, et, ev)) - pnl_since(30))
+                             if len(et) else np.nan,
+            "points_90d": int(len(t90)),
             "track_record_days": (t[-1] - t[0]) / DAY_MS,
         })
     m = pd.DataFrame(rows)
@@ -188,6 +227,7 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     for col in rules.require_positive:
         fail(~(m[col] > 0), f"{col}<=0")
     fail(m.effective_leverage > rules.max_effective_leverage, f"leverage>{rules.max_effective_leverage:g}x")
+    fail(~(m.return_90d >= rules.min_return_90d), f"return90d<{rules.min_return_90d:.0%}")
     fail(m.track_record_days < rules.min_track_record_days, f"track<{rules.min_track_record_days}d")
     fail(m.fills_30d < rules.min_fills_30d, f"fills30d<{rules.min_fills_30d}")
     fail(m.account_value < rules.min_account_value, "small account")

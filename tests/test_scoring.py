@@ -100,3 +100,32 @@ def test_drawdown_is_judged_at_copy_leverage():
     s = scoring.score(m).set_index("address")
     assert s.loc["hi_lev", "passes"] and abs(s.loc["hi_lev", "drawdown_at_copy"] - 0.125) < 1e-9
     assert "drawdown@2.5x>15%" in s.loc["lo_lev", "fail_reasons"]
+
+
+def test_deposits_dont_count_as_returns():
+    # Both wallets make the same $ PnL (+$100/day). "whale" starts at $1M; "depositor" starts at
+    # $50k but deposits $500k halfway. Time-weighted return must not reward the deposit.
+    days = 120
+    t = [NOW - (days - 1 - i) * DAY for i in range(days)]
+    pnl = [100.0 * i for i in range(days)]
+    rows = []
+    for i in range(days):
+        rows.append(("whale", "allTime", "pnl", t[i], pnl[i]))
+        rows.append(("whale", "allTime", "account_value", t[i], 1_000_000 + pnl[i]))
+        rows.append(("dep", "allTime", "pnl", t[i], pnl[i]))
+        rows.append(("dep", "allTime", "account_value", t[i], 50_000 + pnl[i] + (500_000 if i >= 60 else 0)))
+    curves = pd.DataFrame(rows, columns=["address", "period", "kind", "t_ms", "value"])
+    data = make_data({})
+    data["curves"] = curves
+    data["wallets"] = pd.DataFrame({"address": ["whale", "dep"], "display_name": None, "is_liquid": 0,
+                                    "liquid_name": None, "high_frequency": 0})
+    data["leaderboard"] = pd.DataFrame({"address": ["whale", "dep"], "period": "allTime",
+                                        "pnl": [pnl[-1]] * 2, "account_value": [1e6, 5.5e5]})
+    m = scoring.wallet_metrics(data, NOW).set_index("address")
+    # whale: ~$9k on $1M = under 1%, fails the 10% minimum
+    assert m.loc["whale", "return_90d"] < 0.01
+    s = scoring.score(m.reset_index()).set_index("address")
+    assert "return90d<10%" in s.loc["whale", "fail_reasons"]
+    # depositor: the $500k deposit shows up as a flow, not as return
+    assert m.loc["dep", "return_90d"] < 0.2
+    assert abs(m.loc["dep", "net_flows_30d"]) < 1  # deposit was 60 days ago, outside the 30d window
