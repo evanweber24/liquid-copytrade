@@ -1,6 +1,6 @@
 ---
 address: 0xacb66d1996501bcc82a0e7819c9e041599f5efbd
-score: 40
+score: 39
 updated: 2026-12-17
 tags: [trader, ranked]
 ---
@@ -12,9 +12,9 @@ tags: [trader, ranked]
 
 | | |
 |---|---|
-| Score | 40 / 100 |
-| Return 7d / 30d / 90d | 38.2% / 83.1% / 221% |
-| PnL 90d / all time | $7,967,241 / $8,486,890 |
+| Score | 39 / 100 |
+| Return 7d / 30d / 90d | 39.8% / 83.2% / 221% |
+| PnL 90d / all time | $7,973,696 / $8,486,890 |
 | Sharpe-like (90d) | 2.7 |
 | Drawdown 90d (theirs / at your 2.5x) | 24% / 7% |
 | Leverage now | 8.1x |
@@ -45,4 +45,4 @@ tags: [trader, ranked]
 <!-- history: one row per day, newest last -->
 | date | score | 7d | 30d | 90d | drawdown @2.5x | leverage | open positions |
 |---|---|---|---|---|---|---|---|
-| 2026-12-17 | 40 | 38.2% | 83.1% | 221% | 7% | 8.1x | 21 |
+| 2026-12-17 | 39 | 39.8% | 83.2% | 221% | 7% | 8.1x | 21 |
