@@ -334,7 +334,40 @@ def write_paper_note(paper_db: str, root: Path, today: str | None = None) -> Non
           or ["| – | none yet | | | | | | |"]),
         "",
     ]
+    body += _mirror_section(paper_db, mlink)
     (root / "Paper Trading.md").write_text("\n".join(body), encoding="utf-8")
+
+
+def _mirror_section(paper_db: str, mlink) -> list[str]:
+    import sqlite3
+    from . import mirror
+    conn = sqlite3.connect(paper_db)
+    m = mirror.load(conn)
+    conn.close()
+    r = mirror.MirrorRules()
+    eq = float(m["equity"].equity.iloc[-1]) if len(m["equity"]) else r.starting_equity
+    last = m["equity"].iloc[-1] if len(m["equity"]) else None
+    tr = m["trades"]
+    recent = tr[tr.ts_ms == tr.ts_ms.max()] if len(tr) else tr
+    when = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
+    return [
+        "## Account 2: mirror the top traders",
+        "Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half "
+        "their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's "
+        "more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach "
+        "that made money in both halves of the 158-day test.",
+        "",
+        f"**Equity:** {_usd(eq)} ({eq / r.starting_equity - 1:+.1%}) · **Exposure:** "
+        + (f"{last.gross:.2f}x gross, {last.net:+.2f}x net" if last is not None else "none yet"),
+        "",
+        "| market | side | size | share of equity |", "|---|---|---|---|",
+        *([f"| {mlink(h.coin)} | {'long' if h.size > 0 else 'short'} | {_usd(abs(h.size) * h.last_px)} | "
+           f"{h.size * h.last_px / eq:+.0%} |" for h in m["holdings"].itertuples()] or ["| – | flat | | |"]),
+        "",
+        f"Last rebalance: {when(recent.ts_ms.iloc[0]) + ' UTC' if len(recent) else 'not yet'}"
+        + (f", {len(recent)} trades, ${recent.cost.sum():.2f} in fees and slippage" if len(recent) else ""),
+        "",
+    ]
 
 
 def main(argv=None) -> None:

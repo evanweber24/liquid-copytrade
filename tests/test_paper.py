@@ -157,3 +157,36 @@ def test_watch_trades_on_fresh_positions_of_watchlist(tmp_path):
     # and it can't jump straight back in
     pos = {"a": ("BTC", -1), "b": ("BTC", -1), "c": ("BTC", -1), "d": ("BTC", -1), "e": ("BTC", -1)}
     assert paper.watch(db, WatchClient(pos), now_ms=NOW + 30 * 60_000)["opened"] == []
+
+
+def test_mirror_targets_blend_and_cap():
+    from lcr import mirror
+    watch = pd.DataFrame({"address": ["a", "b", "c"], "score": [90.0, 50.0, 80.0]})
+    pos = pd.DataFrame({"address": ["a", "b", "c", "c"], "coin": ["BTC", "BTC", "ETH", "xyz:ANT"],
+                        "szi": [-1, 1, 1, 1], "position_value": [20_000, 10_000, 90_000, 5_000]})
+    accts = pd.Series({"a": 10_000.0, "b": 10_000.0, "c": 10_000.0})
+    t = mirror.targets(watch, pos, accts, mirror.MirrorRules())
+    # c runs 9.5x > 7x cap and is skipped; Anthropic perp never counts
+    assert set(t.index) == {"BTC"}
+    wa, wb = 91 / 142, 51 / 142
+    assert abs(t["BTC"] - 0.5 * (wa * -2.0 + wb * 1.0)) < 1e-9
+
+
+def test_mirror_rebalance_band_and_mark(tmp_path):
+    import sqlite3
+    from lcr import mirror
+    conn = sqlite3.connect(str(tmp_path / "m.sqlite"))
+    r = mirror.MirrorRules()
+
+    class C:
+        def funding_history(self, coin, s, e=None):
+            return [{"time": s + 1, "fundingRate": "0.001"}]
+
+    target = pd.Series({"BTC": -0.5, "ETH": 0.05})      # ETH is inside the 15% band: no trade
+    mirror.cycle(conn, C(), {"BTC": 100.0, "ETH": 10.0}, NOW, r)
+    mirror.rebalance(conn, target, {"BTC": 100.0, "ETH": 10.0}, NOW, r)
+    h = mirror.holdings(conn).set_index("coin")
+    assert list(h.index) == ["BTC"] and abs(h.loc["BTC", "size"] * 100 + 250) < 1
+    s = mirror.cycle(conn, C(), {"BTC": 90.0, "ETH": 10.0}, NOW + HOUR, r)
+    # short $250 of BTC, price -10% -> +$25; short receives funding 0.001 x 225 notional
+    assert 524 < s["equity"] < 525.5

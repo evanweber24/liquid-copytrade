@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import scoring
+from . import mirror, scoring
 from .hl_api import HyperliquidClient
 
 log = logging.getLogger("lcr.paper")
@@ -356,6 +356,10 @@ def cycle(conn, client, rules: PaperRules, cons: pd.DataFrame, now_ms: int, dexe
             "closed": [d[0] for d in decisions if d[4] == "close"]}
 
 
+def _marks(conn, now_ms: int) -> dict[str, float]:
+    return dict(conn.execute("SELECT coin, mark_px FROM market_snapshots WHERE ts_ms=?", (now_ms,)).fetchall())
+
+
 def _adopt_old_tables(conn, main_db: str) -> None:
     """The first version kept the paper account inside the main database. Copy it over once."""
     if conn.execute("SELECT COUNT(*) FROM paper_trades").fetchone()[0]:
@@ -388,12 +392,16 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
     cons = scoring.consensus(scored, data["positions"], top_n=rules.consensus_top_n,
                              max_holder_leverage=rules.max_holder_leverage)
     summary = cycle(conn, client, rules, cons, now_ms, dexes)
+    # Second account: mirror the watchlist's portfolios, rebalanced once a day on fresh positions.
+    pos, _, accts = live_positions(client, list(top.address), dexes)
+    summary["mirror"] = mirror.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=top[["address", "score"]],
+                                     positions=pos, accounts=accts, force_rebalance=True)
     conn.close()
     log.info("paper daily %s", summary)
     return summary
 
 
-def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, pd.Series]:
+def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
     """Current open positions and whole-account leverage for a few wallets (cheap: weight 2 per call)."""
     rows, ntl, acct = [], {}, {}
     for a in addresses:
@@ -411,7 +419,8 @@ def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, 
                 rows.append((a, p.get("coin"), float(p.get("szi") or 0), float(p.get("positionValue") or 0),
                              float((p.get("leverage") or {}).get("value") or 0)))
     lev = pd.Series({a: ntl[a] / acct[a] for a in acct if acct[a] > 0}, dtype=float)
-    return pd.DataFrame(rows, columns=["address", "coin", "szi", "position_value", "leverage"]), lev
+    return (pd.DataFrame(rows, columns=["address", "coin", "szi", "position_value", "leverage"]), lev,
+            pd.Series(acct, dtype=float))
 
 
 def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: int | None = None,
@@ -425,12 +434,13 @@ def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: 
         conn.close()
         log.info("no watchlist yet: the daily run creates it")
         return {"skipped": "no watchlist"}
-    positions, lev = live_positions(client, list(wl.address), dexes)
+    positions, lev, _ = live_positions(client, list(wl.address), dexes)
     scored = wl.assign(passes=True, effective_leverage=wl.address.map(lev).fillna(wl.effective_leverage))
     scored = scored.sort_values("score", ascending=False)
     cons = scoring.consensus(scored, positions, top_n=rules.consensus_top_n,
                              max_holder_leverage=rules.max_holder_leverage)
     summary = cycle(conn, client, rules, cons, now_ms, dexes, log_all=False)
+    summary["mirror"] = mirror.cycle(conn, client, _marks(conn, now_ms), now_ms)   # mark only
     conn.close()
     log.info("paper watch %s", summary)
     return summary
@@ -456,7 +466,8 @@ def main(argv=None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     summary = watch(args.paper_db) if args.watch else run(args.db, args.paper_db)
     if args.changed_file:
-        changed = bool(summary.get("opened") or summary.get("closed"))
+        changed = bool(summary.get("opened") or summary.get("closed")
+                       or (summary.get("mirror") or {}).get("trades"))
         open(args.changed_file, "w").write("1" if changed else "0")
 
 

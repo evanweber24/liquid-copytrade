@@ -1,0 +1,59 @@
+---
+tags: [backtest, research]
+updated: 2026-12-17
+---
+# Strategy Research (overnight, Dec 17)
+
+**Setup.** 158 days (Jul 12 to Dec 17), hourly, real Hyperliquid prices and funding, fees and slippage on
+every trade, $500 per run. Traders are scored each day using only data up to that day. Every idea was tuned on
+**Jul 12 to Oct 31 (train)** and then judged on **Nov 1 to Dec 17 (test)**, which it never saw.
+The two halves are opposite markets: **BTC +21% in train, −42% in test.**
+
+## Approach 1: consensus trades (the current paper trader)
+Enter when several top traders hold the same market on the same side. 69 variations.
+
+| variation | train | test |
+|---|---|---|
+| current live rules (4+ holders, 75%, stop 10% of margin) | −11.8% | **+37.2%** |
+| best in train (score-weighted, 3+ holders, 70%, volatility stop) | **+47.4%** | +3.9% |
+| 3+ holders, 80%, volatility stop 1.5x | +39.4% | +21.5% |
+| conviction-weighted, 3+ holders, 70%, volatility stop 3x | +37.5% | +39.0% |
+
+- Only ~10 to 15 trades per period, so one trade swings everything. The train winners all lean on a single
+  meme-coin trade (PUMP, about +$210); without it they were roughly flat.
+- The ranking in train did **not** predict the ranking in test. That's the signature of noise, not an edge.
+- The live rules mostly just went short: lost while BTC rose, won while it crashed.
+- Tight stops, trailing stops, take-profits, time limits, top-10/top-50, and "fresh entries only" didn't help.
+
+## Approach 2: mirror the top traders' portfolios (new)
+Hold a blend of what the top 25 traders hold: each trader's exposure (position / their account), score-weighted,
+skipping anyone above 7x, scaled to half, total capped at 3x. Rebalanced once a day; a market only trades when
+it's more than 15% of equity off target. 158 variations.
+
+| variation | train (BTC +21%) | test (BTC −42%) | max drawdown (train / test) |
+|---|---|---|---|
+| **top 25, ≤7x, half size, daily rebalance** | **+21.0%** | **+32.5%** | 17.8% / 6.0% |
+| same, top 10 | +20.2% | +30.5% | 17.8% / 6.0% |
+| same, full size, 30% band | +30.9% | +71.3% | 31.8% / 11.3% |
+| same, hourly rebalance | +14.7% | +25.8% | 15.3% / 6.2% |
+| same, but ≤5x traders | −1.3% | +17.6% | |
+| same, but ≤10x / no cap | −2.8% | +33.3% | 29.1% / 5.8% |
+
+- **The only approach that made money in both halves**, in opposite markets, at low exposure (about 0.3x to 0.6x
+  gross on average).
+- Over the whole period: +60% vs BTC −30%. The profit is spread out: BTC (+$143), SNDK (+$80), NEAR (+$52),
+  ORCL (+$43), CASHCAT, HYPE, SOL. Biggest losers: ETHFI (−$21), ETH (−$10).
+- Rebalancing hourly costs too much in fees; daily is the sweet spot.
+- The 7x trader cap mattered in train; in test every cap made money. Treat that cap as a soft spot.
+
+## What I changed
+- The consensus paper trader keeps running as is, for comparison.
+- Added **Account 2: Mirror** to the live paper trading (simulated only), with the top setting above.
+  Both run side by side in [[Paper Trading]].
+
+## Caveats
+- Only ~7 traders a day (1 to 16) had full position history in the early months; later months are better covered.
+- Survivorship: the trader pool comes from today's leaderboard.
+- One 5-month sample. The mirror's two halves agreeing is encouraging, not proof. The live paper account is the real test.
+
+Code: `scripts/research.py` (consensus), `scripts/mirror.py` (mirror), `scripts/research_cache.py`.
