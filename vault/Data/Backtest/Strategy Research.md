@@ -56,4 +56,24 @@ it's more than 15% of equity off target. 158 variations.
 - Survivorship: the trader pool comes from today's leaderboard.
 - One 5-month sample. The mirror's two halves agreeing is encouraging, not proof. The live paper account is the real test.
 
+## Control tests: skill or just hype?
+
+Same mirror engine (0.5x their exposure, 3x cap, daily rebalance, fees and funding), different inputs.
+
+| strategy | train (Jul 12 to Oct 31) | test (Nov 1 to Dec 17) | full |
+|---|---|---|---|
+| Mirror, our top 25 | +21.0% (dd 17.8%) | +32.5% (dd 6%) | +60.4% (Sharpe 2.94) |
+| Random traders who failed our filters, median of 12 | -2.6% | +6.0% | +5.0% |
+| Random traders from everyone, median of 12 | -2.9% | +9.4% | +6.7% |
+| Trend 10-day, BTC+ETH 0.5x | -17.9% | +12.9% | -5.7% |
+| Trend 20-day, BTC+ETH 0.5x | +9.2% (dd 7.9%) | +20.6% | +29.0% (Sharpe 2.99) |
+| Trend 50-day, BTC+ETH 0.5x | -4.9% | +12.0% | +7.1% |
+| Always short BTC+ETH 0.5x | -13.3% | +20.6% | +1.6% |
+
+- 0 of 24 random draws beat the mirror in any period, so the trader selection adds real value.
+- 20-day trend on BTC+ETH made about half the mirror's return with a similar Sharpe and lower drawdown. Part of the mirror's edge is likely momentum the top traders ride.
+- Caveats: early random pool is the 195 screened wallets; the 20-day lookback was one pick of three.
+
+Code: `scripts/controls.py`.
+
 Code: `scripts/research.py` (consensus), `scripts/mirror.py` (mirror), `scripts/research_cache.py`.
