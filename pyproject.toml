@@ -1,5 +1,5 @@
 [project]
-name = "liquid-copytrade-research"
+name = "liquid-copytrade"
 version = "0.1.0"
 description = "Scores Hyperliquid/Liquid traders and paper-tests a risk-filtered copy strategy"
 requires-python = ">=3.11"
