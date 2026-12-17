@@ -164,6 +164,11 @@ def save_fills(conn, address: str, fills: list[dict], high_frequency: bool) -> i
 
 
 def save_portfolio(conn, address: str, portfolio: list) -> int:
+    """allTime/perpAllTime curves accumulate across runs. Shorter windows (day, week,
+    month, ...) are measured from their own window start, so we keep only the latest
+    pull of those, which keeps each one on a single consistent baseline."""
+    conn.execute("DELETE FROM portfolio_history WHERE address=? AND period NOT IN ('allTime','perpAllTime')",
+                 (address,))
     rows = []
     for window, data in portfolio or []:
         for kind, key in (("account_value", "accountValueHistory"), ("pnl", "pnlHistory")):

@@ -54,18 +54,48 @@ pd.read_sql("SELECT * FROM position_snapshots WHERE run_id = (SELECT MAX(run_id)
 | `fills` | trade (`address`, `tid` unique) |
 | `portfolio_history` | wallet × period × (account_value or pnl) × timestamp |
 
-## Run locally
+## Analyze on your laptop (Windows)
+
+The cloud job only **collects** data. Scoring and signals run locally in a Jupyter notebook.
+
+One-time setup (PowerShell):
+
+```powershell
+winget install -e --id Python.Python.3.12
+winget install -e --id GitHub.cli
+winget install -e --id Git.Git
+gh auth login                       # pick GitHub.com, HTTPS, log in with browser
+cd $HOME\Downloads\Liquid
+gh repo clone evanweber24/liquid-copytrade code
+cd code
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -e ".[analysis,dev]"
+```
+
+Every time:
+
+```powershell
+cd $HOME\Downloads\Liquid\code
+git pull
+.venv\Scripts\jupyter lab notebooks\01_trader_scoring.ipynb
+```
+
+Then **Run → Run All**. The first cell downloads the latest database (via `gh`) into `data/`.
+
+Scoring lives in `src/lcr/scoring.py`. The thresholds are in `ScoreRules`, and you can override them in the notebook.
+
+## Tests and a local data pull
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,analysis]"
 pytest -q
 python -m lcr.collect --db data/hl.sqlite --limit-wallets 10   # quick smoke test
 ```
 
 ## Roadmap
 
-1. **Data** ← this step
-2. **Scoring**: consistency across 7d/30d/all-time, max drawdown, typical leverage, trade count, track-record length
+1. **Data**
+2. **Scoring** ← `notebooks/01_trader_scoring.ipynb`: profitable over 7d/30d/90d/all-time, 90-day Sharpe-like ratio, drawdown, current leverage, trade count, track record, bots excluded; plus a consensus view of what the top 25 hold (the Anthropic perp is excluded by rule)
 3. **Signal**: consensus across high scorers + my risk filters
 4. **Paper test**: simulate copying with realistic delay, fees (~0.095% taker per side on Liquid) and funding for 2–3 months
 5. **Real money (maybe)**: only if paper works; fixed $300–500, 2–3x max, no refills

@@ -105,7 +105,9 @@ class HyperliquidClient:
         return self.info({"type": "portfolio", "user": user})
 
     def user_fills_by_time(self, user: str, start_ms: int, end_ms: int | None = None) -> list[dict]:
-        body = {"type": "userFillsByTime", "user": user, "startTime": start_ms, "aggregateByTime": False}
+        # aggregateByTime merges the partial fills of one crossing order into a single fill,
+        # so fill counts reflect decisions, not order-book fragmentation.
+        body = {"type": "userFillsByTime", "user": user, "startTime": start_ms, "aggregateByTime": True}
         if end_ms is not None:
             body["endTime"] = end_ms
         fills = self.info(body)

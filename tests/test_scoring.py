@@ -1,0 +1,90 @@
+import numpy as np
+import pandas as pd
+
+from lcr import scoring
+
+DAY = 86_400_000
+NOW = 1_800_000_000_000
+
+
+def curves_for(addr, all_points, month_points, kind="pnl"):
+    rows = [(addr, "allTime", kind, t, v) for t, v in all_points]
+    rows += [(addr, "month", kind, t, v) for t, v in month_points]
+    return rows
+
+
+def test_pnl_curve_stitches_month_onto_all_time_baseline():
+    # all-time: 0 -> 1000 over 100 days (sparse). month curve starts at 0 at day -30.
+    all_pts = [(NOW - 100 * DAY, 0), (NOW - 50 * DAY, 500), (NOW - 10 * DAY, 900)]
+    month_pts = [(NOW - 30 * DAY, 0), (NOW - 15 * DAY, 100), (NOW, 250)]
+    df = pd.DataFrame(curves_for("0xa", all_pts, month_pts), columns=["address", "period", "kind", "t_ms", "value"])
+    c = scoring.pnl_curve(df).sort_values("t_ms")
+    # all-time value interpolated at day -30 is 700; month points shift onto it
+    assert list(c.value) == [0, 500, 700, 800, 950]
+
+
+def make_data(addr_specs):
+    """addr -> (daily pnl increments, fills_30d, leverage, high_frequency)"""
+    curves, wallets, accounts, fills, lb = [], [], [], [], []
+    for addr, (incs, nfills, lev, hf) in addr_specs.items():
+        days = len(incs)
+        pnl = np.cumsum(incs)
+        for i in range(days):
+            t = NOW - (days - 1 - i) * DAY
+            curves.append((addr, "allTime", "pnl", t, float(pnl[i])))
+            curves.append((addr, "allTime", "account_value", t, 100_000.0))
+        wallets.append((addr, None, 0, None, hf))
+        accounts.append((addr, 100_000.0, 100_000.0 * lev))
+        fills += [(addr, NOW - i * 3600_000, "BTC", "Open Long", 1.0, 1.0, 10.0, 0.1) for i in range(nfills)]
+        lb.append((addr, "allTime", float(pnl[-1]), 100_000.0))
+    return {
+        "curves": pd.DataFrame(curves, columns=["address", "period", "kind", "t_ms", "value"]),
+        "wallets": pd.DataFrame(wallets, columns=["address", "display_name", "is_liquid", "liquid_name", "high_frequency"]),
+        "accounts": pd.DataFrame(accounts, columns=["address", "account_value", "total_ntl_pos"]),
+        "positions": pd.DataFrame(columns=["address", "coin", "szi", "position_value", "leverage"]),
+        "fills": pd.DataFrame(fills, columns=["address", "time_ms", "coin", "dir", "px", "sz", "closed_pnl", "fee"]),
+        "leaderboard": pd.DataFrame(lb, columns=["address", "period", "pnl", "account_value"]),
+    }
+
+
+def test_score_prefers_steady_over_lucky_and_applies_filters():
+    rng = np.random.default_rng(0)
+    steady = rng.normal(300, 200, 120)                # consistent small gains
+    lucky = np.r_[np.zeros(100), [40_000], np.zeros(19)] + rng.normal(-50, 2000, 120)
+    data = make_data({
+        "0xsteady": (steady, 50, 2.0, 0),
+        "0xlucky": (lucky, 50, 2.0, 0),
+        "0xlever": (steady, 50, 25.0, 0),   # same curve, too much leverage
+        "0xbot": (steady, 50, 2.0, 1),      # flagged high frequency
+        "0xidle": (steady, 2, 2.0, 0),      # too few trades
+    })
+    m = scoring.wallet_metrics(data, NOW)
+    s = scoring.score(m).set_index("address")
+    assert s.loc["0xsteady", "passes"]
+    assert s.loc["0xsteady", "sharpe_90d"] > s.loc["0xlucky", "sharpe_90d"]
+    assert "leverage>10x" in s.loc["0xlever", "fail_reasons"]
+    assert "high frequency" in s.loc["0xbot", "fail_reasons"]
+    assert "fills30d<10" in s.loc["0xidle", "fail_reasons"]
+    assert s.loc["0xsteady", "track_record_days"] >= 119
+
+
+def test_consensus_flags_agreement():
+    scored = pd.DataFrame({"address": ["a", "b", "c", "d"], "passes": [True] * 4, "score": [90, 80, 70, 60]})
+    pos = pd.DataFrame({
+        "address": ["a", "b", "c", "d", "a"],
+        "coin": ["xyz:SP500", "xyz:SP500", "xyz:SP500", "xyz:SP500", "BTC"],
+        "szi": [1, 2, 3, -1, -1],
+        "position_value": [100, 200, 300, 50, 1000],
+        "leverage": [2, 3, 2, 5, 3],
+    })
+    c = scoring.consensus(scored, pos, top_n=4).set_index("coin")
+    assert c.loc["xyz:SP500", "signal"] and c.loc["xyz:SP500", "side"] == "long"
+    assert c.loc["xyz:SP500", "agreement"] == 0.75
+    assert not c.loc["BTC", "signal"]
+
+
+def test_consensus_excludes_anthropic_perp():
+    scored = pd.DataFrame({"address": ["a", "b", "c"], "passes": [True] * 3, "score": [3, 2, 1]})
+    pos = pd.DataFrame({"address": ["a", "b", "c"], "coin": ["xyz:ANT"] * 3, "szi": [1, 1, 1],
+                        "position_value": [1, 1, 1], "leverage": [1, 1, 1]})
+    assert scoring.consensus(scored, pos).empty
