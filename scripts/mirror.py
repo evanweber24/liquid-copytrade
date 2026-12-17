@@ -220,6 +220,7 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
             "return_ex_best_coin": (profit - max(by_coin.get(best_coin, 0.0), 0)) / 500,
             "trades": len(episodes),
             "top_coins": sorted(by_coin.items(), key=lambda x: -x[1])[:5],
+            "by_coin": by_coin,
             "curve": curve[::6]}
 
 
