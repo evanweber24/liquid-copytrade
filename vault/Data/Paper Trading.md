@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $499 (started at $500, -0.1%) · **Closed trades:** 0
+**Equity:** $500 (started at $500, -0.1%) · **Closed trades:** 0
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -19,12 +19,14 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 |---|---|---|---|---|---|---|
 | [[BTC]] | short | 2026-12-17 | 44898.5 | 45646.8 | $500 | +0.00 |
 
-## Today's decisions
-| market | side | holders | action | why |
-|---|---|---|---|---|
-| [[BTC]] | short | 6 | open | $500 at 3x, stop 45646.8 |
-| [[ETH]] | short | 6 | skip | moves with open BTC (corr 0.89) |
-| [[HYPE]] | short | 3 | skip | below entry bar (4+ holders, 75%+ agree) |
+## Latest decisions
+Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
+
+| time | market | side | holders | action | why |
+|---|---|---|---|---|---|
+| 12-17 02:13 | [[BTC]] | short | 6 | hold | already open |
+| 12-17 02:13 | [[ETH]] | short | 6 | skip | moves with open BTC (corr 0.89) |
+| 12-17 02:13 | [[HYPE]] | short | 3 | skip | below entry bar (4+ holders, 75%+ agree) |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
