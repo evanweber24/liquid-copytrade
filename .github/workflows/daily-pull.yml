@@ -1,0 +1,73 @@
+name: daily-pull
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 13:00 UTC = 8 AM Eastern (9 AM during daylight time)
+  workflow_dispatch:
+    inputs:
+      limit_wallets:
+        description: "Only pull the first N wallets (blank = all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # to store the database as a release asset
+
+concurrency:
+  group: daily-pull
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  DB: data/hl.sqlite
+  RELEASE_TAG: data
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+
+      - name: Download yesterday's database
+        run: |
+          mkdir -p data
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release download "$RELEASE_TAG" -p hl.sqlite.gz -D data || echo "no database yet"
+            [ -f data/hl.sqlite.gz ] && gunzip -f data/hl.sqlite.gz || true
+          else
+            gh release create "$RELEASE_TAG" --title "Data" --notes "Database from the daily pull. Download hl.sqlite.gz and gunzip it." --latest=false
+          fi
+
+      - name: Pull Hyperliquid data
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.limit_wallets }}" ]; then ARGS="--limit-wallets ${{ inputs.limit_wallets }}"; fi
+          python -m lcr.collect --db "$DB" $ARGS
+
+      - name: Upload database
+        if: always()
+        run: |
+          [ -f "$DB" ] || exit 0
+          sqlite3 "$DB" "PRAGMA wal_checkpoint(TRUNCATE);" || true
+          gzip -kf "$DB"
+          gh release upload "$RELEASE_TAG" "$DB.gz" --clobber
+          # Weekly dated backup (Sundays)
+          if [ "$(date -u +%u)" = "7" ]; then
+            cp "$DB.gz" "data/hl-$(date -u +%F).sqlite.gz"
+            gh release upload "$RELEASE_TAG" "data/hl-$(date -u +%F).sqlite.gz" --clobber
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -f "$DB" ] || exit 0
+          {
+            echo "### Last run"
+            sqlite3 -header -markdown "$DB" "SELECT run_id, datetime(started_ms/1000,'unixepoch') AS started, leaderboard_rows, pool_size, tracked, errors FROM runs ORDER BY run_id DESC LIMIT 1;"
+            echo; echo "### Table sizes"
+            sqlite3 -header -markdown "$DB" "SELECT 'fills' t, COUNT(*) n FROM fills UNION ALL SELECT 'position_snapshots', COUNT(*) FROM position_snapshots UNION ALL SELECT 'wallets', COUNT(*) FROM wallets UNION ALL SELECT 'leaderboard_snapshots', COUNT(*) FROM leaderboard_snapshots UNION ALL SELECT 'portfolio_history', COUNT(*) FROM portfolio_history;"
+          } >> "$GITHUB_STEP_SUMMARY"
