@@ -127,6 +127,10 @@ class HyperliquidClient:
                 u["name"] = f"{dex}:{u['name']}"
         return universe, ctxs
 
+    def l2_book(self, coin: str) -> dict:
+        """Order book snapshot: {"levels": [bids, asks]}, each a list of {px, sz, n} (20 levels a side)."""
+        return self.info({"type": "l2Book", "coin": coin})
+
     def candles(self, coin: str, interval: str, start_ms: int, end_ms: int) -> list[dict]:
         """OHLCV candles: dicts with t (open ms), o, h, l, c, v as strings."""
         out = self.info({"type": "candleSnapshot",

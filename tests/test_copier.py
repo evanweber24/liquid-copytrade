@@ -36,3 +36,14 @@ def test_copier_ignores_old_positions_and_follows_new_trades():
     copier.cycle(conn, c, marks, 4, [], pos([]), pd.Series(dtype=float), rules=r)
     assert copier.holdings(conn).empty
     assert copier.load(conn)["trades"].cost.sum() > 0
+
+
+def test_book_walk_cost():
+    from lcr import liquidity
+    asks = [{"px": "101", "sz": "1"}, {"px": "102", "sz": "10"}]
+    # $101 fills at 101 (1% from mid 100); $303 fills 101 + 2x102
+    assert abs(liquidity.walk_cost_bps(asks, 101, 100.0) - 100) < 1e-6
+    assert abs(liquidity.walk_cost_bps(asks, 101 + 204, 100.0) - (101 * 100 + 204 * 200) / 305) < 1e-6
+    assert liquidity.walk_cost_bps(asks, 1e6, 100.0) == liquidity.MAX_BPS
+    t = pd.DataFrame([dict(coin="BTC", cost_500_bps=1, cost_5k_bps=2, cost_50k_bps=4)])
+    assert liquidity.cost_rate(t, "BTC", 500) == 1e-4 and liquidity.cost_rate(None, "X", 5) == 5e-4

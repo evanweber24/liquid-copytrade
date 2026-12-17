@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import copier, mirror, scoring
+from . import copier, liquidity, mirror, scoring
 from .hl_api import HyperliquidClient
 
 log = logging.getLogger("lcr.paper")
@@ -175,7 +175,8 @@ def equity(conn, rules, marks) -> float:
 
 
 def close_trade(conn, t, px, now_ms, reason, rules):
-    fill = px * (1 - _sign(t.side) * rules.slippage)       # selling a long / buying back a short costs slippage
+    slip = liquidity.rate_for(conn, t.coin, px * t.size, rules.slippage)   # this market's own book cost
+    fill = px * (1 - _sign(t.side) * slip)       # selling a long / buying back a short costs slippage
     fees = t.fees + fill * t.size * rules.taker_fee
     pnl = _sign(t.side) * (fill - t.entry_px) * t.size - fees + t.funding
     conn.execute("""UPDATE paper_trades SET closed_ms=?, exit_px=?, exit_reason=?, fees=?, pnl=?
@@ -303,7 +304,8 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
             continue
         margin = eq / rules.max_positions
         notional = margin * rules.leverage
-        fill = marks[c.coin] * (1 + _sign(c.side) * rules.slippage)
+        slip = liquidity.rate_for(conn, c.coin, notional, rules.slippage)
+        fill = marks[c.coin] * (1 + _sign(c.side) * slip)
         size = notional / fill
         dist = rules.stop_loss_margin_pct / rules.leverage
         if rules.stop_vol_mult and c.coin in rets and rets[c.coin].dropna().size >= 10:
@@ -383,6 +385,16 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
     conn = connect(paper_db)
     _adopt_old_tables(conn, db_path)
 
+    # Today's order books -> per-market trading cost used by all three accounts
+    try:
+        coins = [r[0] for r in conn.execute(
+            "SELECT DISTINCT coin FROM market_snapshots WHERE ts_ms = (SELECT MAX(ts_ms) FROM market_snapshots)")]
+        liq = liquidity.snapshot(client, coins, now_ms)
+        liquidity.save(conn, liq)
+        conn.commit()
+        log.info("liquidity snapshot: %d markets", len(liq))
+    except Exception as e:
+        log.warning("liquidity snapshot failed: %s", e)
     data = scoring.load(db_path)
     scored = scoring.score(scoring.wallet_metrics(data, now_ms=now_ms))
     top = scored[scored.passes].head(rules.consensus_top_n)

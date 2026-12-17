@@ -13,7 +13,7 @@ note what they hold and leave it alone; from then on, every 15 minutes:
 Each trader gets an equal slice of our equity (1/top_n). Inside a slice we match
 their exposure: if they put 2x their account into ETH, we put 2x our slice into ETH.
 Total exposure is capped at `max_gross`; adds that would break the cap are scaled
-down. Fills are at the mark price at the check plus slippage and fees, so the
+down. Fills are at the mark price at the check plus that market's order-book cost and fees, so the
 up-to-15-minute delay is paid in full.
 """
 
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import scoring
+from . import liquidity, scoring
 
 log = logging.getLogger("lcr.copier")
 
@@ -194,7 +194,7 @@ def execute(conn, marks, now_ms, rules) -> list[tuple]:
         target = float(want.get(coin, 0.0) or 0.0)
         if abs(d) * px < rules.min_trade_usd and not (target == 0 and coin in held):
             continue
-        cost = abs(d) * px * (rules.fee + rules.slippage)
+        cost = abs(d) * px * (rules.fee + liquidity.rate_for(conn, coin, abs(d) * px, rules.slippage))
         eq -= cost
         if abs(target) * px < 0.01:
             conn.execute("DELETE FROM copy_holdings WHERE coin=?", (coin,))

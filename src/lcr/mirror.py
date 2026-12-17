@@ -20,7 +20,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import scoring
+from . import liquidity, scoring
 
 log = logging.getLogger("lcr.mirror")
 DAY_MS = 86_400_000
@@ -133,7 +133,7 @@ def rebalance(conn, target: pd.Series, marks: dict[str, float], now_ms: int, rul
         diff = tgt - cur
         if abs(diff) <= rules.band * eq and not (tgt == 0 and cur != 0):
             continue
-        cost = abs(diff) * (rules.fee + rules.slippage)
+        cost = abs(diff) * (rules.fee + liquidity.rate_for(conn, coin, abs(diff), rules.slippage))
         eq -= cost
         new_size = tgt / px
         if new_size == 0:
