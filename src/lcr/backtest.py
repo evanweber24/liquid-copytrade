@@ -36,6 +36,11 @@ HOUR_MS = 3_600_000
 
 # -- positions from fills -----------------------------------------------------
 
+def _is_spot(coin: pd.Series) -> pd.Series:
+    """Spot fills ("@107", "PURR/USDC") aren't perp positions and can't be copied as one."""
+    return coin.str.startswith("@") | coin.str.contains("/", regex=False)
+
+
 @dataclass
 class PositionBook:
     """Step functions of signed position size per (address, coin)."""
@@ -63,7 +68,7 @@ def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset
     """Rebuild positions over the fill window. Before a coin's first fill the position
     is that fill's `start_position` (held since before the window); coins held now
     with no fills in the window were held all along. Spot fills (`@...`) are ignored."""
-    f = fills[~fills.coin.str.startswith("@")].sort_values(["address", "coin", "time_ms"])
+    f = fills[~_is_spot(fills.coin)].sort_values(["address", "coin", "time_ms"])
     t0 = t0 if t0 is not None else (int(f.time_ms.min()) if len(f) else 0)
     signed = np.where(f.side == "B", f.sz, -f.sz)
     f = f.assign(after=f.start_position + signed)
@@ -74,7 +79,7 @@ def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset
         sizes = np.r_[g.start_position.iloc[0], g.after.to_numpy()]
         series.setdefault(a, []).append((coin, times, sizes))
         last[(a, coin)] = sizes[-1]
-    snap = snapshot[snapshot.szi != 0]
+    snap = snapshot[(snapshot.szi != 0) & ~_is_spot(snapshot.coin)]
     for r in snap.itertuples():
         if (r.address, r.coin) not in last:
             series.setdefault(r.address, []).append((r.coin, np.array([t0 - 1]), np.array([float(r.szi)])))
@@ -88,7 +93,7 @@ def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset
 
 def hourly_fill_prices(fills: pd.DataFrame) -> pd.DataFrame:
     """Last traded price per coin per hour (forward-filled), from the stored fills."""
-    f = fills[~fills.coin.str.startswith("@")]
+    f = fills[~_is_spot(fills.coin)]
     h = (f.assign(hour=f.time_ms // HOUR_MS * HOUR_MS).sort_values("time_ms")
          .groupby(["hour", "coin"]).px.last().unstack().sort_index())
     full = np.arange(h.index.min(), h.index.max() + HOUR_MS, HOUR_MS)
@@ -322,6 +327,9 @@ def summarize_run(res: dict, rules: paper.PaperRules) -> dict:
         "return": float(curve[-1] / rules.starting_equity - 1) if len(curve) else 0.0,
         "max_drawdown": float(np.max(1 - curve / peak)) if len(curve) else 0.0,
         "trades": int(len(tr)),
+        # how much rests on one lucky trade: the return with the single best trade taken out
+        "return_without_best_trade": float((curve[-1] - max(closed.pnl.max(), 0)) / rules.starting_equity - 1)
+                                     if len(curve) and len(closed) else np.nan,
         "win_rate": float((closed.pnl > 0).mean()) if len(closed) else np.nan,
         "stopped_out": int((closed.exit_reason == "stop-loss").sum()),
         "fees": float(tr.fees.sum()),
@@ -384,7 +392,7 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     ax.grid(alpha=0.3)
     plt.tight_layout(); fig.savefig(out_dir / "backtest-equity.png", dpi=110); plt.close(fig)
 
-    var_lines = [f"| {n} | {_pct(r['return'])} | {r.max_drawdown:.1%} | {int(r.trades)} | "
+    var_lines = [f"| {n} | {_pct(r['return'])} | {_pct(r.return_without_best_trade)} | {r.max_drawdown:.1%} | {int(r.trades)} | "
                  f"{'–' if np.isnan(r.win_rate) else f'{r.win_rate:.0%}'} | {int(r.stopped_out)} | "
                  f"${r.fees:.2f} | ${r.funding:+.2f} |" for n, r in summaries.iterrows()]
     bench_lines = [f"| {n} | {_pct(float(v.iloc[-1] / 500 - 1)) if len(v) else '–'} |" for n, v in bench.items()]
@@ -410,8 +418,8 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
           if skill30 is not None else []),
         "## 2. Walk-forward backtest of the paper strategy", "",
         "![[backtest-equity.png]]", "",
-        "| variant | return | max drawdown | trades | win rate | stopped out | fees | funding |",
-        "|---|---|---|---|---|---|---|---|", *var_lines, "",
+        "| variant | return | without best trade | max drawdown | trades | win rate | stopped out | fees | funding |",
+        "|---|---|---|---|---|---|---|---|---|", *var_lines, "",
         "| benchmark (same period) | return |", "|---|---|", *bench_lines, "",
         "### Trades under the live rules",
         "| opened (UTC) | market | side | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|",
