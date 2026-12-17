@@ -64,16 +64,16 @@
       }
     }
   ],
-  "collapse-display": true,
+  "collapse-display": false,
   "showArrow": false,
   "textFadeMultiplier": -0.5,
   "nodeSizeMultiplier": 1.3,
   "lineSizeMultiplier": 1.2,
-  "collapse-forces": false,
+  "collapse-forces": true,
   "centerStrength": 0.45,
   "repelStrength": 13.0782573206816,
   "linkStrength": 0.7,
   "linkDistance": 180,
-  "scale": 0.6895773887546112,
+  "scale": 0.5606895212106902,
   "close": true
 }
