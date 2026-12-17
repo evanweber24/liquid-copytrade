@@ -1,49 +1,72 @@
 name: paper-watch
 # Every 15 minutes: re-read the watchlisted top traders' positions and update the
 # simulated paper account. Small and quick; the daily pull refreshes the watchlist.
+#
+# GitHub's own schedule is unreliable (a "*/15" cron ran 2-3 times a day), so one run
+# stays up for ~5h45m and checks every 15 minutes on the clock itself, then starts the
+# next run before it ends. The hourly cron is only a backup that restarts the chain if
+# it ever breaks. Free on a public repo.
 on:
   schedule:
-    - cron: "*/15 * * * *"   # GitHub may start scheduled runs a few minutes late
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: paper
+  group: paper-watch
   cancel-in-progress: false
 
 env:
   GH_TOKEN: ${{ github.token }}
   RELEASE_TAG: data
+  LOOP_MINUTES: "345"
 
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -e ".[scoring]"
-      - name: Download paper account
+      - name: Check positions every 15 minutes (simulated only)
         run: |
-          mkdir -p data
-          gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data && gunzip -f data/paper.sqlite.gz || { echo "no paper account yet: the daily run creates it"; exit 0; }
-      - name: Check positions (simulated only)
-        run: |
-          [ -f data/paper.sqlite ] || exit 0
-          python -m lcr.paper --watch --paper-db data/paper.sqlite --changed-file changed.txt
-          gzip -kf data/paper.sqlite
-          gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
-      - name: Update the vault note if a trade opened or closed
-        run: |
-          [ "$(cat changed.txt 2>/dev/null)" = "1" ] || { echo "no trades"; exit 0; }
-          python -m lcr.vault --paper-only --paper-db data/paper.sqlite --vault vault
           git config user.name "liquid-copytrade bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "vault/Data/Paper Trading.md"
-          git diff --cached --quiet && exit 0
-          git commit -m "Paper: trade update $(date -u '+%F %H:%M')"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          # Skip a check while the daily job is running: it rewrites the same paper account.
+          daily_busy() {
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-pull.yml/runs?status=in_progress" --jq '.total_count' 2>/dev/null || echo 0)
+            q=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-pull.yml/runs?status=queued" --jq '.total_count' 2>/dev/null || echo 0)
+            [ "$n" != "0" ] || [ "$q" != "0" ]
+          }
+          check() {
+            if daily_busy; then echo "$(date -u +%H:%M) daily job running, skip"; return; fi
+            rm -f data/paper.sqlite data/paper.sqlite.gz changed.txt; mkdir -p data
+            gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data --clobber && gunzip -f data/paper.sqlite.gz \
+              || { echo "no paper account yet"; return; }
+            python -m lcr.paper --watch --paper-db data/paper.sqlite --changed-file changed.txt || { echo "check failed"; return; }
+            if daily_busy; then echo "daily job started meanwhile, discard this check"; return; fi
+            gzip -kf data/paper.sqlite
+            gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
+            [ "$(cat changed.txt 2>/dev/null)" = "1" ] || return 0
+            git pull --rebase -q origin main
+            python -m lcr.vault --paper-only --paper-db data/paper.sqlite --vault vault
+            git add "vault/Data/Paper Trading.md"
+            git diff --cached --quiet && return 0
+            git commit -qm "Paper: trade update $(date -u '+%F %H:%M')"
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+          }
+          while :; do
+            echo "::group::check $(date -u '+%F %H:%M')"; check; echo "::endgroup::"
+            now=$(date +%s); next=$(( (now / 900 + 1) * 900 ))
+            [ "$next" -lt "$end" ] || break
+            sleep $(( next - now ))
+          done
+      - name: Start the next run
+        run: gh workflow run paper-watch.yml --ref main || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/paper-watch.yml/dispatches" -f ref=main
