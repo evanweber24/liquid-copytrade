@@ -184,45 +184,60 @@ class HistoricalClient:
 
     def __init__(self, hourly: dict[str, pd.DataFrame], funding: dict[str, pd.DataFrame] | None = None):
         self.hourly = {c: d.sort_values("t").reset_index(drop=True) for c, d in hourly.items()}
-        self.funding = funding or {}
+        self._h = {c: {k: d[k].to_numpy() for k in ("t", "o", "h", "l", "c")} for c, d in self.hourly.items()}
+        self._d = {}
+        for c, d in self.hourly.items():
+            x = d.assign(day=d.t // DAY_MS * DAY_MS)
+            g = x.groupby("day").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last"),
+                                     n=("t", "size"))
+            g = g[g.n == 24]                                     # complete days only
+            self._d[c] = {"t": g.index.to_numpy(), **{k: g[k].to_numpy() for k in ("o", "h", "l", "c")}}
+        self._f = {c: (f.sort_values("time").time.to_numpy(), f.sort_values("time").rate.to_numpy())
+                   for c, f in (funding or {}).items()}
         self.now = 0
 
     def meta_and_asset_ctxs(self, dex=""):
         if dex:
             return [], []
         uni, ctx = [], []
-        for coin, d in self.hourly.items():
-            past = d[d.t <= self.now]
-            if len(past):
-                row = past.iloc[-1]
-                px = row.o if row.t == self.now else row.c
+        for coin, a in self._h.items():
+            i = np.searchsorted(a["t"], self.now, side="right") - 1
+            if i >= 0:
+                px = a["o"][i] if a["t"][i] == self.now else a["c"][i]
                 uni.append({"name": coin})
                 ctx.append({"markPx": str(px), "funding": "0"})
         return uni, ctx
 
+    @staticmethod
+    def _rows(a, lo, hi):
+        return [{"t": int(a["t"][k]), "o": a["o"][k], "h": a["h"][k], "l": a["l"][k], "c": a["c"][k]}
+                for k in range(lo, hi)]
+
     def candles(self, coin, interval, start, end):
-        d = self.hourly.get(coin)
-        if d is None:
-            return []
         end = min(end, self.now)
         if interval == "1d":
-            x = d[(d.t >= start) & (d.t + HOUR_MS <= end)].copy()
-            x["day"] = x.t // DAY_MS * DAY_MS
-            g = x.groupby("day").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last"),
-                                     n=("t", "size"))
-            g = g[g.n == 24]                                     # completed days only
-            return [{"t": int(t), "o": r.o, "h": r.h, "l": r.l, "c": r.c} for t, r in g.iterrows()]
+            a = self._d.get(coin)
+            if a is None:
+                return []
+            lo = np.searchsorted(a["t"], start, side="left")
+            hi = np.searchsorted(a["t"], end - DAY_MS, side="right")      # day must be complete by `end`
+            return self._rows(a, lo, hi)
         # Minute candles aren't available this far back; hourly ones stand in.
-        x = d[(d.t >= start) & (d.t + HOUR_MS <= end)]
-        return [{"t": int(r.t), "o": r.o, "h": r.h, "l": r.l, "c": r.c} for r in x.itertuples()]
+        a = self._h.get(coin)
+        if a is None:
+            return []
+        lo = np.searchsorted(a["t"], start, side="left")
+        hi = np.searchsorted(a["t"], end - HOUR_MS, side="right")
+        return self._rows(a, lo, hi)
 
     def funding_history(self, coin, start, end=None):
-        f = self.funding.get(coin)
+        f = self._f.get(coin)
         if f is None:
             return []
         end = min(end or self.now, self.now)
-        x = f[(f.time > start) & (f.time <= end)]
-        return [{"time": int(r.time), "fundingRate": str(r.rate)} for r in x.itertuples()]
+        lo = np.searchsorted(f[0], start, side="right")
+        hi = np.searchsorted(f[0], end, side="right")
+        return [{"time": int(f[0][k]), "fundingRate": str(f[1][k])} for k in range(lo, hi)]
 
 
 def hourly_from_fills(prices: pd.DataFrame) -> dict[str, pd.DataFrame]:

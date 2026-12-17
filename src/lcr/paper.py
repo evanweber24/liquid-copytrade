@@ -92,11 +92,19 @@ class PaperRules:
                                            # consensus can't churn in and out every 15 minutes
     consensus_top_n: int = 25
     max_holder_leverage: float = 7.0
+    # Optional extras (off by default; tried in strategy research)
+    trailing_stop_pct: float | None = None   # trail the best price by this fraction of price
+    stop_vol_mult: float | None = None       # stop distance = this x the market's daily volatility
+    take_profit_pct: float | None = None     # close when price moves this fraction in our favor
+    max_hold_days: float | None = None       # close after this long regardless
 
 
 def connect(db_path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(db_path)
     conn.executescript(SCHEMA)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(paper_trades)")}
+    if "best_px" not in cols:   # added later: best price seen, for trailing stops
+        conn.execute("ALTER TABLE paper_trades ADD COLUMN best_px REAL")
     return conn
 
 
@@ -190,14 +198,27 @@ def check_stops_and_funding(conn, client, now_ms, rules) -> list[tuple]:
             log.warning("stop/funding check %s failed: %s", t.coin, e)
             continue
         candles = sorted((c for c in candles if int(c["t"]) >= since - step + 1), key=lambda c: int(c["t"]))
-        stop_hit = None
+        stop_hit, exit_px, reason = None, None, None
+        stop = float(t.stop_px)
+        best = float(t.best_px) if getattr(t, "best_px", None) is not None and not pd.isna(t.best_px) else t.entry_px
+        tp = t.entry_px * (1 + _sign(t.side) * rules.take_profit_pct) if rules.take_profit_pct else None
         for c in candles:
             if int(c["t"]) < since:          # candle straddles the last check: only its close is new
                 continue
             hi, lo = float(c["h"]), float(c["l"])
-            if (t.side == "long" and lo <= t.stop_px) or (t.side == "short" and hi >= t.stop_px):
-                stop_hit = int(c["t"]) + step
+            # stop first (the pessimistic order when both are inside one candle)
+            if (t.side == "long" and lo <= stop) or (t.side == "short" and hi >= stop):
+                stop_hit, exit_px, reason = int(c["t"]) + step, stop, "stop-loss"
                 break
+            if tp and ((t.side == "long" and hi >= tp) or (t.side == "short" and lo <= tp)):
+                stop_hit, exit_px, reason = int(c["t"]) + step, tp, "take-profit"
+                break
+            if rules.trailing_stop_pct:
+                best = max(best, hi) if t.side == "long" else min(best, lo)
+                trail = best * (1 - _sign(t.side) * rules.trailing_stop_pct)
+                stop = max(stop, trail) if t.side == "long" else min(stop, trail)
+        if rules.trailing_stop_pct:
+            conn.execute("UPDATE paper_trades SET stop_px=?, best_px=? WHERE trade_id=?", (stop, best, int(t.trade_id)))
         end = stop_hit or now_ms
         closes = [(int(c["t"]) + step, float(c["c"])) for c in candles]
         paid = 0.0
@@ -212,16 +233,26 @@ def check_stops_and_funding(conn, client, now_ms, rules) -> list[tuple]:
         if stop_hit:
             row = next(pd.read_sql("SELECT * FROM paper_trades WHERE trade_id=?", conn,
                                    params=(int(t.trade_id),)).itertuples())
-            pnl = close_trade(conn, row, t.stop_px, stop_hit, "stop-loss", rules)
-            closed.append((t.coin, t.side, "stop-loss", pnl))
+            if reason == "stop-loss" and rules.trailing_stop_pct and (exit_px - t.entry_px) * _sign(t.side) > 0:
+                reason = "trailing stop"
+            pnl = close_trade(conn, row, exit_px, stop_hit, reason, rules)
+            closed.append((t.coin, t.side, reason, pnl))
     return closed
 
 
 def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float], rets: pd.DataFrame,
-           now_ms: int) -> list[tuple]:
-    """Consensus exits, then entries. Returns the decision log rows."""
+           now_ms: int, entry_cons: pd.DataFrame | None = None) -> list[tuple]:
+    """Consensus exits, then entries. Returns the decision log rows.
+    `entry_cons` (optional) is a different consensus to enter on, e.g. only fresh positions;
+    exits always use `cons`, what the traders hold now."""
     decisions = []
     by_coin = {r.coin: r for r in cons.itertuples()}
+
+    if rules.max_hold_days:
+        for t in open_trades(conn).itertuples():
+            if now_ms - t.opened_ms >= rules.max_hold_days * DAY_MS and t.coin in marks:
+                pnl = close_trade(conn, t, marks[t.coin], now_ms, "time limit", rules)
+                decisions.append((t.coin, t.side, None, None, "close", f"time limit; pnl {pnl:+.2f}"))
 
     # Exits: the consensus that justified the trade has faded or flipped.
     for t in open_trades(conn).itertuples():
@@ -244,7 +275,8 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
         "SELECT coin FROM paper_trades WHERE exit_reason='stop-loss' AND closed_ms >= ?", (cool_since,))}
     recent = {r[0] for r in conn.execute("SELECT coin FROM paper_trades WHERE closed_ms >= ?",
                                          (now_ms - rules.reentry_wait_hours * HOUR_MS,))}
-    cands = cons[(cons.traders >= rules.min_holders_entry) & (cons.agreement >= rules.min_agreement_entry)]
+    ec = cons if entry_cons is None else entry_cons
+    cands = ec[(ec.traders >= rules.min_holders_entry) & (ec.agreement >= rules.min_agreement_entry)]
     cands = cands.assign(strength=cands.traders * cands.agreement).sort_values("strength", ascending=False)
     for c in cands.itertuples():
         row = (c.coin, c.side, int(c.traders), float(c.agreement))
@@ -273,7 +305,10 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
         notional = margin * rules.leverage
         fill = marks[c.coin] * (1 + _sign(c.side) * rules.slippage)
         size = notional / fill
-        stop = fill * (1 - _sign(c.side) * rules.stop_loss_margin_pct / rules.leverage)
+        dist = rules.stop_loss_margin_pct / rules.leverage
+        if rules.stop_vol_mult and c.coin in rets and rets[c.coin].dropna().size >= 10:
+            dist = rules.stop_vol_mult * float(rets[c.coin].dropna().std())
+        stop = fill * (1 - _sign(c.side) * dist)
         conn.execute("""INSERT INTO paper_trades(coin, side, opened_ms, entry_px, size, margin, leverage, stop_px,
                         holders, agreement, fees, funding, funding_through_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,?)""",
                      (c.coin, c.side, now_ms, fill, size, margin, rules.leverage, stop, int(c.traders),
@@ -283,28 +318,30 @@ def decide(conn, rules: PaperRules, cons: pd.DataFrame, marks: dict[str, float],
         log.info("open %s %s $%.0f at %.6g stop %.6g", c.side, c.coin, notional, fill, stop)
 
     # Strong-ish signals that didn't meet the entry bar, for the record.
-    for c in cons[cons.signal.astype(bool) & ~cons.coin.isin(cands.coin)].itertuples():
+    for c in ec[ec.signal.astype(bool) & ~ec.coin.isin(cands.coin)].itertuples():
         decisions.append((c.coin, c.side, int(c.traders), float(c.agreement), "skip",
                           f"below entry bar ({rules.min_holders_entry}+ holders, {rules.min_agreement_entry:.0%}+ agree)"))
     return decisions
 
 
 def cycle(conn, client, rules: PaperRules, cons: pd.DataFrame, now_ms: int, dexes=("", "xyz"),
-          log_all: bool = True) -> dict:
+          log_all: bool = True, entry_cons: pd.DataFrame | None = None) -> dict:
     """One pass: prices, stops and funding, exits, entries, equity. `log_all=False` records
     only opens and closes (the 15-minute checker would otherwise log the same skips all day)."""
     marks = snapshot_markets(conn, client, dexes, now_ms)
-    # Open trades follow the current stop rule, so a rule change applies to them too.
-    conn.execute("""UPDATE paper_trades SET stop_px = entry_px * (1 - (CASE side WHEN 'long' THEN 1 ELSE -1 END) * ? / leverage)
-                    WHERE closed_ms IS NULL""", (rules.stop_loss_margin_pct,))
+    # Open trades follow the current fixed stop rule, so a rule change applies to them too.
+    if not (rules.trailing_stop_pct or rules.stop_vol_mult):
+        conn.execute("""UPDATE paper_trades SET stop_px = entry_px * (1 - (CASE side WHEN 'long' THEN 1 ELSE -1 END) * ? / leverage)
+                        WHERE closed_ms IS NULL""", (rules.stop_loss_margin_pct,))
     stops = check_stops_and_funding(conn, client, now_ms, rules)
     conn.commit()
     held = list(open_trades(conn).coin)
-    want = list(dict.fromkeys(held + list(cons[cons.traders >= rules.min_holders_entry].coin)))
+    ec = cons if entry_cons is None else entry_cons
+    want = list(dict.fromkeys(held + list(ec[ec.traders >= rules.min_holders_entry].coin)))
     rets = daily_returns(client, want, now_ms, rules.correlation_days) if want else pd.DataFrame()
 
     decisions = [(c, s, None, None, "close", f"stop-loss; pnl {p:+.2f}") for c, s, _, p in stops]
-    decisions += decide(conn, rules, cons, marks, rets, now_ms)
+    decisions += decide(conn, rules, cons, marks, rets, now_ms, entry_cons=entry_cons)
     if not log_all:
         decisions = [d for d in decisions if d[4] in ("open", "close")]
     conn.executemany("INSERT INTO paper_decisions VALUES (?,?,?,?,?,?,?)", [(now_ms, *d) for d in decisions])
