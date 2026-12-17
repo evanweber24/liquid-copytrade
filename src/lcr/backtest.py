@@ -477,6 +477,8 @@ def main(argv=None) -> None:
     ap.add_argument("--offline", action="store_true", help="use stored fill prices instead of Hyperliquid candles")
     ap.add_argument("--backfill-only", action="store_true")
     ap.add_argument("--quick", action="store_true", help="one variant only (smoke test)")
+    ap.add_argument("--dump-prices", help="only fetch candles + funding for the most-traded markets and pickle them here")
+    ap.add_argument("--dump-coins", type=int, default=100)
     ap.add_argument("--work", default="data/backtest")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -504,6 +506,19 @@ def main(argv=None) -> None:
     start_ms = max(want_start, t0 + 2 * DAY_MS)
     span_days = (now_ms - start_ms) / DAY_MS
     log.info("book check %s; backtest %.0f days", check, span_days)
+
+    if args.dump_prices:
+        import gzip, pickle
+        from .hl_api import HyperliquidClient
+        perp = fills[~_is_spot(fills.coin)]
+        coins = list(perp.coin.value_counts().head(args.dump_coins).index)
+        coins = sorted(set(coins) | {"BTC", "ETH", "SOL", "HYPE"})
+        hourly, funding = fetch_history(HyperliquidClient(weight_per_minute=1100), coins, start_ms, now_ms)
+        Path(args.dump_prices).parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(args.dump_prices, "wb") as fh:
+            pickle.dump({"hourly": hourly, "funding": funding, "start_ms": start_ms, "now_ms": now_ms}, fh)
+        log.info("dumped prices for %d coins (%d with funding)", len(hourly), len(funding))
+        return
 
     detail, skill = skill_test(data, book, prices, now_ms)
     long_cutoffs = tuple(d for d in range(30, int(span_days) + 1, 30))

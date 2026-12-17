@@ -1,0 +1,33 @@
+name: prices-cache
+# Fetch hourly candles + funding for the most-traded markets over the backtest window and
+# store them on the data release (prices.pkl.gz), for offline strategy research.
+on:
+  workflow_dispatch:
+    inputs:
+      max_days:
+        default: "160"
+      coins:
+        default: "100"
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - run: |
+          mkdir -p data
+          gh release download data -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
+          gh release download data -p history.sqlite.gz -D data && gunzip -f data/history.sqlite.gz
+      - run: python -m lcr.backtest --db data/hl.sqlite --history-db data/history.sqlite --max-days "${{ inputs.max_days }}" --dump-prices data/prices.pkl.gz --dump-coins "${{ inputs.coins }}"
+      - run: gh release upload data data/prices.pkl.gz --clobber
