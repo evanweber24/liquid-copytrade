@@ -1,0 +1,115 @@
+import numpy as np
+import pandas as pd
+
+from lcr import paper, scoring
+
+DAY = 86_400_000
+HOUR = 3_600_000
+NOW = 1_800_000_000_000
+
+
+def cons_frame(rows):
+    df = pd.DataFrame(rows, columns=["coin", "side", "traders", "agreement"])
+    df["signal"] = (df.traders >= 3) & (df.agreement >= 0.7)
+    return df
+
+
+def rets_frame():
+    rng = np.random.default_rng(1)
+    btc = rng.normal(0, 0.03, 30)
+    return pd.DataFrame({
+        "BTC": btc,
+        "ETH": btc * 1.2 + rng.normal(0, 0.005, 30),   # moves with BTC
+        "xyz:GOLD": rng.normal(0, 0.01, 30),           # unrelated
+        "xyz:SP500": rng.normal(0, 0.01, 30),
+    })
+
+
+def test_entries_need_strong_signal_and_skip_correlated(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    rules = paper.PaperRules()
+    cons = cons_frame([
+        ("BTC", "short", 6, 1.0),
+        ("ETH", "short", 5, 1.0),       # strong, but tracks BTC
+        ("xyz:GOLD", "long", 4, 0.75),  # strong and unrelated
+        ("SOL", "short", 3, 1.0),       # a signal, but below the entry bar
+    ])
+    marks = {"BTC": 100_000.0, "ETH": 4_000.0, "xyz:GOLD": 2_000.0, "SOL": 200.0}
+    d = pd.DataFrame(paper.decide(conn, rules, cons, marks, rets_frame(), NOW),
+                     columns=["coin", "side", "holders", "agreement", "action", "reason"]).set_index("coin")
+    assert d.loc["BTC", "action"] == "open"
+    assert d.loc["ETH", "action"] == "skip" and "moves with open BTC" in d.loc["ETH", "reason"]
+    assert d.loc["xyz:GOLD", "action"] == "open"
+    assert d.loc["SOL", "action"] == "skip" and "entry bar" in d.loc["SOL", "reason"]
+    t = paper.open_trades(conn).set_index("coin")
+    # $500 / 3 positions = $166.67 margin, 3x = $500 notional; stop 5% of margin = 1.67% of price
+    assert abs(t.loc["BTC", "size"] * t.loc["BTC", "entry_px"] - 500) < 1e-6
+    assert abs(t.loc["BTC", "stop_px"] / t.loc["BTC", "entry_px"] - (1 + 0.05 / 3)) < 1e-9
+
+
+def test_no_trade_when_nothing_qualifies(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    cons = cons_frame([("BTC", "short", 3, 0.7)])
+    paper.decide(conn, paper.PaperRules(), cons, {"BTC": 1.0}, rets_frame(), NOW)
+    assert paper.open_trades(conn).empty
+
+
+def test_max_positions(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    rules = paper.PaperRules(max_correlation=1.01)     # ignore correlation for this test
+    coins = ["A", "B", "C", "D"]
+    rets = pd.DataFrame({c: np.random.default_rng(i).normal(0, 0.01, 30) for i, c in enumerate(coins)})
+    cons = cons_frame([(c, "long", 5, 1.0) for c in coins])
+    paper.decide(conn, rules, cons, {c: 10.0 for c in coins}, rets, NOW)
+    assert len(paper.open_trades(conn)) == 3
+
+
+def test_consensus_exit_closes_trade(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    rules = paper.PaperRules()
+    paper.decide(conn, rules, cons_frame([("BTC", "short", 6, 1.0)]), {"BTC": 100.0}, rets_frame(), NOW)
+    d = paper.decide(conn, rules, cons_frame([("BTC", "short", 4, 0.5)]), {"BTC": 90.0}, rets_frame(), NOW + DAY)
+    assert any(x[4] == "close" for x in d)
+    tr = pd.read_sql("SELECT * FROM paper_trades", conn).iloc[0]
+    assert tr.exit_reason.startswith("consensus faded") and tr.pnl > 0   # short from 100 to 90
+
+
+class FakeClient:
+    def __init__(self, high):
+        self.high = high
+
+    def candles(self, coin, interval, start, end):
+        return [{"t": start + i * HOUR, "o": 100, "h": self.high if i == 5 else 100.5, "l": 99.5, "c": 100}
+                for i in range(10)]
+
+    def funding_history(self, coin, start, end=None):
+        return [{"time": start + (i + 1) * HOUR, "fundingRate": "0.0001"} for i in range(10)]
+
+
+def test_stop_loss_from_hourly_candles_and_funding(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    rules = paper.PaperRules()
+    paper.decide(conn, rules, cons_frame([("BTC", "short", 6, 1.0)]), {"BTC": 100.0}, rets_frame(), NOW)
+    closed = paper.check_stops_and_funding(conn, FakeClient(high=103), NOW + 10 * HOUR, rules)
+    assert closed and closed[0][2] == "stop-loss"
+    tr = pd.read_sql("SELECT * FROM paper_trades", conn).iloc[0]
+    assert tr.funding > 0                  # shorts receive positive funding (5 hours before the stop)
+    assert -0.08 * tr.margin < tr.pnl < -0.05 * tr.margin   # about the 5% stop plus fees and slippage
+
+
+def test_stop_not_hit_keeps_trade_open(tmp_path):
+    conn = paper.connect(str(tmp_path / "p.sqlite"))
+    rules = paper.PaperRules()
+    paper.decide(conn, rules, cons_frame([("BTC", "short", 6, 1.0)]), {"BTC": 100.0}, rets_frame(), NOW)
+    assert not paper.check_stops_and_funding(conn, FakeClient(high=101), NOW + 10 * HOUR, rules)
+    assert len(paper.open_trades(conn)) == 1
+
+
+def test_consensus_ignores_high_leverage_holders():
+    scored = pd.DataFrame({"address": list("abcd"), "passes": [True] * 4, "score": [90, 80, 70, 60],
+                           "effective_leverage": [2, 3, 9, 9.5]})
+    pos = pd.DataFrame({"address": list("abcd"), "coin": ["BTC"] * 4, "szi": [-1] * 4,
+                        "position_value": [100] * 4, "leverage": [3] * 4})
+    c = scoring.consensus(scored, pos).set_index("coin")
+    assert c.loc["BTC", "traders"] == 2 and not c.loc["BTC", "signal"]
+    assert scoring.consensus(scored, pos, max_holder_leverage=None).set_index("coin").loc["BTC", "traders"] == 4

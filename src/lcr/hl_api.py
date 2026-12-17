@@ -114,6 +114,35 @@ class HyperliquidClient:
         self.limiter.charge(len(fills) // 20)
         return fills
 
+    def meta_and_asset_ctxs(self, dex: str = "") -> tuple[list[dict], list[dict]]:
+        """Market list plus live context (mark price, funding) for one DEX.
+        Coin names are returned as positions name them: "BTC" on the main DEX, "xyz:TSLA" on HIP-3."""
+        body = {"type": "metaAndAssetCtxs"}
+        if dex:
+            body["dex"] = dex
+        meta, ctxs = self.info(body)
+        universe = meta.get("universe", [])
+        for u in universe:
+            if dex and not u["name"].startswith(dex + ":"):
+                u["name"] = f"{dex}:{u['name']}"
+        return universe, ctxs
+
+    def candles(self, coin: str, interval: str, start_ms: int, end_ms: int) -> list[dict]:
+        """OHLCV candles: dicts with t (open ms), o, h, l, c, v as strings."""
+        out = self.info({"type": "candleSnapshot",
+                         "req": {"coin": coin, "interval": interval, "startTime": start_ms, "endTime": end_ms}})
+        self.limiter.charge(len(out) // 60)
+        return out
+
+    def funding_history(self, coin: str, start_ms: int, end_ms: int | None = None) -> list[dict]:
+        """Hourly funding: dicts with time (ms), fundingRate (string)."""
+        body = {"type": "fundingHistory", "coin": coin, "startTime": start_ms}
+        if end_ms is not None:
+            body["endTime"] = end_ms
+        out = self.info(body)
+        self.limiter.charge(len(out) // 20)
+        return out
+
     def fills_since(self, user: str, start_ms: int, max_pages: int) -> tuple[list[dict], bool]:
         """Page forward from start_ms. Returns (fills, truncated) where truncated means
         we hit max_pages while full pages kept coming (a high-frequency wallet)."""

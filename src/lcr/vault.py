@@ -8,6 +8,7 @@ Everything goes under `vault/Data/` so generated notes never touch hand-written 
     Data/Daily/Data YYYY-MM-DD.md   who passed, signals, who's new or dropped out
     Data/Traders/<name>.md      one per ranked trader (or one in a signal); history grows daily
     Data/Markets/<coin>.md      one per signal market; history grows daily
+    Data/Paper Trading.md       the simulated $500 account: open trades, closed trades, today's decisions
 
 Notes link to each other with [[wikilinks]], so Obsidian's graph shows
 day -> traders -> markets.
@@ -23,7 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import scoring
+from . import paper, scoring
 
 HISTORY_MARK = "<!-- history: one row per day, newest last -->"
 
@@ -226,7 +227,8 @@ def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None =
         *(rank_lines or ["| – | nobody passes today | | | | |"]),
         "",
         "## Signals",
-        f"At least {3} of the top {top_n} hold it and at least 70% agree on direction.",
+        f"At least 3 of the top {top_n} (counting only those at 7x account leverage or less) hold it, "
+        "and at least 70% agree on direction.",
         "",
         "| market | side | traders | agreement |", "|---|---|---|---|",
         *(sig_lines or ["| – | no signals today | | |"]),
@@ -253,7 +255,7 @@ def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None =
         "Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: "
         "they get rewritten. Put your own notes elsewhere and link to these.",
         "",
-        f"**Latest:** [[{day_title(today)}]]",
+        f"**Latest:** [[{day_title(today)}]] · [[Paper Trading]]",
         "",
         "## Ranked today",
         *([f"- {tlink(a)}" for a in now_passers[:top_n]] or ["- none"]),
@@ -269,8 +271,60 @@ def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None =
         "",
     ]
     (root / "Data Index.md").write_text("\n".join(hub), encoding="utf-8")
+    write_paper_note(db_path, root, today)
     return {"date": today, "ranked": len(ranked), "signals": len(signals), "trader_notes": len(note_addrs),
             "market_notes": len(market_notes)}
+
+
+def write_paper_note(db_path: str, root: Path, today: str) -> None:
+    p = paper.load_paper(db_path)
+    rules = paper.PaperRules()
+    tr, eq, dec = p["trades"], p["equity"], p["decisions"]
+    fmt_t = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    equity_now = float(eq.equity.iloc[-1]) if len(eq) else rules.starting_equity
+    open_t, closed_t = tr[tr.closed_ms.isna()], tr[tr.closed_ms.notna()]
+    wins = int((closed_t.pnl > 0).sum())
+    last = dec[dec.ts_ms == dec.ts_ms.max()] if len(dec) else dec
+    mlink = lambda c: f"[[{market_title(c)}]]" if (root / "Markets" / f"{market_title(c)}.md").exists() else c
+    body = [
+        _frontmatter({"tags": ["paper-trading"], "updated": today}),
+        "# Paper Trading",
+        "",
+        "Simulated only. No real orders are placed. Written by the daily job after the data pull.",
+        "",
+        f"**Equity:** {_usd(equity_now)} (started at {_usd(rules.starting_equity)}, "
+        f"{equity_now / rules.starting_equity - 1:+.1%}) · **Closed trades:** {len(closed_t)}"
+        + (f", {wins} won" if len(closed_t) else ""),
+        "",
+        "## Rules",
+        f"- Enter only when {rules.min_holders_entry}+ top traders hold it and {rules.min_agreement_entry:.0%}+ "
+        f"agree. Otherwise no trade.",
+        f"- {rules.leverage:g}x leverage, equity split across up to {rules.max_positions} positions, "
+        f"none moving together (daily-return correlation under {rules.max_correlation}).",
+        f"- Stop-loss at {rules.stop_loss_margin_pct:.0%} of margin "
+        f"({rules.stop_loss_margin_pct / rules.leverage:.2%} of price). Exit when holders drop below "
+        f"{rules.min_holders_hold} or agreement below {rules.min_agreement_hold:.0%}.",
+        f"- Fees {rules.taker_fee:.3%} a side, {rules.slippage:.2%} slippage, hourly funding.",
+        "",
+        "## Open positions",
+        "| market | side | opened | entry | stop | size | funding |", "|---|---|---|---|---|---|---|",
+        *([f"| {mlink(t.coin)} | {t.side} | {fmt_t(t.opened_ms)} | {t.entry_px:.6g} | {t.stop_px:.6g} | "
+           f"{_usd(t.size * t.entry_px)} | {t.funding:+.2f} |" for t in open_t.itertuples()]
+          or ["| – | none | | | | | |"]),
+        "",
+        "## Today's decisions",
+        "| market | side | holders | action | why |", "|---|---|---|---|---|",
+        *([f"| {mlink(d.coin)} | {d.side or ''} | {'' if pd.isna(d.holders) else int(d.holders)} | "
+           f"{d.action} | {d.reason} |" for d in last.itertuples()] or ["| – | | | no signals today | |"]),
+        "",
+        "## Closed trades",
+        "| market | side | opened | closed | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|---|",
+        *([f"| {mlink(t.coin)} | {t.side} | {fmt_t(t.opened_ms)} | {fmt_t(t.closed_ms)} | {t.entry_px:.6g} | "
+           f"{t.exit_px:.6g} | {t.pnl:+.2f} | {t.exit_reason} |" for t in closed_t[::-1].itertuples()]
+          or ["| – | none yet | | | | | | |"]),
+        "",
+    ]
+    (root / "Paper Trading.md").write_text("\n".join(body), encoding="utf-8")
 
 
 def main(argv=None) -> None:

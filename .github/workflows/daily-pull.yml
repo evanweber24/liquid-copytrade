@@ -8,6 +8,10 @@ on:
         description: "Only pull the first N wallets (blank = all)"
         required: false
         default: ""
+      skip_collect:
+        description: "Skip the data pull; only paper trade and write notes from the stored database"
+        type: boolean
+        default: false
       fresh_start:
         description: "Ignore the stored database and start a new one"
         type: boolean
@@ -50,10 +54,14 @@ jobs:
           fi
 
       - name: Pull Hyperliquid data
+        if: ${{ !inputs.skip_collect }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.limit_wallets }}" ]; then ARGS="--limit-wallets ${{ inputs.limit_wallets }}"; fi
           python -m lcr.collect --db "$DB" $ARGS
+
+      - name: Paper trade (simulated only)
+        run: python -m lcr.paper --db "$DB"
 
       - name: Write vault notes
         run: |
@@ -85,6 +93,9 @@ jobs:
           {
             echo "### Last run"
             sqlite3 -header -markdown "$DB" "SELECT run_id, datetime(started_ms/1000,'unixepoch') AS started, leaderboard_rows, pool_size, tracked, errors FROM runs ORDER BY run_id DESC LIMIT 1;"
+            echo; echo "### Paper account"
+            sqlite3 -header -markdown "$DB" "SELECT datetime(ts_ms/1000,'unixepoch') AS at, ROUND(equity,2) AS equity, open_positions FROM paper_equity ORDER BY ts_ms DESC LIMIT 1;" || true
+            sqlite3 -header -markdown "$DB" "SELECT coin, side, holders, action, reason FROM paper_decisions WHERE ts_ms=(SELECT MAX(ts_ms) FROM paper_decisions);" || true
             echo; echo "### Table sizes"
             sqlite3 -header -markdown "$DB" "SELECT 'fills' t, COUNT(*) n FROM fills UNION ALL SELECT 'position_snapshots', COUNT(*) FROM position_snapshots UNION ALL SELECT 'wallets', COUNT(*) FROM wallets UNION ALL SELECT 'leaderboard_snapshots', COUNT(*) FROM leaderboard_snapshots UNION ALL SELECT 'portfolio_history', COUNT(*) FROM portfolio_history;"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -27,6 +27,7 @@ class ScoreRules:
     min_track_record_days: int = 60
     min_fills_30d: int = 10                 # too few trades = not enough evidence
     min_account_value: float = 10_000
+    min_account_value_liquid: float = 1_000  # Liquid users run smaller accounts; still screens out dust
     min_return_90d: float = 0.10            # time-weighted, so big accounts can't pass on a tiny % gain
     exclude_high_frequency: bool = True     # bots / market makers: uncopyable after fees
     # Drawdown is judged at *your* leverage, not theirs: copying a trader running 8x at
@@ -238,8 +239,9 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     fail(m.return_90d < rules.min_return_90d, f"return90d<{rules.min_return_90d:.0%}")
     fail(m.track_record_days < rules.min_track_record_days, f"track<{rules.min_track_record_days}d")
     fail(m.fills_30d < rules.min_fills_30d, f"fills30d<{rules.min_fills_30d}")
-    fail((m.account_value < rules.min_account_value) | (m.typical_account_value < rules.min_account_value),
-         "small account")
+    is_liquid = m["is_liquid"].fillna(0).astype(bool) if "is_liquid" in m else False
+    min_acct = np.where(is_liquid, rules.min_account_value_liquid, rules.min_account_value)
+    fail((m.account_value < min_acct) | (m.typical_account_value < min_acct), "small account")
     their_lev = m.effective_leverage.clip(lower=1).fillna(1)   # unknown or under 1x: assume 1x (no shrink)
     m["drawdown_at_copy"] = m.drawdown_90d * rules.copy_leverage / their_lev
     fail(m.drawdown_at_copy > rules.max_copy_drawdown,
@@ -270,13 +272,18 @@ EXCLUDED_COINS = ("xyz:ANT", "ANTHROPIC")
 
 def consensus(scored: pd.DataFrame, positions: pd.DataFrame, top_n: int = 25,
               min_traders: int = 3, min_agreement: float = 0.7,
+              max_holder_leverage: float | None = 7.0,
               exclude_coins: tuple[str, ...] = EXCLUDED_COINS) -> pd.DataFrame:
     """What do the top-scoring traders currently hold? One row per market.
 
     `agreement` is the share of those traders on the majority side. A row is a
     `signal` when at least `min_traders` hold it and `agreement` >= `min_agreement`.
+    Only traders whose whole-account leverage is at most `max_holder_leverage` count,
+    so a few max-leverage gamblers can't make a signal on their own.
     """
     top = scored[scored.passes].head(top_n)
+    if max_holder_leverage is not None and "effective_leverage" in top:
+        top = top[top.effective_leverage.fillna(0) <= max_holder_leverage]
     p = positions[positions.address.isin(top.address) & (positions.szi != 0)
                   & ~positions.coin.isin(exclude_coins)].copy()
     if p.empty:
