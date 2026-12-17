@@ -22,42 +22,42 @@
       }
     },
     {
-      "query": "path:Research",
+      "query": "path:/^Research\\//",
       "color": {
         "a": 1,
         "rgb": 5086688
       }
     },
     {
-      "query": "path:Strategy",
+      "query": "path:/^Strategy\\//",
       "color": {
         "a": 1,
         "rgb": 3912307
       }
     },
     {
-      "query": "path:Build",
+      "query": "path:/^Build\\//",
       "color": {
         "a": 1,
         "rgb": 15962679
       }
     },
     {
-      "query": "path:Plan",
+      "query": "path:/^Plan\\//",
       "color": {
         "a": 1,
         "rgb": 10182117
       }
     },
     {
-      "query": "path:Decisions",
+      "query": "path:/^Decisions\\//",
       "color": {
         "a": 1,
         "rgb": 14767444
       }
     },
     {
-      "query": "path:\"Daily Log\"",
+      "query": "path:/^Daily\\sLog\\//",
       "color": {
         "a": 1,
         "rgb": 9279918
