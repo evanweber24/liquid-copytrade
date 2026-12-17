@@ -1,0 +1,62 @@
+name: universe
+# Wide trader universe for the luck-vs-edge test: every leaderboard account with $10k+
+# (plus heavy traders who are smaller now). Pulls each wallet's full account-value and
+# PnL history. Runs in ~5.5-hour chunks and starts the next chunk itself until every
+# wallet is fetched; after that the weekly run refreshes the stalest wallets.
+on:
+  schedule:
+    - cron: "30 3 * * 1"   # Mondays 03:30 UTC
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only fetch N wallets (smoke test)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: universe
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  RELEASE_TAG: data
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - name: Download universe database
+        run: |
+          mkdir -p data
+          gh release download "$RELEASE_TAG" -p universe.sqlite.gz -D data && gunzip -f data/universe.sqlite.gz || echo "starting a new universe database"
+      - name: Pull wallet histories
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.limit }}" ]; then ARGS="--limit ${{ inputs.limit }} --budget-minutes 20"; else ARGS="--budget-minutes 320"; fi
+          python -m lcr.universe --db data/universe.sqlite --remaining-file remaining.txt $ARGS
+      - name: Upload
+        if: always()
+        run: |
+          [ -f data/universe.sqlite ] || exit 0
+          gzip -kf data/universe.sqlite
+          gh release upload "$RELEASE_TAG" data/universe.sqlite.gz --clobber
+          {
+            echo "### Universe"
+            sqlite3 -header -markdown data/universe.sqlite "SELECT COUNT(*) wallets, SUM(error IS NULL) ok, SUM(points) points FROM fetched;"
+            echo "Remaining: $(cat remaining.txt 2>/dev/null)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Start the next chunk
+        if: ${{ success() && inputs.limit == '' }}
+        run: |
+          r=$(cat remaining.txt 2>/dev/null || echo 0)
+          [ "$r" -gt 0 ] && gh workflow run universe.yml --ref main || echo "all fetched"
