@@ -1,0 +1,41 @@
+name: backtest
+# Skill test + walk-forward backtest on real Hyperliquid prices. Writes vault/Data/Backtest/.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * 0"   # Sundays, after the daily pull
+
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[analysis]"
+      - name: Download database
+        run: |
+          mkdir -p data
+          gh release download data -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
+      - name: Run backtest (simulated only)
+        run: python -m lcr.backtest --db data/hl.sqlite --out vault/Data/Backtest --work data/backtest
+      - name: Commit report
+        run: |
+          git config user.name "liquid-copytrade bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vault/Data/Backtest
+          git diff --cached --quiet && exit 0
+          git commit -m "Backtest report $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-detail
+          path: data/backtest/*.csv
