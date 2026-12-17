@@ -1,10 +1,10 @@
 ---
 tags: [backtest]
-updated: 2026-12-17 03:41
+updated: 2026-12-17 04:02
 ---
 # Backtest
 
-Generated 2026-12-17 03:41 UTC over 2026-07-12 to 2026-12-17 (158 days). Prices: Hyperliquid hourly candles and hourly funding. Top traders with known positions per day: 1-16 (median 7); wallets with backfilled older trades: 195.
+Generated 2026-12-17 04:02 UTC over 2026-07-12 to 2026-12-17 (158 days). Prices: Hyperliquid hourly candles and hourly funding. Top traders with known positions per day: 1-16 (median 7); wallets with backfilled older trades: 195.
 Nothing here uses hindsight: each day traders are scored only on data up to that day, and each hour their positions are rebuilt from their own fills up to that hour.
 
 ## 1. Skill test: do top-ranked traders keep winning?
@@ -33,14 +33,14 @@ Rank everyone with data up to a cutoff, then measure each trader's time-weighted
 
 ![[backtest-equity.png]]
 
-| variant | return | max drawdown | trades | win rate | stopped out | fees | funding |
-|---|---|---|---|---|---|---|---|
-| live rules (4+ holders, 75%, stop 10% of margin) | +56.6% | 22.5% | 16 | 33% | 5 | $16.33 | $+3.21 |
-| tight stop (5% of margin) | +65.9% | 22.2% | 16 | 33% | 7 | $16.62 | $+3.10 |
-| wide stop (20% of margin) | +40.6% | 22.4% | 16 | 33% | 3 | $15.67 | $+3.04 |
-| no stop | +26.5% | 25.2% | 17 | 31% | 0 | $15.14 | $+2.56 |
-| looser entry (3+ holders, 70%) | +35.9% | 23.1% | 30 | 29% | 11 | $34.20 | $+2.02 |
-| stricter entry (5+ holders, 80%) | +9.2% | 11.0% | 4 | 25% | 3 | $4.00 | $+1.21 |
+| variant | return | without best trade | max drawdown | trades | win rate | stopped out | fees | funding |
+|---|---|---|---|---|---|---|---|---|
+| live rules (4+ holders, 75%, stop 10% of margin) | +20.1% | -3.3% | 12.6% | 15 | 29% | 5 | $13.57 | $+2.70 |
+| tight stop (5% of margin) | +27.6% | +3.6% | 10.3% | 15 | 29% | 7 | $13.82 | $+2.60 |
+| wide stop (20% of margin) | +8.0% | -14.6% | 16.0% | 15 | 29% | 3 | $13.05 | $+2.57 |
+| no stop | -2.9% | -22.7% | 26.4% | 16 | 27% | 0 | $12.56 | $+2.20 |
+| looser entry (3+ holders, 70%) | +51.8% | +12.8% | 18.2% | 27 | 32% | 8 | $32.57 | $+2.44 |
+| stricter entry (5+ holders, 80%) | +9.2% | -11.9% | 11.0% | 4 | 25% | 3 | $4.00 | $+1.21 |
 
 | benchmark (same period) | return |
 |---|---|
@@ -58,13 +58,12 @@ Rank everyone with data up to a cutoff, then measure each trader's time-weighted
 | 10-05 07:00 | HYPE | long | 91.8159 | 88.711 | -16.79 | stop-loss |
 | 10-07 21:00 | BTC | short | 83372.3 | 81691.8 | +8.76 | consensus faded: only 1 holders, 100% agree |
 | 10-17 12:00 | BTC | long | 81583.8 | 81032.5 | -4.06 | consensus faded: only 2 holders, 50% agree |
-| 10-19 00:00 | PURR/USDC | long | 0.0909705 | 0.118121 | +135.40 | consensus faded: only 1 holders, 100% agree |
-| 10-19 17:00 | BTC | short | 81909 | 84681.6 | -17.62 | stop-loss |
-| 11-12 00:00 | BTC | short | 73943 | 64154.1 | +75.37 | consensus faded: only 1 holders, 100% agree |
-| 11-18 00:00 | BTC | short | 64888.5 | 63137.6 | +16.45 | consensus faded: consensus flipped to long |
-| 11-24 00:00 | BTC | short | 61214.4 | 47209.6 | +152.80 | consensus faded: consensus flipped to long |
-| 12-05 00:00 | HYPE | long | 61.6128 | 59.5293 | -29.94 | stop-loss |
-| 12-08 22:00 | BTC | short | 47407.3 | 49012 | -28.15 | stop-loss |
+| 10-19 17:00 | BTC | short | 81909 | 84681.6 | -16.10 | stop-loss |
+| 11-12 00:00 | BTC | short | 73943 | 64154.1 | +57.82 | consensus faded: only 1 holders, 100% agree |
+| 11-18 00:00 | BTC | short | 64888.5 | 63137.6 | +12.62 | consensus faded: consensus flipped to long |
+| 11-24 00:00 | BTC | short | 61214.4 | 47209.6 | +117.21 | consensus faded: consensus flipped to long |
+| 12-05 00:00 | HYPE | long | 61.6128 | 59.5293 | -22.97 | stop-loss |
+| 12-08 22:00 | BTC | short | 47407.3 | 49012 | -21.60 | stop-loss |
 | 12-15 00:00 | BTC | short | 45694.1 |  |  | still open |
 
 ## Caveats
@@ -73,4 +72,4 @@ Rank everyone with data up to a cutoff, then measure each trader's time-weighted
 - The trader pool was picked from today's leaderboard, which partly rewards last month's results. That flatters every trader's "next week" a bit (survivorship); the comparison between passers and others is fairer than the absolute numbers.
 - The trader pool comes from today's leaderboard; traders who blew up and left it aren't in the past pools. That survivorship flatters older periods.
 - Stops are checked on hourly candles (1-minute history doesn't go back far enough), and trades react on the hour, a bit slower than the live 15-minute checker.
-- Rebuilt positions matched the live snapshot for 2725/2862 wallet-market pairs (high-frequency wallets excluded; they never pass the filters).
+- Rebuilt positions matched the live snapshot for 2725/2858 wallet-market pairs (high-frequency wallets excluded; they never pass the filters).
