@@ -28,7 +28,7 @@ class ScoreRules:
     min_fills_30d: int = 10                 # too few trades = not enough evidence
     min_account_value: float = 10_000
     exclude_high_frequency: bool = True     # bots / market makers: uncopyable after fees
-    max_drawdown_pct: float = 0.5           # 90d drawdown as share of typical account value
+    max_drawdown_pct: float = 0.25          # 90d drawdown as share of typical account value (whole account, not one trade)
     # Composite weights (applied to percentile ranks among wallets that pass)
     weights: tuple[tuple[str, float], ...] = (
         ("sharpe_90d", 0.35),
