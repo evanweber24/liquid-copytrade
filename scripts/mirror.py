@@ -48,6 +48,8 @@ class MirrorRules:
     dd_stop: float | None = None      # go flat for a week if equity falls this far from its peak
     rebalance_hours: int = 1          # only rebalance every N hours (fewer trades, lower fees)
     exclude: tuple = ()               # coins never to hold (e.g. ("BTC", "ETH"))
+    delay_hours: int = 0              # act on what the traders held this many hours earlier
+    book_slippage: bool = False       # per-market cost from the order-book snapshot instead of flat
 
 
 class Data:
@@ -79,6 +81,28 @@ class Data:
                 f[:, j] = s.reindex(hours).fillna(0).to_numpy()   # funding paid during hour h
         self.funding = f
         self.excluded = {self.ci[c] for c in scoring.EXCLUDED_COINS if c in self.ci}
+        self.liq = None
+        liq_path = Path(__file__).resolve().parents[1] / "data" / "liquidity.csv"
+        if prices.get("liquidity") is not None:
+            self.liq = prices["liquidity"]
+        elif liq_path.exists():
+            self.liq = pd.read_csv(liq_path)
+        self._liq_arr = None
+        if self.liq is not None:
+            t = self.liq.set_index("coin").reindex(self.coins)
+            self._liq_arr = t[["cost_500_bps", "cost_5k_bps", "cost_50k_bps"]].to_numpy()
+
+    def slip_rate(self, usd: np.ndarray) -> np.ndarray:
+        """Per-coin slippage fraction for orders of `usd` (fallback 5 bps where no book was read)."""
+        if self._liq_arr is None:
+            return np.full(len(self.coins), 0.0005)
+        x = np.log(np.maximum(usd, 1.0))
+        xs = np.log([500, 5_000, 50_000])
+        a = self._liq_arr
+        out = np.empty(len(self.coins))
+        for j in range(len(self.coins)):
+            out[j] = np.interp(x[j], xs, a[j]) if not np.isnan(a[j]).any() else 5.0
+        return np.minimum(out, 200.0) / 1e4
 
     def acct(self, a, t):
         tt, vv = self.eq.get(a, (np.array([]), np.array([])))
@@ -157,7 +181,7 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
         o, c = d.open[k], d.close[k]
         ok = ~np.isnan(o)
         # 1) rebalance at the open
-        target = W[k] * rules.copy_mult
+        target = (W[k - rules.delay_hours] if k - rules.delay_hours >= 0 else np.zeros(W.shape[1])) * rules.copy_mult
         target[~ok] = 0.0
         target[skip] = 0.0
         g = np.abs(target).sum()
@@ -173,8 +197,9 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
         else:
             trade = np.zeros(len(pos), dtype=bool)
         traded = np.abs(diff[trade]).sum()
-        cost = traded * (rules.fee + rules.slippage)
-        cj = np.where(trade, np.abs(diff) * (rules.fee + rules.slippage), 0.0)
+        slip = d.slip_rate(np.abs(diff)) if rules.book_slippage else rules.slippage
+        cj = np.where(trade, np.abs(diff) * (rules.fee + slip), 0.0)
+        cost = float(cj.sum())
         coin_pnl -= cj
         ep_pnl -= cj
         new = np.where(trade, tgt_ntl, pos)

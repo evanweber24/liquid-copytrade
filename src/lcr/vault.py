@@ -22,6 +22,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from . import paper, scoring
@@ -336,6 +337,7 @@ def write_paper_note(paper_db: str, root: Path, today: str | None = None) -> Non
     ]
     body += _mirror_section(paper_db, mlink)
     body += _copier_section(paper_db, mlink)
+    body += _tracking_section(paper_db)
     (root / "Paper Trading.md").write_text("\n".join(body), encoding="utf-8")
 
 
@@ -369,6 +371,33 @@ def _mirror_section(paper_db: str, mlink) -> list[str]:
         + (f", {len(recent)} trades, ${recent.cost.sum():.2f} in fees and slippage" if len(recent) else ""),
         "",
     ]
+
+
+def _tracking_section(paper_db: str) -> list[str]:
+    import sqlite3
+    conn = sqlite3.connect(paper_db)
+    try:
+        t = pd.read_sql("SELECT * FROM tracking ORDER BY ts_ms", conn)
+    except Exception:
+        t = pd.DataFrame()
+    conn.close()
+    if t.empty:
+        return []
+    comp = lambda col: float(np.prod(1 + t[col].dropna())) - 1 if t[col].notna().any() else None
+    pct = lambda x: "–" if x is None or pd.isna(x) else f"{x:+.1%}"
+    tr = comp("traders_ret")
+    rows = [("Traders we follow (avg, time-weighted)", tr, None)]
+    for col, label in (("consensus_ret", "Account 1: consensus"), ("mirror_ret", "Account 2: mirror"),
+                       ("copier_ret", "Account 3: copy new trades")):
+        v = comp(col)
+        rows.append((label, v, None if v is None or tr is None else v - tr))
+    when = datetime.fromtimestamp(t.from_ms.iloc[0] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    return ["## How closely we follow them",
+            f"Since {when}, measured at each daily run. The traders' number is what they made on their own "
+            "accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. "
+            "A gap that keeps growing means the copying itself is losing money.",
+            "", "| | return | gap vs traders |", "|---|---|---|",
+            *[f"| {label} | {pct(v)} | {pct(g)} |" for label, v, g in rows], ""]
 
 
 def _copier_section(paper_db: str, mlink) -> list[str]:

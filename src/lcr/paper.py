@@ -411,9 +411,59 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
     # Third account: copy only new trades, within 15 minutes of seeing them.
     summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=list(top.address),
                                      positions=pos, accounts=accts, lev=lev)
+    try:
+        summary["tracking"] = record_tracking(conn, data, list(top.address), now_ms)
+    except Exception as e:
+        log.warning("tracking failed: %s", e)
     conn.close()
     log.info("paper daily %s", summary)
     return summary
+
+
+TRACKING_SCHEMA = """
+CREATE TABLE IF NOT EXISTS tracking (
+    ts_ms INTEGER PRIMARY KEY, from_ms INTEGER, traders INTEGER,
+    traders_ret REAL, consensus_ret REAL, mirror_ret REAL, copier_ret REAL
+);
+"""
+
+
+def _acct_return(conn, table: str, start_ms: int, end_ms: int) -> float | None:
+    try:
+        a = conn.execute(f"SELECT equity FROM {table} WHERE ts_ms <= ? ORDER BY ts_ms DESC LIMIT 1", (start_ms,)).fetchone()
+        b = conn.execute(f"SELECT equity FROM {table} WHERE ts_ms <= ? ORDER BY ts_ms DESC LIMIT 1", (end_ms,)).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return b[0] / a[0] - 1 if a and b and a[0] else None
+
+
+def record_tracking(conn, data: dict, addresses: list[str], now_ms: int) -> dict:
+    """Since the last daily run: what did the traders we follow make (time-weighted, equal
+    weight), and what did each paper account make? The gap shows how well we copy."""
+    conn.executescript(TRACKING_SCHEMA)
+    prev = conn.execute("SELECT MAX(ts_ms) FROM tracking").fetchone()[0]
+    start = prev or now_ms - 86_400_000
+    pnl = scoring.pnl_curve(data["curves"][data["curves"].address.isin(addresses)])
+    eq = scoring.equity_curve(data["curves"][data["curves"].address.isin(addresses)])
+    rets = []
+    for a, g in pnl.groupby("address"):
+        g = g.sort_values("t_ms")
+        e = eq[eq.address == a].sort_values("t_ms")
+        t, v = g.t_ms.to_numpy(), g.value.to_numpy()
+        if len(t) < 2 or t[0] > start or e.empty:
+            continue
+        keep = t >= start
+        tt = np.r_[start, t[keep]]
+        vv = np.r_[np.interp(start, t, v), v[keep]]
+        dt, r = scoring.interval_returns(tt, vv, e.t_ms.to_numpy(), e.value.to_numpy())
+        if len(r):
+            rets.append(float(np.prod(1 + np.clip(r, -0.99, 5)) - 1))
+    row = (now_ms, start, len(rets), float(np.mean(rets)) if rets else None,
+           _acct_return(conn, "paper_equity", start, now_ms), _acct_return(conn, "mirror_equity", start, now_ms),
+           _acct_return(conn, "copy_equity", start, now_ms))
+    conn.execute("INSERT OR REPLACE INTO tracking VALUES (?,?,?,?,?,?,?)", row)
+    conn.commit()
+    return dict(zip(["ts_ms", "from_ms", "traders", "traders_ret", "consensus_ret", "mirror_ret", "copier_ret"], row))
 
 
 def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
