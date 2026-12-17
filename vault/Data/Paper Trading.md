@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $475 (started at $500, -5.0%) · **Closed trades:** 1, 0 won
+**Equity:** $475 (started at $500, -5.0%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -18,7 +18,6 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
 | [[ETH]] | short | 2026-12-17 | 1485.76 | 1535.28 | $482 | +0.02 |
-| [[HYPE]] | long | 2026-12-17 | 65.4407 | 63.2593 | $482 | -0.03 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -31,23 +30,25 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 | 12-17 17:15 | [[BTC]] | short |  | close | stop-loss; pnl -17.80 |
 | 12-17 18:45 | [[ETH]] | short | 4 | open | $482 at 3x, stop 1535.28 |
 | 12-17 18:45 | [[HYPE]] | long | 4 | open | $482 at 3x, stop 63.2593 |
+| 12-17 23:30 | [[HYPE]] | long |  | close | stop-loss; pnl -17.24 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
 |---|---|---|---|---|---|---|---|
+| [[HYPE]] | long | 2026-12-17 | 2026-12-17 | 65.4407 | 63.2277 | -17.24 | stop-loss |
 | [[BTC]] | short | 2026-12-17 | 2026-12-17 | 44898.5 | 46418.4 | -17.80 | stop-loss |
 
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $487 (-2.6%) · **Exposure:** 0.71x gross, +0.71x net
+**Equity:** $486 (-2.8%) · **Exposure:** 0.71x gross, +0.71x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $90 | +18% |
+| xyz:NVDA | long | $89 | +18% |
 | xyz:ORCL | long | $89 | +18% |
-| [[BTC]] | long | $134 | +28% |
-| [[ETH]] | long | $32 | +7% |
+| [[BTC]] | long | $133 | +27% |
+| [[ETH]] | long | $31 | +6% |
 
 Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
 
@@ -65,6 +66,7 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-17 23:30 | 0x102c… | xyz:MUU | added | $0 |
 | 12-17 23:15 | 0x102c… | xyz:XYZ100 | added | $0 |
 | 12-17 23:15 | 0x9490… | xyz:SKHX | closed | $0 |
 | 12-17 23:00 | 0x9490… | xyz:SKHX | opened | $100 |
@@ -76,4 +78,3 @@ Latest copied moves (UTC):
 | 12-17 22:15 | 0xaf6f… | ZEC | added | $7 |
 | 12-17 22:15 | 0xaf6f… | [[HYPE]] | added | $14 |
 | 12-17 22:15 | 0x102c… | USELESS | closed | $0 |
-| 12-17 22:00 | 0xaf6f… | ZEC | added | $2 |
