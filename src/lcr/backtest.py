@@ -41,10 +41,16 @@ class PositionBook:
     """Step functions of signed position size per (address, coin)."""
     t0: int
     series: dict[str, list[tuple[str, np.ndarray, np.ndarray]]]   # address -> [(coin, times, sizes)]
+    known_from: dict[str, int] = None   # per wallet: positions are only known from here on
+
+    def known(self, address: str, t_ms: int) -> bool:
+        return (self.known_from or {}).get(address, self.t0 - 1) <= t_ms
 
     def at(self, addresses, t_ms: int) -> pd.DataFrame:
         rows = []
         for a in addresses:
+            if not self.known(a, t_ms):
+                continue
             for coin, times, sizes in self.series.get(a, ()):
                 i = np.searchsorted(times, t_ms, side="right") - 1
                 if i >= 0 and sizes[i] != 0:
@@ -52,12 +58,13 @@ class PositionBook:
         return pd.DataFrame(rows, columns=["address", "coin", "szi"])
 
 
-def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset()) -> tuple[PositionBook, dict]:
+def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset(),
+               known_from: dict[str, int] | None = None, t0: int | None = None) -> tuple[PositionBook, dict]:
     """Rebuild positions over the fill window. Before a coin's first fill the position
     is that fill's `start_position` (held since before the window); coins held now
     with no fills in the window were held all along. Spot fills (`@...`) are ignored."""
     f = fills[~fills.coin.str.startswith("@")].sort_values(["address", "coin", "time_ms"])
-    t0 = int(f.time_ms.min()) if len(f) else 0
+    t0 = t0 if t0 is not None else (int(f.time_ms.min()) if len(f) else 0)
     signed = np.where(f.side == "B", f.sz, -f.sz)
     f = f.assign(after=f.start_position + signed)
     series: dict[str, list] = {}
@@ -76,7 +83,7 @@ def build_book(fills: pd.DataFrame, snapshot: pd.DataFrame, skip_check=frozenset
     # (high-frequency wallets are skipped: their fill history is cut off, and they never pass anyway)
     keys = [k for k in last if k[0] in set(snapshot.address) and k[0] not in skip_check]
     ok = sum(math.isclose(last[k], now.get(k, 0.0), rel_tol=1e-3, abs_tol=1e-6) for k in keys)
-    return PositionBook(t0, series), {"checked": len(keys), "match": ok}
+    return PositionBook(t0, series, known_from or {}), {"checked": len(keys), "match": ok}
 
 
 def hourly_fill_prices(fills: pd.DataFrame) -> pd.DataFrame:
@@ -139,7 +146,7 @@ def skill_test(data: dict, book: PositionBook, prices: pd.DataFrame, now_ms: int
         end = c + horizon_days * DAY_MS
         scored, _ = score_at(data, book, prices, c, rules)
         later = scoring.wallet_metrics(snapshot_at(data, book, prices, end), now_ms=end)
-        fwd = later.set_index("address")[f"return_{horizon_days}d"] if horizon_days in (7, 30) else None
+        fwd = later.set_index("address")[f"return_{horizon_days}d"]
         s = scored.assign(cutoff_days_ago=back, fwd_return=scored.address.map(fwd))
         rows.append(s[["cutoff_days_ago", "address", "passes", "score", "return_30d", "sharpe_90d",
                        "fwd_return"]])
@@ -159,7 +166,7 @@ def skill_test(data: dict, book: PositionBook, prices: pd.DataFrame, now_ms: int
             "passers_positive_share": (passers.fwd_return > 0).mean() if len(passers) else np.nan,
             "others_positive_share": (g[~g.passes].fwd_return > 0).mean(),
         })
-    summary = df.groupby("cutoff_days_ago").apply(summarize, include_groups=False)
+    summary = df.groupby("cutoff_days_ago").apply(summarize, include_groups=False).sort_index(ascending=False)
     summary.loc["all"] = summarize(df)
     return df, summary
 
@@ -279,7 +286,8 @@ def build_timeline(data, book, prices, start_ms, end_ms, rules: scoring.ScoreRul
         day = h // DAY_MS * DAY_MS
         if day not in tops:
             scored, _ = score_at(data, book, prices, day, rules)
-            tops[day] = scored[scored.passes].head(top_n)[["address", "score"]]
+            known = scored.address.map(lambda a: book.known(a, day))
+            tops[day] = scored[scored.passes & known].head(top_n)[["address", "score"]]
             log.info("%s: %d passers", pd.Timestamp(day, unit="ms").date(), int(scored.passes.sum()))
         top = tops[day]
         pos = book.at(list(top.address), h)
@@ -347,8 +355,19 @@ def _pct(x):
     return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:+.1%}"
 
 
+def _skill_lines(s: pd.DataFrame) -> list[str]:
+    return [f"| {i if i == 'all' else f'{i} days ago'} | {int(r.wallets)} | {int(r.passers)} | "
+            f"{r.rank_corr_past_vs_next:+.2f} | {_pct(r.top10_median_next)} | {_pct(r.passers_median_next)} | "
+            f"{_pct(r.others_median_next)} | {r.passers_positive_share:.0%} vs {r.others_positive_share:.0%} |"
+            for i, r in s.iterrows()]
+
+
+SKILL_HEAD = ["| cutoff | wallets | passers | rank corr | top 10 next | passers next | others next | "
+              "% positive (passers vs others) |", "|---|---|---|---|---|---|---|---|"]
+
+
 def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summaries: pd.DataFrame,
-                 bench: dict, meta: dict) -> Path:
+                 bench: dict, meta: dict, skill30: pd.DataFrame | None = None) -> Path:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -365,11 +384,6 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     ax.grid(alpha=0.3)
     plt.tight_layout(); fig.savefig(out_dir / "backtest-equity.png", dpi=110); plt.close(fig)
 
-    s = skill_summary
-    skill_lines = [f"| {i} days ago | {int(r.wallets)} | {int(r.passers)} | {r.rank_corr_past_vs_next:+.2f} | "
-                   f"{_pct(r.top10_median_next)} | {_pct(r.passers_median_next)} | {_pct(r.others_median_next)} | "
-                   f"{r.passers_positive_share:.0%} vs {r.others_positive_share:.0%} |"
-                   for i, r in s.iterrows()]
     var_lines = [f"| {n} | {_pct(r['return'])} | {r.max_drawdown:.1%} | {int(r.trades)} | "
                  f"{'–' if np.isnan(r.win_rate) else f'{r.win_rate:.0%}'} | {int(r.stopped_out)} | "
                  f"${r.fees:.2f} | ${r.funding:+.2f} |" for n, r in summaries.iterrows()]
@@ -382,15 +396,18 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     body = [
         "---", "tags: [backtest]", f"updated: {meta['generated']}", "---",
         "# Backtest", "",
-        f"Generated {meta['generated']} UTC from {meta['window']}. Prices: {meta['prices']}.",
+        f"Generated {meta['generated']} UTC over {meta['window']}. Prices: {meta['prices']}. "
+        f"Top traders with known positions per day: {meta.get('traders_per_day', '–')}; "
+        f"wallets with backfilled older trades: {meta.get('backfilled', 0)}.",
         "Nothing here uses hindsight: each day traders are scored only on data up to that day, and each hour "
         "their positions are rebuilt from their own fills up to that hour.", "",
         "## 1. Skill test: do top-ranked traders keep winning?",
         "Rank everyone with data up to a cutoff, then measure each trader's time-weighted return over the "
         f"next {meta['horizon']} days. A rank correlation near 0 means past rank says nothing about the next week.",
         "",
-        "| cutoff | wallets | passers | rank corr | top 10 next | passers next | others next | % positive (passers vs others) |",
-        "|---|---|---|---|---|---|---|---|", *skill_lines, "",
+        "### Next 7 days (recent weeks, dense data)", *SKILL_HEAD, *_skill_lines(skill_summary), "",
+        *(["### Next 30 days (monthly cutoffs over the whole window)", *SKILL_HEAD, *_skill_lines(skill30), ""]
+          if skill30 is not None else []),
         "## 2. Walk-forward backtest of the paper strategy", "",
         "![[backtest-equity.png]]", "",
         "| variant | return | max drawdown | trades | win rate | stopped out | fees | funding |",
@@ -400,11 +417,14 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
         "| opened (UTC) | market | side | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|",
         *(trade_lines or ["| – | no trades | | | | | |"]), "",
         "## Caveats",
-        "- Only ~30 days of fills are stored, so this is one month of one market regime. Treat it as a first read, "
-        "not proof.",
+        "- Before the last 30 days, traders are ranked on PnL curves sampled about every 10 days (that's all "
+        "Hyperliquid keeps), so older rankings are coarser.",
+        "- A wallet whose 10,000-fill history doesn't reach back far enough is left out until its history starts.",
         "- The trader pool was picked from today's leaderboard, which partly rewards last month's results. That "
         "flatters every trader's \"next week\" a bit (survivorship); the comparison between passers and others is "
         "fairer than the absolute numbers.",
+        "- The trader pool comes from today's leaderboard; traders who blew up and left it aren't in the past "
+        "pools. That survivorship flatters older periods.",
         "- Stops are checked on hourly candles (1-minute history doesn't go back far enough), and trades react on "
         "the hour, a bit slower than the live 15-minute checker.",
         f"- Rebuilt positions matched the live snapshot for {meta['book_match']} wallet-market pairs "
@@ -416,28 +436,72 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     return path
 
 
+def load_all(db: str, history_db: str | None):
+    """Main database plus backfilled history, merged. Returns (data, fills_for_book, known_from, t0)."""
+    data = scoring.load(db)
+    con = sqlite3.connect(db)
+    fills = pd.read_sql("SELECT address, tid, time_ms, coin, side, px, sz, dir, start_position, closed_pnl, fee "
+                        "FROM fills", con)
+    con.close()
+    t0 = int(fills.time_ms.min())
+    known = {}
+    if history_db and Path(history_db).exists():
+        from . import history
+        hf, cov = history.load(history_db)
+        fills = pd.concat([hf, fills], ignore_index=True).drop_duplicates(["address", "tid"])
+        known = dict(zip(cov.address, cov.known_from_ms))
+        t0 = int(cov.requested_from_ms.min()) if len(cov) else t0
+        # Wallets without backfill are only known from the start of the daily pull's own window.
+        base = int(data["fills"].time_ms.min())
+        for a in set(fills.address) - set(known):
+            known[a] = base
+    data["fills"] = fills[["address", "time_ms", "coin", "dir", "px", "sz", "closed_pnl", "fee"]]
+    return data, fills, known, t0
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default="data/hl.sqlite")
+    ap.add_argument("--history-db", default="data/history.sqlite")
+    ap.add_argument("--max-days", type=int, default=160, help="how far back to backtest (hourly candles reach ~200 days)")
+    ap.add_argument("--backfill", action="store_true", help="fetch older fills for likely top traders first")
     ap.add_argument("--out", default="vault/Data/Backtest")
     ap.add_argument("--offline", action="store_true", help="use stored fill prices instead of Hyperliquid candles")
+    ap.add_argument("--backfill-only", action="store_true")
+    ap.add_argument("--quick", action="store_true", help="one variant only (smoke test)")
     ap.add_argument("--work", default="data/backtest")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    data = scoring.load(args.db)
-    con = sqlite3.connect(args.db)
-    fills = pd.read_sql("SELECT address, time_ms, coin, side, sz, start_position FROM fills", con)
-    con.close()
+    data0 = scoring.load(args.db)
+    now_ms = int(data0["runs"].started_ms.max())
+    want_start = (now_ms - args.max_days * DAY_MS) // DAY_MS * DAY_MS
+    if args.backfill:
+        from . import history
+        from .hl_api import HyperliquidClient
+        cands = history.candidates(data0, want_start, now_ms)
+        log.info("%d candidate wallets for backfill", len(cands))
+        recent = data0["fills"].groupby("address").agg(first_ms=("time_ms", "min"), n=("time_ms", "size"))
+        hconn = history.connect(args.history_db)
+        log.info("backfill %s", history.backfill(HyperliquidClient(weight_per_minute=1100), hconn, cands,
+                                                  want_start, recent))
+        hconn.close()
+    if args.backfill_only:
+        return
+
+    data, fills, known, t0 = load_all(args.db, args.history_db)
     hf = set(data["wallets"].loc[data["wallets"].high_frequency == 1, "address"])
-    book, check = build_book(fills, data["positions"], skip_check=hf)
+    book, check = build_book(fills, data["positions"], skip_check=hf, known_from=known, t0=t0)
     prices = hourly_fill_prices(data["fills"])
-    now_ms = int(data["runs"].started_ms.max())
-    start_ms = book.t0 + 2 * DAY_MS
-    log.info("book check %s", check)
+    start_ms = max(want_start, t0 + 2 * DAY_MS)
+    span_days = (now_ms - start_ms) / DAY_MS
+    log.info("book check %s; backtest %.0f days", check, span_days)
 
     detail, skill = skill_test(data, book, prices, now_ms)
-    log.info("skill test\n%s", skill.to_string())
+    long_cutoffs = tuple(d for d in range(30, int(span_days) + 1, 30))
+    detail30, skill30 = (skill_test(data, book, prices, now_ms, cutoffs_days=long_cutoffs, horizon_days=30)
+                         if len(long_cutoffs) >= 2 else (None, None))
+    log.info("skill test\n%s\n%s", skill.to_string(), "" if skill30 is None else skill30.to_string())
 
     tl = build_timeline(data, book, prices, start_ms, now_ms)
     coins = sorted({c for d in tl.consensus.values() for c in d[d.traders >= 3].coin} | {"BTC"})
@@ -452,7 +516,7 @@ def main(argv=None) -> None:
 
     work = Path(args.work); work.mkdir(parents=True, exist_ok=True)
     results, rows = {}, {}
-    for name, overrides in VARIANTS.items():
+    for name, overrides in list(VARIANTS.items())[: 1 if args.quick else None]:
         r = replace(paper.PaperRules(), **overrides)
         res = run_variant(tl, client, r, str(work / f"{len(results)}.sqlite"))
         results[name], rows[name] = res, summarize_run(res, r)
@@ -462,11 +526,14 @@ def main(argv=None) -> None:
     if "BTC" in client.hourly:
         bench["hold BTC long, 1x"] = benchmark(client, "BTC", tl.hours[0], now_ms, +1, 1, 500)
         bench["hold BTC short, 1x"] = benchmark(client, "BTC", tl.hours[0], now_ms, -1, 1, 500)
+    tops = pd.Series({d: len(t) for d, t in tl.top_by_day.items()})
     meta = {"generated": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M"),
-            "window": f"{pd.Timestamp(tl.hours[0], unit='ms'):%Y-%m-%d} to {pd.Timestamp(now_ms, unit='ms'):%Y-%m-%d}",
-            "prices": source, "horizon": 7,
-            "book_match": f"{check['match']}/{check['checked']}"}
-    path = write_report(Path(args.out), skill, results, summaries, bench, meta)
+            "window": f"{pd.Timestamp(tl.hours[0], unit='ms'):%Y-%m-%d} to {pd.Timestamp(now_ms, unit='ms'):%Y-%m-%d} "
+                      f"({span_days:.0f} days)",
+            "prices": source, "horizon": 7, "book_match": f"{check['match']}/{check['checked']}",
+            "traders_per_day": f"{tops.min()}-{tops.max()} (median {tops.median():.0f})",
+            "backfilled": sum(1 for a, k in known.items() if k < int(data0['fills'].time_ms.min()))}
+    path = write_report(Path(args.out), skill, results, summaries, bench, meta, skill30)
     detail.to_csv(work / "skill_detail.csv", index=False)
     summaries.to_csv(work / "variants.csv")
     print(path)

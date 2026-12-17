@@ -2,6 +2,14 @@ name: backtest
 # Skill test + walk-forward backtest on real Hyperliquid prices. Writes vault/Data/Backtest/.
 on:
   workflow_dispatch:
+    inputs:
+      max_days:
+        description: "How many days back to backtest"
+        default: "160"
+      backfill:
+        description: "Fetch older trades for likely top traders first"
+        type: boolean
+        default: true
   schedule:
     - cron: "0 15 * * 0"   # Sundays, after the daily pull
 
@@ -14,19 +22,28 @@ env:
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -e ".[analysis]"
-      - name: Download database
+      - name: Download databases
         run: |
           mkdir -p data
           gh release download data -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
+          gh release download data -p history.sqlite.gz -D data && gunzip -f data/history.sqlite.gz || echo "no history yet"
+      - name: Backfill older trades
+        if: ${{ github.event_name == 'schedule' || inputs.backfill }}
+        run: python -m lcr.backtest --db data/hl.sqlite --history-db data/history.sqlite --max-days "${{ inputs.max_days || 160 }}" --backfill --backfill-only
+      - name: Upload history
+        if: ${{ github.event_name == 'schedule' || inputs.backfill }}
+        run: |
+          gzip -kf data/history.sqlite
+          gh release upload data data/history.sqlite.gz --clobber
       - name: Run backtest (simulated only)
-        run: python -m lcr.backtest --db data/hl.sqlite --out vault/Data/Backtest --work data/backtest
+        run: python -m lcr.backtest --db data/hl.sqlite --history-db data/history.sqlite --max-days "${{ inputs.max_days || 160 }}" --out vault/Data/Backtest --work data/backtest
       - name: Commit report
         run: |
           git config user.name "liquid-copytrade bot"
