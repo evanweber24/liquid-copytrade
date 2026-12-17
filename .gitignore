@@ -7,3 +7,5 @@ data/*.sqlite*
 vault/.obsidian/workspace*.json
 vault/.obsidian/cache
 vault/.trash/
+data/*.pkl.gz
+data/research/
