@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $479 (started at $500, -4.2%) · **Closed trades:** 1, 0 won
+**Equity:** $469 (started at $500, -6.2%) · **Closed trades:** 1, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,8 +17,8 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[ETH]] | short | 2026-12-17 | 1485.76 | 1535.28 | $482 | +0.01 |
-| [[HYPE]] | long | 2026-12-17 | 65.4407 | 63.2593 | $482 | -0.01 |
+| [[ETH]] | short | 2026-12-17 | 1485.76 | 1535.28 | $482 | +0.02 |
+| [[HYPE]] | long | 2026-12-17 | 65.4407 | 63.2593 | $482 | -0.02 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -40,13 +40,13 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $494 (-1.2%) · **Exposure:** 0.71x gross, +0.71x net
+**Equity:** $490 (-1.9%) · **Exposure:** 0.71x gross, +0.71x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $92 | +19% |
-| xyz:ORCL | long | $91 | +19% |
-| [[BTC]] | long | $136 | +27% |
+| xyz:NVDA | long | $90 | +18% |
+| xyz:ORCL | long | $89 | +18% |
+| [[BTC]] | long | $136 | +28% |
 | [[ETH]] | long | $32 | +7% |
 
 Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
@@ -54,16 +54,26 @@ Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
 ## Account 3: copy new trades within 15 minutes
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within 15 minutes, at our own (later) price. Total exposure capped at 3x.
 
-**Equity:** $500 (-0.0%) · **Exposure:** 0.01x gross, +0.01x net · watching 18 traders
+**Equity:** $500 (-0.0%) · **Exposure:** 0.02x gross, +0.01x net · watching 18 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[HYPE]] | long | $7 | +1% |
+| [[HYPE]] | long | $10 | +2% |
+| ZEC | short | $2 | -0% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-17 22:00 | 0xaf6f… | ZEC | added | $2 |
+| 12-17 22:00 | 0xaf6f… | [[HYPE]] | added | $10 |
+| 12-17 21:45 | 0x102c… | xyz:MUU | opened | $0 |
+| 12-17 21:30 | 0x102c… | xyz:XYZ100 | added | $0 |
+| 12-17 21:30 | 0x102c… | xyz:SOXL | added | $0 |
+| 12-17 21:15 | 0x742b… | xyz:MUU | closed | $0 |
+| 12-17 21:00 | 0x102c… | xyz:XYZ100 | cut | $0 |
+| 12-17 20:45 | 0x102c… | xyz:SOXL | added | $0 |
+| 12-17 20:30 | 0x742b… | xyz:MUU | opened | $0 |
+| 12-17 20:15 | 0x9378… | [[BTC]] | closed | $0 |
+| 12-17 20:00 | 0x102c… | xyz:SOXL | added | $0 |
 | 12-17 19:45 | 0xaf6f… | [[HYPE]] | added | $7 |
-| 12-17 19:45 | 0x102c… | USELESS | added | $0 |
-| 12-17 19:45 | 0x102c… | INIT | added | $0 |
