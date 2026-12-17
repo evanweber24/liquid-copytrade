@@ -5,7 +5,7 @@ tags: [market, crypto]
 ---
 # HYPE
 
-Crypto perp. Today ([[Data 2026-12-17]]): **5** of the top 25 hold it, 1 long / 4 short (80% agree). **Signal: short.**
+Crypto perp. Today ([[Data 2026-12-17]]): **3** of the top 25 hold it, 0 long / 3 short (100% agree). **Signal: short.**
 
 ## Who holds it (top traders)
 | trader | side | size | leverage |
@@ -20,4 +20,4 @@ Crypto perp. Today ([[Data 2026-12-17]]): **5** of the top 25 hold it, 1 long / 
 <!-- history: one row per day, newest last -->
 | date | traders | long | short | agreement | signal |
 |---|---|---|---|---|---|
-| 2026-12-17 | 5 | 1 | 4 | 80% | **short** |
+| 2026-12-17 | 3 | 0 | 3 | 100% | **short** |

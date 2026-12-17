@@ -5,13 +5,14 @@ tags: [market, crypto]
 ---
 # BTC
 
-Crypto perp. Today ([[Data 2026-12-17]]): **13** of the top 25 hold it, 3 long / 10 short (77% agree). **Signal: short.**
+Crypto perp. Today ([[Data 2026-12-17]]): **6** of the top 25 hold it, 0 long / 6 short (100% agree). **Signal: short.**
 
 ## Who holds it (top traders)
 | trader | side | size | leverage |
 |---|---|---|---|
 | [[0x001a…fef6]] | short | $427,603 | 10x |
 | [[0x055d…0bc0]] | long | $44,700 | 20x |
+| [[ddan330 (0x102c)]] | short | $3,776 | 15x |
 | [[0x169b…3315]] | short | $151,886 | 20x |
 | [[0x1f88…8609]] | short | $75,934 | 20x |
 | [[0x233e…eee2]] | short | $169,260 | 20x |
@@ -28,4 +29,4 @@ Crypto perp. Today ([[Data 2026-12-17]]): **13** of the top 25 hold it, 3 long /
 <!-- history: one row per day, newest last -->
 | date | traders | long | short | agreement | signal |
 |---|---|---|---|---|---|
-| 2026-12-17 | 13 | 3 | 10 | 77% | **short** |
+| 2026-12-17 | 6 | 0 | 6 | 100% | **short** |

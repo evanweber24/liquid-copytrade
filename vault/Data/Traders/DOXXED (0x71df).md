@@ -1,6 +1,6 @@
 ---
 address: 0x71dfc07de32c2ebf1c4801f4b1c9e40b76d4a23d
-score: 49
+score: 48
 updated: 2026-12-17
 tags: [trader, ranked]
 ---
@@ -8,13 +8,13 @@ tags: [trader, ranked]
 
 `0x71dfc07de32c2ebf1c4801f4b1c9e40b76d4a23d` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/0x71dfc07de32c2ebf1c4801f4b1c9e40b76d4a23d)
 
-**Passes all filters, rank 14** (updated [[Data 2026-12-17]])
+**Passes all filters, rank 15** (updated [[Data 2026-12-17]])
 
 | | |
 |---|---|
-| Score | 49 / 100 |
+| Score | 48 / 100 |
 | Return 7d / 30d / 90d | 9.2% / 26.6% / 42% |
-| PnL 90d / all time | $1,153,254 / $12,533,474 |
+| PnL 90d / all time | $1,153,533 / $12,533,474 |
 | Sharpe-like (90d) | 4.4 |
 | Drawdown 90d (theirs / at your 2.5x) | 8% / 10% |
 | Leverage now | 2.0x |
@@ -39,4 +39,4 @@ tags: [trader, ranked]
 <!-- history: one row per day, newest last -->
 | date | score | 7d | 30d | 90d | drawdown @2.5x | leverage | open positions |
 |---|---|---|---|---|---|---|---|
-| 2026-12-17 | 49 | 9.2% | 26.6% | 42% | 10% | 2.0x | 9 |
+| 2026-12-17 | 48 | 9.2% | 26.6% | 42% | 10% | 2.0x | 9 |

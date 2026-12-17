@@ -5,7 +5,7 @@ tags: [market, crypto]
 ---
 # ETH
 
-Crypto perp. Today ([[Data 2026-12-17]]): **9** of the top 25 hold it, 0 long / 9 short (100% agree). **Signal: short.**
+Crypto perp. Today ([[Data 2026-12-17]]): **6** of the top 25 hold it, 0 long / 6 short (100% agree). **Signal: short.**
 
 ## Who holds it (top traders)
 | trader | side | size | leverage |
@@ -24,4 +24,4 @@ Crypto perp. Today ([[Data 2026-12-17]]): **9** of the top 25 hold it, 0 long / 
 <!-- history: one row per day, newest last -->
 | date | traders | long | short | agreement | signal |
 |---|---|---|---|---|---|
-| 2026-12-17 | 9 | 0 | 9 | 100% | **short** |
+| 2026-12-17 | 6 | 0 | 6 | 100% | **short** |
