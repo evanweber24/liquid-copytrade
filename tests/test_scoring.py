@@ -129,3 +129,26 @@ def test_deposits_dont_count_as_returns():
     # depositor: the $500k deposit shows up as a flow, not as return
     assert m.loc["dep", "return_90d"] < 0.2
     assert abs(m.loc["dep", "net_flows_30d"]) < 1  # deposit was 60 days ago, outside the 30d window
+
+
+def test_vault_writer_creates_linked_notes_and_keeps_history(tmp_path):
+    import sqlite3
+    from lcr import db as dbm
+    from lcr.collect import Config, run
+    from tests.test_pipeline import FakeClient, NOW as PNOW  # reuse the fake Hyperliquid client
+    from lcr.vault import write_vault
+
+    cfg = Config(db_path=str(tmp_path / "t.sqlite"), liquid_wallets_csv=str(tmp_path / "none.csv"))
+    run(cfg, FakeClient(), now_ms=PNOW)
+    loose = scoring.ScoreRules(require_positive=(), min_track_record_days=0, min_fills_30d=0,
+                               min_return_90d=-1, max_copy_drawdown=10, exclude_high_frequency=False,
+                               min_account_value=0, max_effective_leverage=1e9)
+    vault = tmp_path / "vault"
+    r1 = write_vault(cfg.db_path, str(vault), loose, today="2026-01-01")
+    r2 = write_vault(cfg.db_path, str(vault), loose, today="2026-01-02")
+    assert r1["ranked"] >= 1
+    assert (vault / "Data" / "Daily" / "Data 2026-01-02.md").exists()
+    index = (vault / "Data" / "Data Index.md").read_text(encoding="utf-8")
+    assert "[[Data 2026-01-02]]" in index
+    trader = next((vault / "Data" / "Traders").glob("*.md")).read_text(encoding="utf-8")
+    assert "| 2026-01-01 |" in trader and "| 2026-01-02 |" in trader   # history accumulates

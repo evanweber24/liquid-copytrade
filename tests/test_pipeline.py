@@ -48,7 +48,9 @@ class FakeClient:
                                     "liquidationPx": None, "marginUsed": "7", "cumFunding": {"allTime": "0.5"}}}]}
 
     def portfolio(self, user):
-        return [["allTime", {"accountValueHistory": [[NOW - DAY, "900"], [NOW, "1000"]], "pnlHistory": [[NOW, "100"]], "vlm": "1"}]]
+        days = range(10, -1, -1)
+        return [["allTime", {"accountValueHistory": [[NOW - d * DAY, str(1000 + 10 * (10 - d))] for d in days],
+                             "pnlHistory": [[NOW - d * DAY, str(10 * (10 - d))] for d in days], "vlm": "1"}]]
 
     def fills_since(self, user, start, pages):
         self.fill_calls.append((user, start, pages))

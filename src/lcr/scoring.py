@@ -227,7 +227,8 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     for col in rules.require_positive:
         fail(~(m[col] > 0), f"{col}<=0")
     fail(m.effective_leverage > rules.max_effective_leverage, f"leverage>{rules.max_effective_leverage:g}x")
-    fail(~(m.return_90d >= rules.min_return_90d), f"return90d<{rules.min_return_90d:.0%}")
+    fail(m.return_90d.isna(), "too little PnL history")
+    fail(m.return_90d < rules.min_return_90d, f"return90d<{rules.min_return_90d:.0%}")
     fail(m.track_record_days < rules.min_track_record_days, f"track<{rules.min_track_record_days}d")
     fail(m.fills_30d < rules.min_fills_30d, f"fills30d<{rules.min_fills_30d}")
     fail(m.account_value < rules.min_account_value, "small account")

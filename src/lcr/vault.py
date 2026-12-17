@@ -1,0 +1,285 @@
+"""Write the day's results into the Obsidian vault.
+
+Run:  python -m lcr.vault --db data/hl.sqlite --vault vault
+
+Everything goes under `vault/Data/` so generated notes never touch hand-written ones:
+
+    Data/Data Index.md          hub note: links to the latest day, traders and markets
+    Data/Daily/Data YYYY-MM-DD.md   who passed, signals, who's new or dropped out
+    Data/Traders/<name>.md      one per ranked trader (or one in a signal); history grows daily
+    Data/Markets/<coin>.md      one per signal market; history grows daily
+
+Notes link to each other with [[wikilinks]], so Obsidian's graph shows
+day -> traders -> markets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from . import scoring
+
+HISTORY_MARK = "<!-- history: one row per day, newest last -->"
+
+
+# ---------- small helpers ----------------------------------------------------
+def _safe(name: str) -> str:
+    """A filename that works on Windows and in wikilinks."""
+    name = re.sub(r'[\\/:*?"<>|#^\[\]]', "-", name).strip(" .")
+    return name or "unnamed"
+
+
+def trader_title(r) -> str:
+    for n in (r.get("liquid_name"), r.get("display_name")):
+        if isinstance(n, str) and n.strip():
+            return _safe(f"{n.strip()} ({r['address'][:6]})")
+    return _safe(f"{r['address'][:6]}…{r['address'][-4:]}")
+
+
+def market_title(coin: str) -> str:
+    return _safe(coin)
+
+
+def day_title(date: str) -> str:
+    # "Data 2026-12-17", not "2026-12-17", so it can't clash with a hand-written daily note
+    return f"Data {date}"
+
+
+def _pct(x, digits=0):
+    return "–" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.{digits}%}"
+
+
+def _usd(x):
+    return "–" if x is None or (isinstance(x, float) and math.isnan(x)) else f"${x:,.0f}"
+
+
+def _num(x, fmt="{:.1f}"):
+    return "–" if x is None or (isinstance(x, float) and math.isnan(x)) else fmt.format(x)
+
+
+def _merge_history(path: Path, header: str, row: str, date: str) -> str:
+    """Keep earlier history rows from an existing note, replace today's row, append if new."""
+    rows = []
+    if path.exists():
+        text = path.read_text(encoding="utf-8")
+        if HISTORY_MARK in text:
+            for line in text.split(HISTORY_MARK, 1)[1].splitlines():
+                if line.startswith("| 20"):  # data rows start with a date
+                    rows.append(line)
+    rows = [r for r in rows if not r.startswith(f"| {date} ")] + [row]
+    sep = "|" + "---|" * (header.count("|") - 1)
+    return "\n".join([HISTORY_MARK, header, sep, *rows[-365:]])
+
+
+def _frontmatter(d: dict) -> str:
+    lines = ["---"]
+    for k, v in d.items():
+        if isinstance(v, list):
+            lines.append(f"{k}: [{', '.join(str(x) for x in v)}]")
+        else:
+            lines.append(f"{k}: {v}")
+    lines.append("---")
+    return "\n".join(lines)
+
+
+# ---------- main -------------------------------------------------------------
+def write_vault(db_path: str, vault_dir: str, rules: scoring.ScoreRules | None = None,
+                today: str | None = None, top_n: int = 25) -> dict:
+    rules = rules or scoring.ScoreRules()
+    data = scoring.load(db_path)
+    scored = scoring.score(scoring.wallet_metrics(data), rules)
+    cons = scoring.consensus(scored, data["positions"], top_n=top_n)
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    root = Path(vault_dir) / "Data"
+    for sub in ("Daily", "Traders", "Markets"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+
+    ranked = scored[scored.passes].copy()
+    signals = cons[cons["signal"].astype(bool)] if len(cons) else cons
+    # traders in a signal: top-N passers who hold a signal market
+    pos = data["positions"]
+    top_addrs = list(ranked.head(top_n).address)
+    in_signal = set(pos[pos.address.isin(top_addrs) & pos.coin.isin(signals.coin) & (pos.szi != 0)].address)
+    note_addrs = list(ranked.address) + [a for a in in_signal if a not in set(ranked.address)]
+    by_addr = scored.set_index("address")
+    market_notes = set(signals.coin)          # only signal markets get notes (keeps the graph readable)
+
+    def mlink(coin):
+        return f"[[{market_title(coin)}]]" if coin in market_notes else coin
+    titles = {a: trader_title({**by_addr.loc[a].to_dict(), "address": a}) for a in note_addrs}
+
+    # -- trader notes
+    for rank, a in enumerate(note_addrs, 1):
+        r = by_addr.loc[a]
+        p = pos[(pos.address == a) & (pos.szi != 0)].copy()
+        p["notional"] = p.position_value.abs()
+        p = p.sort_values("notional", ascending=False)
+        pos_lines = [f"| {mlink(x.coin)} | {'long' if x.szi > 0 else 'short'} | {_usd(x.notional)} | "
+                     f"{_num(x.leverage, '{:.0f}x')} |" for x in p.head(15).itertuples()]
+        path = root / "Traders" / f"{titles[a]}.md"
+        hist = _merge_history(
+            path, "| date | score | 7d | 30d | 90d | drawdown @2.5x | leverage | open positions |",
+            f"| {today} | {_num(r.score, '{:.0f}')} | {_pct(r.return_7d, 1)} | {_pct(r.return_30d, 1)} | "
+            f"{_pct(r.return_90d)} | {_pct(r.drawdown_at_copy)} | {_num(r.effective_leverage, '{:.1f}x')} | {len(p)} |",
+            today)
+        tags = ["trader"] + (["liquid"] if r.is_liquid == 1 else []) + (["ranked"] if r.passes else ["signal-holder"])
+        body = [
+            _frontmatter({"address": a, "score": _num(r.score, "{:.0f}"), "updated": today, "tags": tags}),
+            f"# {titles[a]}",
+            "",
+            f"`{a}` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/{a})"
+            + (" · on Liquid's leaderboard" if r.is_liquid == 1 else ""),
+            "",
+            f"**{'Passes all filters, rank ' + str(rank) if r.passes else 'Not ranked: ' + r.fail_reasons}** "
+            f"(updated [[{day_title(today)}]])",
+            "",
+            "| | |", "|---|---|",
+            f"| Score | {_num(r.score, '{:.0f}')} / 100 |",
+            f"| Return 7d / 30d / 90d | {_pct(r.return_7d, 1)} / {_pct(r.return_30d, 1)} / {_pct(r.return_90d)} |",
+            f"| PnL 90d / all time | {_usd(r.pnl_90d)} / {_usd(r.pnl_all_time)} |",
+            f"| Sharpe-like (90d) | {_num(r.sharpe_90d)} |",
+            f"| Drawdown 90d (theirs / at your {rules.copy_leverage:g}x) | {_pct(r.drawdown_90d)} / {_pct(r.drawdown_at_copy)} |",
+            f"| Leverage now | {_num(r.effective_leverage, '{:.1f}x')} |",
+            f"| Trades (30d) | {_num(r.fills_30d, '{:.0f}')} |",
+            f"| Typical account | {_usd(r.typical_account_value)} |",
+            f"| Money in/out (30d) | {_usd(r.net_flows_30d)} |",
+            "",
+            "## Open positions",
+            "| market | side | size | leverage |", "|---|---|---|---|",
+            *(pos_lines or ["| – | | | |"]),
+            "",
+            "## History",
+            hist,
+            "",
+        ]
+        path.write_text("\n".join(body), encoding="utf-8")
+
+    # -- market notes (every market a top-N trader holds)
+    held = pos[pos.address.isin(top_addrs) & (pos.szi != 0)]
+    for row in signals.itertuples():
+        holders = held[held.coin == row.coin]
+        lines = [f"| [[{titles.get(h.address, trader_title({**by_addr.loc[h.address].to_dict(), 'address': h.address}))}]] | "
+                 f"{'long' if h.szi > 0 else 'short'} | {_usd(abs(h.position_value))} | {_num(h.leverage, '{:.0f}x')} |"
+                 for h in holders.itertuples()]
+        path = root / "Markets" / f"{market_title(row.coin)}.md"
+        hist = _merge_history(path, "| date | traders | long | short | agreement | signal |",
+                              f"| {today} | {row.traders} | {row.longs} | {row.shorts} | {_pct(row.agreement)} | "
+                              f"{'**' + row.side + '**' if row.signal else '–'} |", today)
+        kind = "stock/index/commodity" if ":" in row.coin else "crypto"
+        body = [
+            _frontmatter({"coin": row.coin, "updated": today, "tags": ["market", kind.split("/")[0]]}),
+            f"# {row.coin}",
+            "",
+            f"{kind.capitalize()} perp. Today ([[{day_title(today)}]]): **{row.traders}** of the top {top_n} hold it, "
+            f"{row.longs} long / {row.shorts} short ({_pct(row.agreement)} agree)."
+            + (f" **Signal: {row.side}.**" if row.signal else ""),
+            "",
+            "## Who holds it (top traders)",
+            "| trader | side | size | leverage |", "|---|---|---|---|",
+            *lines,
+            "",
+            "## History",
+            hist,
+            "",
+        ]
+        path.write_text("\n".join(body), encoding="utf-8")
+
+    # -- daily note
+    prev = sorted(p for p in (root / "Daily").glob("Data 20*.md") if p.stem < day_title(today))
+    prev_passers = set()
+    if prev:
+        m = re.search(r"^passers: \[(.*)\]$", prev[-1].read_text(encoding="utf-8"), re.M)
+        prev_passers = {x.strip() for x in m.group(1).split(",") if x.strip()} if m else set()
+    now_passers = list(ranked.address)
+    new = [a for a in now_passers if a not in prev_passers]
+    dropped = [a for a in prev_passers if a not in set(now_passers)]
+    run = data["runs"].iloc[-1] if len(data["runs"]) else None
+
+    def tlink(a):
+        return f"[[{titles[a]}]]" if a in titles else f"`{a[:6]}…{a[-4:]}`"
+
+    rank_lines = [f"| {i} | {tlink(x.address)} | {_num(x.score, '{:.0f}')} | {_pct(x.return_90d)} | "
+                  f"{_pct(x.drawdown_at_copy)} | {_num(x.effective_leverage, '{:.1f}x')} |"
+                  for i, x in enumerate(ranked.head(top_n).itertuples(), 1)]
+    sig_lines = [f"| [[{market_title(x.coin)}]] | **{x.side}** | {x.traders} | {_pct(x.agreement)} |"
+                 for x in signals.itertuples()]
+    reasons = scored.loc[~scored.passes, "fail_reasons"].str.split(", ").explode().value_counts().head(6)
+    body = [
+        _frontmatter({"date": today, "tags": ["daily-data"], "passers": now_passers}),
+        f"# {day_title(today)}",
+        "",
+        f"Back to [[Data Index]] · previous: {('[[' + prev[-1].stem + ']]') if prev else '–'}",
+        "",
+        (f"Tracked **{int(run.tracked)}** wallets out of {int(run.pool_size):,} active on Hyperliquid "
+         f"({int(run.leaderboard_rows):,} on the leaderboard). " if run is not None else "")
+        + f"**{len(ranked)}** pass every filter.",
+        "",
+        "## Ranked traders",
+        "| # | trader | score | 90d return | drawdown @2.5x | leverage |", "|---|---|---|---|---|---|",
+        *(rank_lines or ["| – | nobody passes today | | | | |"]),
+        "",
+        "## Signals",
+        f"At least {3} of the top {top_n} hold it and at least 70% agree on direction.",
+        "",
+        "| market | side | traders | agreement |", "|---|---|---|---|",
+        *(sig_lines or ["| – | no signals today | | |"]),
+        "",
+        "## Changes since last time",
+        f"- New: {', '.join(tlink(a) for a in new) or 'none'}",
+        f"- Dropped out: {', '.join('`' + a[:6] + '…' + a[-4:] + '`' for a in dropped) or 'none'}",
+        "",
+        "## Why others were filtered out",
+        *[f"- {k}: {v}" for k, v in reasons.items()],
+        "",
+    ]
+    (root / "Daily" / f"{day_title(today)}.md").write_text("\n".join(body), encoding="utf-8")
+
+    # -- hub note
+    trader_files = sorted((root / "Traders").glob("*.md"))
+    market_files = sorted((root / "Markets").glob("*.md"))
+    # markets that stopped being signals keep their note (and history) but are listed separately
+    active = {market_title(c) for c in market_notes}
+    hub = [
+        _frontmatter({"tags": ["data-index"], "updated": today}),
+        "# Data Index",
+        "",
+        "Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: "
+        "they get rewritten. Put your own notes elsewhere and link to these.",
+        "",
+        f"**Latest:** [[{day_title(today)}]]",
+        "",
+        "## Ranked today",
+        *([f"- {tlink(a)}" for a in now_passers[:top_n]] or ["- none"]),
+        "",
+        "## Signals today",
+        *([f"- [[{market_title(c)}]] ({s})" for c, s in zip(signals.coin, signals.side)] or ["- none"]),
+        "",
+        f"## All trader notes ({len(trader_files)})",
+        *[f"- [[{p.stem}]]" for p in trader_files],
+        "",
+        f"## Market notes ({len(market_files)})",
+        *[f"- [[{p.stem}]]" + ("" if p.stem in active else " (not a signal today)") for p in market_files],
+        "",
+    ]
+    (root / "Data Index.md").write_text("\n".join(hub), encoding="utf-8")
+    return {"date": today, "ranked": len(ranked), "signals": len(signals), "trader_notes": len(note_addrs),
+            "market_notes": len(market_notes)}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--db", default="data/hl.sqlite")
+    ap.add_argument("--vault", default="vault")
+    args = ap.parse_args(argv)
+    print(write_vault(args.db, args.vault))
+
+
+if __name__ == "__main__":
+    main()

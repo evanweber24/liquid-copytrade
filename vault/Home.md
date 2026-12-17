@@ -11,6 +11,7 @@ Score top traders on Liquid (which runs on Hyperliquid) and paper-test a risk-fi
 - **Strategy:** [[Why Copy Trading Fails]] · [[Trader Scoring]] · [[Consensus Signal]] · [[Risk Rules]] · [[Paper Trading]]
 - **Build:** [[Data Pipeline]] · [[Database]] · [[Dashboard]] · [[Tools and Connectors]]
 - **Decisions:** [[Decision Log]]
+- **Live data (updated every morning):** [[Data Index]]
 - **Daily Log:** [[2026-12-17]]
 
 ## Sources
