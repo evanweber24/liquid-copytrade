@@ -92,7 +92,8 @@ def test_consensus_excludes_anthropic_perp():
 
 def test_drawdown_is_judged_at_copy_leverage():
     base = dict(pnl_7d=1, pnl_30d=1, pnl_90d=1, pnl_all_time=1, track_record_days=100, fills_30d=50,
-                account_value=1e6, high_frequency=0, sharpe_90d=1, return_90d=1, win_time_ratio_90d=0.6)
+                account_value=1e6, typical_account_value=1e6, high_frequency=0, sharpe_90d=1, return_90d=1,
+                win_time_ratio_90d=0.6)
     m = pd.DataFrame([
         {**base, "address": "hi_lev", "drawdown_90d": 0.40, "effective_leverage": 8.0},  # 0.40*2.5/8 = 12.5%
         {**base, "address": "lo_lev", "drawdown_90d": 0.20, "effective_leverage": 2.0},  # 0.20*2.5/2 = 25%

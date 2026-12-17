@@ -175,6 +175,8 @@ def wallet_metrics(data: dict[str, pd.DataFrame], now_ms: int | None = None) -> 
             "net_flows_30d": ((np.interp(now_ms, et, ev) - np.interp(now_ms - 30 * DAY_MS, et, ev)) - pnl_since(30))
                              if len(et) else np.nan,
             "points_90d": int(len(t90)),
+            "curve_pnl_all_time": v[-1],               # fallback when the wallet isn't on the leaderboard
+            "curve_account_value": ev[-1] if len(ev) else np.nan,
             "track_record_days": (t[-1] - t[0]) / DAY_MS,
         })
     m = pd.DataFrame(rows)
@@ -186,6 +188,11 @@ def wallet_metrics(data: dict[str, pd.DataFrame], now_ms: int | None = None) -> 
     at = lb[lb.period == "allTime"][["address", "pnl", "account_value"]].rename(
         columns={"pnl": "pnl_all_time", "account_value": "account_value"})
     m = m.merge(at, on="address", how="left")
+    # Wallets outside the leaderboard's active pool (e.g. small Liquid accounts) have no snapshot row:
+    # fall back to their own all-time PnL curve and latest account value.
+    m["pnl_all_time"] = m.pnl_all_time.fillna(m.curve_pnl_all_time)
+    m["account_value"] = m.account_value.fillna(m.curve_account_value)
+    m = m.drop(columns=["curve_pnl_all_time", "curve_account_value"])
 
     # Current leverage from the latest run: total notional across DEXs / total account value
     acc = data["accounts"].groupby("address")[["account_value", "total_ntl_pos"]].sum()
@@ -231,7 +238,8 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     fail(m.return_90d < rules.min_return_90d, f"return90d<{rules.min_return_90d:.0%}")
     fail(m.track_record_days < rules.min_track_record_days, f"track<{rules.min_track_record_days}d")
     fail(m.fills_30d < rules.min_fills_30d, f"fills30d<{rules.min_fills_30d}")
-    fail(m.account_value < rules.min_account_value, "small account")
+    fail((m.account_value < rules.min_account_value) | (m.typical_account_value < rules.min_account_value),
+         "small account")
     their_lev = m.effective_leverage.clip(lower=1).fillna(1)   # unknown or under 1x: assume 1x (no shrink)
     m["drawdown_at_copy"] = m.drawdown_90d * rules.copy_leverage / their_lev
     fail(m.drawdown_at_copy > rules.max_copy_drawdown,
