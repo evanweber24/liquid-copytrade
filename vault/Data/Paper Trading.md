@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $469 (started at $500, -6.2%) · **Closed trades:** 1, 0 won
+**Equity:** $470 (started at $500, -6.0%) · **Closed trades:** 1, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -44,9 +44,9 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $90 | +18% |
+| xyz:NVDA | long | $91 | +18% |
 | xyz:ORCL | long | $89 | +18% |
-| [[BTC]] | long | $136 | +28% |
+| [[BTC]] | long | $135 | +28% |
 | [[ETH]] | long | $32 | +7% |
 
 Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
@@ -54,17 +54,20 @@ Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
 ## Account 3: copy new trades within 15 minutes
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within 15 minutes, at our own (later) price. Total exposure capped at 3x.
 
-**Equity:** $500 (-0.0%) · **Exposure:** 0.02x gross, +0.01x net · watching 18 traders
+**Equity:** $500 (-0.0%) · **Exposure:** 0.04x gross, +0.01x net · watching 18 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[HYPE]] | long | $10 | +2% |
-| ZEC | short | $2 | -0% |
+| [[HYPE]] | long | $14 | +3% |
+| ZEC | short | $7 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-17 22:15 | 0xaf6f… | ZEC | added | $7 |
+| 12-17 22:15 | 0xaf6f… | [[HYPE]] | added | $14 |
+| 12-17 22:15 | 0x102c… | USELESS | closed | $0 |
 | 12-17 22:00 | 0xaf6f… | ZEC | added | $2 |
 | 12-17 22:00 | 0xaf6f… | [[HYPE]] | added | $10 |
 | 12-17 21:45 | 0x102c… | xyz:MUU | opened | $0 |
@@ -74,6 +77,3 @@ Latest copied moves (UTC):
 | 12-17 21:00 | 0x102c… | xyz:XYZ100 | cut | $0 |
 | 12-17 20:45 | 0x102c… | xyz:SOXL | added | $0 |
 | 12-17 20:30 | 0x742b… | xyz:MUU | opened | $0 |
-| 12-17 20:15 | 0x9378… | [[BTC]] | closed | $0 |
-| 12-17 20:00 | 0x102c… | xyz:SOXL | added | $0 |
-| 12-17 19:45 | 0xaf6f… | [[HYPE]] | added | $7 |
