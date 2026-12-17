@@ -13,7 +13,7 @@ tags: [trader, liquid, ranked]
 | | |
 |---|---|
 | Score | 39 / 100 |
-| Return 7d / 30d / 90d | 19.0% / 39.2% / 39% |
+| Return 7d / 30d / 90d | 19.2% / 39.2% / 39% |
 | PnL 90d / all time | $775 / $775 |
 | Sharpe-like (90d) | 5.5 |
 | Drawdown 90d (theirs / at your 2.5x) | 34% / 10% |
@@ -31,4 +31,4 @@ tags: [trader, liquid, ranked]
 <!-- history: one row per day, newest last -->
 | date | score | 7d | 30d | 90d | drawdown @2.5x | leverage | open positions |
 |---|---|---|---|---|---|---|---|
-| 2026-12-17 | 39 | 19.0% | 39.2% | 39% | 10% | 8.3x | 1 |
+| 2026-12-17 | 39 | 19.2% | 39.2% | 39% | 10% | 8.3x | 1 |

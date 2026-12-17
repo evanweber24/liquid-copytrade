@@ -2,6 +2,8 @@ name: paper-watch
 # Every 15 minutes: re-read the watchlisted top traders' positions and update the
 # simulated paper account. Small and quick; the daily pull refreshes the watchlist.
 on:
+  schedule:
+    - cron: "*/15 * * * *"   # GitHub may start scheduled runs a few minutes late
   workflow_dispatch:
 
 permissions:

@@ -13,8 +13,8 @@ tags: [trader, ranked]
 | | |
 |---|---|
 | Score | 40 / 100 |
-| Return 7d / 30d / 90d | 38.1% / 83.0% / 221% |
-| PnL 90d / all time | $7,966,895 / $8,486,890 |
+| Return 7d / 30d / 90d | 38.2% / 83.1% / 221% |
+| PnL 90d / all time | $7,967,241 / $8,486,890 |
 | Sharpe-like (90d) | 2.7 |
 | Drawdown 90d (theirs / at your 2.5x) | 24% / 7% |
 | Leverage now | 8.1x |
@@ -45,4 +45,4 @@ tags: [trader, ranked]
 <!-- history: one row per day, newest last -->
 | date | score | 7d | 30d | 90d | drawdown @2.5x | leverage | open positions |
 |---|---|---|---|---|---|---|---|
-| 2026-12-17 | 40 | 38.1% | 83.0% | 221% | 7% | 8.1x | 21 |
+| 2026-12-17 | 40 | 38.2% | 83.1% | 221% | 7% | 8.1x | 21 |
