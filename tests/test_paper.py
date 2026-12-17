@@ -42,9 +42,9 @@ def test_entries_need_strong_signal_and_skip_correlated(tmp_path):
     assert d.loc["xyz:GOLD", "action"] == "open"
     assert d.loc["SOL", "action"] == "skip" and "entry bar" in d.loc["SOL", "reason"]
     t = paper.open_trades(conn).set_index("coin")
-    # $500 / 3 positions = $166.67 margin, 3x = $500 notional; stop 5% of margin = 1.67% of price
+    # $500 / 3 positions = $166.67 margin, 3x = $500 notional; stop 10% of margin = 3.33% of price
     assert abs(t.loc["BTC", "size"] * t.loc["BTC", "entry_px"] - 500) < 1e-6
-    assert abs(t.loc["BTC", "stop_px"] / t.loc["BTC", "entry_px"] - (1 + 0.05 / 3)) < 1e-9
+    assert abs(t.loc["BTC", "stop_px"] / t.loc["BTC", "entry_px"] - (1 + 0.10 / 3)) < 1e-9
 
 
 def test_no_trade_when_nothing_qualifies(tmp_path):
@@ -90,18 +90,18 @@ def test_stop_loss_from_hourly_candles_and_funding(tmp_path):
     conn = paper.connect(str(tmp_path / "p.sqlite"))
     rules = paper.PaperRules()
     paper.decide(conn, rules, cons_frame([("BTC", "short", 6, 1.0)]), {"BTC": 100.0}, rets_frame(), NOW)
-    closed = paper.check_stops_and_funding(conn, FakeClient(high=103), NOW + 10 * HOUR, rules)
+    closed = paper.check_stops_and_funding(conn, FakeClient(high=104), NOW + 10 * HOUR, rules)
     assert closed and closed[0][2] == "stop-loss"
     tr = pd.read_sql("SELECT * FROM paper_trades", conn).iloc[0]
     assert tr.funding > 0                  # shorts receive positive funding (5 hours before the stop)
-    assert -0.08 * tr.margin < tr.pnl < -0.05 * tr.margin   # about the 5% stop plus fees and slippage
+    assert -0.13 * tr.margin < tr.pnl < -0.10 * tr.margin   # about the 10% stop plus fees and slippage
 
 
 def test_stop_not_hit_keeps_trade_open(tmp_path):
     conn = paper.connect(str(tmp_path / "p.sqlite"))
     rules = paper.PaperRules()
     paper.decide(conn, rules, cons_frame([("BTC", "short", 6, 1.0)]), {"BTC": 100.0}, rets_frame(), NOW)
-    assert not paper.check_stops_and_funding(conn, FakeClient(high=101), NOW + 10 * HOUR, rules)
+    assert not paper.check_stops_and_funding(conn, FakeClient(high=103), NOW + 10 * HOUR, rules)
     assert len(paper.open_trades(conn)) == 1
 
 

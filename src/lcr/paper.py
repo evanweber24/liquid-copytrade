@@ -81,7 +81,8 @@ class PaperRules:
     # Exit when the reason for the trade is gone.
     min_holders_hold: int = 2
     min_agreement_hold: float = 0.55
-    stop_loss_margin_pct: float = 0.05     # 5% of the position's margin; at 3x that's ~1.7% of price
+    stop_loss_margin_pct: float = 0.10     # 10% of the position's margin; at 3x that's ~3.3% of price.
+                                           # (5% / 1.7% got hit by ordinary noise in the backtest)
     taker_fee: float = 0.00095             # Liquid's tier-0 perp taker fee
     slippage: float = 0.0005               # 0.05% worse than mark on every fill
     max_correlation: float = 0.7           # skip a market whose daily returns track an open one this closely
@@ -293,6 +294,9 @@ def cycle(conn, client, rules: PaperRules, cons: pd.DataFrame, now_ms: int, dexe
     """One pass: prices, stops and funding, exits, entries, equity. `log_all=False` records
     only opens and closes (the 15-minute checker would otherwise log the same skips all day)."""
     marks = snapshot_markets(conn, client, dexes, now_ms)
+    # Open trades follow the current stop rule, so a rule change applies to them too.
+    conn.execute("""UPDATE paper_trades SET stop_px = entry_px * (1 - (CASE side WHEN 'long' THEN 1 ELSE -1 END) * ? / leverage)
+                    WHERE closed_ms IS NULL""", (rules.stop_loss_margin_pct,))
     stops = check_stops_and_funding(conn, client, now_ms, rules)
     conn.commit()
     held = list(open_trades(conn).coin)

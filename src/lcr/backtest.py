@@ -322,11 +322,12 @@ def summarize_run(res: dict, rules: paper.PaperRules) -> dict:
 
 
 VARIANTS = {
-    "baseline (4+ holders, 75%, stop 5% of margin)": {},
+    "live rules (4+ holders, 75%, stop 10% of margin)": {},
+    "tight stop (5% of margin)": {"stop_loss_margin_pct": 0.05},
+    "wide stop (20% of margin)": {"stop_loss_margin_pct": 0.20},
+    "no stop": {"stop_loss_margin_pct": 10.0},
     "looser entry (3+ holders, 70%)": {"min_holders_entry": 3, "min_agreement_entry": 0.7},
     "stricter entry (5+ holders, 80%)": {"min_holders_entry": 5, "min_agreement_entry": 0.8},
-    "wider stop (10% of margin)": {"stop_loss_margin_pct": 0.10},
-    "no stop": {"stop_loss_margin_pct": 10.0},
 }
 
 
@@ -356,7 +357,7 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     fig, ax = plt.subplots(figsize=(11, 5))
     for name, res in results.items():
         eq = res["equity"]
-        ax.plot(pd.to_datetime(eq.ts_ms, unit="ms"), eq.equity, label=name, lw=2 if "baseline" in name else 1)
+        ax.plot(pd.to_datetime(eq.ts_ms, unit="ms"), eq.equity, label=name, lw=2 if "live rules" in name else 1)
     for name, s in bench.items():
         ax.plot(pd.to_datetime(s.index, unit="ms"), s.values, ls="--", lw=1, label=name)
     ax.axhline(500, color="gray", lw=0.8)
@@ -395,7 +396,7 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
         "| variant | return | max drawdown | trades | win rate | stopped out | fees | funding |",
         "|---|---|---|---|---|---|---|---|", *var_lines, "",
         "| benchmark (same period) | return |", "|---|---|", *bench_lines, "",
-        "### Baseline trades",
+        "### Trades under the live rules",
         "| opened (UTC) | market | side | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|",
         *(trade_lines or ["| – | no trades | | | | | |"]), "",
         "## Caveats",
