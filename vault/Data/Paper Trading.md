@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $482 (started at $500, -3.6%) · **Closed trades:** 1, 0 won
+**Equity:** $481 (started at $500, -3.8%) · **Closed trades:** 1, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,8 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| – | none | | | | | |
+| [[ETH]] | short | 2026-12-17 | 1485.76 | 1535.28 | $482 | +0.00 |
+| [[HYPE]] | long | 2026-12-17 | 65.4407 | 63.2593 | $482 | +0.00 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -28,6 +29,8 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 | 12-17 05:23 | [[ETH]] | short | 6 | skip | moves with open BTC (corr 0.89) |
 | 12-17 05:23 | [[HYPE]] | short | 3 | skip | below entry bar (4+ holders, 75%+ agree) |
 | 12-17 17:15 | [[BTC]] | short |  | close | stop-loss; pnl -17.80 |
+| 12-17 18:45 | [[ETH]] | short | 4 | open | $482 at 3x, stop 1535.28 |
+| 12-17 18:45 | [[HYPE]] | long | 4 | open | $482 at 3x, stop 63.2593 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
@@ -37,11 +40,11 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $494 (-1.1%) · **Exposure:** 0.71x gross, +0.71x net
+**Equity:** $494 (-1.3%) · **Exposure:** 0.71x gross, +0.71x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $92 | +19% |
+| xyz:NVDA | long | $91 | +19% |
 | xyz:ORCL | long | $91 | +18% |
 | [[BTC]] | long | $136 | +28% |
 | [[ETH]] | long | $32 | +7% |
