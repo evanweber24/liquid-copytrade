@@ -37,13 +37,13 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $492 (-1.6%) · **Exposure:** 1.20x gross, -0.47x net
+**Equity:** $494 (-1.1%) · **Exposure:** 0.71x gross, +0.71x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[BTC]] | short | $226 | -46% |
-| [[ETH]] | short | $185 | -38% |
-| xyz:NVDA | long | $90 | +18% |
-| xyz:ORCL | long | $90 | +18% |
+| xyz:NVDA | long | $92 | +19% |
+| xyz:ORCL | long | $91 | +18% |
+| [[BTC]] | long | $136 | +28% |
+| [[ETH]] | long | $32 | +7% |
 
-Last rebalance: 2026-12-17 05:23 UTC, 4 trades, $0.82 in fees and slippage
+Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
