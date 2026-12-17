@@ -28,12 +28,16 @@ class ScoreRules:
     min_fills_30d: int = 10                 # too few trades = not enough evidence
     min_account_value: float = 10_000
     exclude_high_frequency: bool = True     # bots / market makers: uncopyable after fees
-    max_drawdown_pct: float = 0.25          # 90d drawdown as share of typical account value (whole account, not one trade)
+    # Drawdown is judged at *your* leverage, not theirs: copying a trader running 8x at
+    # 2.5x shrinks every move by 2.5/8. drawdown_at_copy = drawdown_90d * copy_leverage / their leverage.
+    copy_leverage: float = 2.5
+    max_copy_drawdown: float = 0.15         # max drawdown you'd feel copying them at copy_leverage
+    max_drawdown_pct: float | None = None   # optional extra cap on their raw (whole-account) drawdown
     # Composite weights (applied to percentile ranks among wallets that pass)
     weights: tuple[tuple[str, float], ...] = (
         ("sharpe_90d", 0.35),
         ("return_90d", 0.20),
-        ("neg_drawdown_90d", 0.20),
+        ("neg_drawdown_at_copy", 0.20),
         ("win_time_ratio_90d", 0.15),
         ("neg_effective_leverage", 0.10),
     )
@@ -187,13 +191,18 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     fail(m.track_record_days < rules.min_track_record_days, f"track<{rules.min_track_record_days}d")
     fail(m.fills_30d < rules.min_fills_30d, f"fills30d<{rules.min_fills_30d}")
     fail(m.account_value < rules.min_account_value, "small account")
-    fail(m.drawdown_90d > rules.max_drawdown_pct, f"drawdown>{rules.max_drawdown_pct:.0%}")
+    their_lev = m.effective_leverage.clip(lower=1).fillna(1)   # unknown or under 1x: assume 1x (no shrink)
+    m["drawdown_at_copy"] = m.drawdown_90d * rules.copy_leverage / their_lev
+    fail(m.drawdown_at_copy > rules.max_copy_drawdown,
+         f"drawdown@{rules.copy_leverage:g}x>{rules.max_copy_drawdown:.0%}")
+    if rules.max_drawdown_pct is not None:
+        fail(m.drawdown_90d > rules.max_drawdown_pct, f"raw drawdown>{rules.max_drawdown_pct:.0%}")
     if rules.exclude_high_frequency:
         fail(m.high_frequency == 1, "high frequency")
 
     m["fail_reasons"] = reasons.map(lambda r: ", ".join(r))
     m["passes"] = reasons.map(len) == 0
-    m["neg_drawdown_90d"] = -m.drawdown_90d
+    m["neg_drawdown_at_copy"] = -m.drawdown_at_copy
     m["neg_effective_leverage"] = -m.effective_leverage.fillna(0)
 
     passers = m[m.passes]
@@ -201,7 +210,7 @@ def score(metrics: pd.DataFrame, rules: ScoreRules = ScoreRules()) -> pd.DataFra
     for col, wt in rules.weights:
         composite += wt * passers[col].rank(pct=True).fillna(0)
     m["score"] = (composite * 100).round(1)
-    m = m.drop(columns=["neg_drawdown_90d", "neg_effective_leverage"])
+    m = m.drop(columns=["neg_drawdown_at_copy", "neg_effective_leverage"])
     return m.sort_values(["passes", "score"], ascending=[False, False]).reset_index(drop=True)
 
 

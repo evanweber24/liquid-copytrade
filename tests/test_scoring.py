@@ -88,3 +88,15 @@ def test_consensus_excludes_anthropic_perp():
     pos = pd.DataFrame({"address": ["a", "b", "c"], "coin": ["xyz:ANT"] * 3, "szi": [1, 1, 1],
                         "position_value": [1, 1, 1], "leverage": [1, 1, 1]})
     assert scoring.consensus(scored, pos).empty
+
+
+def test_drawdown_is_judged_at_copy_leverage():
+    base = dict(pnl_7d=1, pnl_30d=1, pnl_90d=1, pnl_all_time=1, track_record_days=100, fills_30d=50,
+                account_value=1e6, high_frequency=0, sharpe_90d=1, return_90d=1, win_time_ratio_90d=0.6)
+    m = pd.DataFrame([
+        {**base, "address": "hi_lev", "drawdown_90d": 0.40, "effective_leverage": 8.0},  # 0.40*2.5/8 = 12.5%
+        {**base, "address": "lo_lev", "drawdown_90d": 0.20, "effective_leverage": 2.0},  # 0.20*2.5/2 = 25%
+    ])
+    s = scoring.score(m).set_index("address")
+    assert s.loc["hi_lev", "passes"] and abs(s.loc["hi_lev", "drawdown_at_copy"] - 0.125) < 1e-9
+    assert "drawdown@2.5x>15%" in s.loc["lo_lev", "fail_reasons"]
