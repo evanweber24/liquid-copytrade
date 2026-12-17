@@ -1,0 +1,79 @@
+{
+  "collapse-filter": false,
+  "search": "-path:Templates -file:\"All Notes\" -file:\"Liquid Map\"",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "file:Home",
+      "color": {
+        "a": 1,
+        "rgb": 16106818
+      }
+    },
+    {
+      "query": "file:\"Vault Dashboard\"",
+      "color": {
+        "a": 1,
+        "rgb": 3065014
+      }
+    },
+    {
+      "query": "path:Research",
+      "color": {
+        "a": 1,
+        "rgb": 5086688
+      }
+    },
+    {
+      "query": "path:Strategy",
+      "color": {
+        "a": 1,
+        "rgb": 3912307
+      }
+    },
+    {
+      "query": "path:Build",
+      "color": {
+        "a": 1,
+        "rgb": 15962679
+      }
+    },
+    {
+      "query": "path:Plan",
+      "color": {
+        "a": 1,
+        "rgb": 10182117
+      }
+    },
+    {
+      "query": "path:Decisions",
+      "color": {
+        "a": 1,
+        "rgb": 14767444
+      }
+    },
+    {
+      "query": "path:\"Daily Log\"",
+      "color": {
+        "a": 1,
+        "rgb": 9279918
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": false,
+  "textFadeMultiplier": -0.5,
+  "nodeSizeMultiplier": 1.3,
+  "lineSizeMultiplier": 1.2,
+  "collapse-forces": false,
+  "centerStrength": 0.45,
+  "repelStrength": 13.0782573206816,
+  "linkStrength": 0.7,
+  "linkDistance": 180,
+  "scale": 0.6895773887546112,
+  "close": true
+}

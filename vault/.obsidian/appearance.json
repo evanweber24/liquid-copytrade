@@ -1,0 +1,8 @@
+{
+  "showRibbon": true,
+  "theme": "obsidian",
+  "accentColor": "#4D9DE0",
+  "enabledCssSnippets": [
+    "liquid"
+  ]
+}

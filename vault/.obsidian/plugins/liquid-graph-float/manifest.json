@@ -1,0 +1,9 @@
+{
+  "id": "liquid-graph-float",
+  "name": "Liquid Graph Float",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Makes nodes in the built-in graph view gently hover. Private plugin for the Liquid vault.",
+  "author": "Evan",
+  "isDesktopOnly": false
+}

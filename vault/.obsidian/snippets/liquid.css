@@ -1,0 +1,70 @@
+/* Liquid vault styling */
+.theme-dark {
+  --graph-line: rgba(140, 165, 200, 0.22);
+  --graph-node: #8D99AE;
+  --graph-node-unresolved: #4a5263;
+  --graph-node-focused: #ffffff;
+  --graph-node-tag: #2EC4B6;
+  --graph-text: #d6deeb;
+}
+/* deep navy backdrop behind the graph */
+.theme-dark .workspace-leaf-content[data-type="graph"] .view-content,
+.theme-dark .workspace-leaf-content[data-type="localgraph"] .view-content {
+  background: radial-gradient(ellipse at center, #16213a 0%, #0d1322 60%, #080b14 100%);
+}
+/* colored headings per level */
+.theme-dark .markdown-rendered h1, .theme-dark .HyperMD-header-1 { color: #F5C542; }
+.theme-dark .markdown-rendered h2, .theme-dark .HyperMD-header-2 { color: #4D9DE0; }
+.theme-dark .markdown-rendered h3, .theme-dark .HyperMD-header-3 { color: #3BB273; }
+/* tidier tables */
+.theme-dark .markdown-rendered table { border-radius: 6px; overflow: hidden; }
+.theme-dark .markdown-rendered th { background: #16213a; }
+
+/* ---------- 3D graph: purple nebula + stars ---------- */
+.graph-3d-view-content {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(199,125,255,0.35) 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 80%, rgba(77,168,255,0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 40%, rgba(120,60,200,0.25) 0%, transparent 60%),
+    linear-gradient(160deg, #1b0b3a 0%, #120626 45%, #06030f 100%);
+  overflow: hidden;
+}
+.graph-3d-view-content::before,
+.graph-3d-view-content::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+/* small stars */
+.graph-3d-view-content::before {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 120px 80px, #e6dcff, transparent),
+    radial-gradient(1px 1px at 200px 150px, #fff, transparent),
+    radial-gradient(1px 1px at 60px 190px, #cfe3ff, transparent),
+    radial-gradient(1px 1px at 260px 40px, #fff, transparent),
+    radial-gradient(1px 1px at 170px 240px, #e6dcff, transparent),
+    radial-gradient(1px 1px at 290px 210px, #fff, transparent);
+  background-size: 300px 260px;
+  opacity: 0.7;
+  animation: liquid-twinkle 6s ease-in-out infinite alternate;
+}
+/* bigger, brighter stars */
+.graph-3d-view-content::after {
+  background-image:
+    radial-gradient(2px 2px at 80px 120px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 400px 60px, #ffe9a8, transparent),
+    radial-gradient(2px 2px at 520px 330px, #d9c6ff, transparent),
+    radial-gradient(1.5px 1.5px at 260px 420px, #fff, transparent),
+    radial-gradient(2px 2px at 640px 200px, #bfe0ff, transparent);
+  background-size: 700px 500px;
+  opacity: 0.9;
+  animation: liquid-twinkle 9s ease-in-out infinite alternate-reverse;
+}
+@keyframes liquid-twinkle { from { opacity: 0.35; } to { opacity: 0.95; } }
+.graph-3d-view-wrapper, .graph-3d-container { position: relative; z-index: 1; background: transparent !important; }
+.graph-3d-container canvas { background: transparent !important; }
+
+@keyframes liquid-twinkle { from { opacity: 0.35; } to { opacity: 0.95; } }
