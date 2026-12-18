@@ -139,7 +139,7 @@ def test_vault_writer_creates_linked_notes_and_keeps_history(tmp_path):
     from tests.test_pipeline import FakeClient, NOW as PNOW  # reuse the fake Hyperliquid client
     from lcr.vault import write_vault
 
-    cfg = Config(db_path=str(tmp_path / "t.sqlite"), liquid_wallets_csv=str(tmp_path / "none.csv"))
+    cfg = Config(db_path=str(tmp_path / "t.sqlite"), liquid_wallets_csv=str(tmp_path / "none.csv"), extra_wallets_file="")
     run(cfg, FakeClient(), now_ms=PNOW)
     loose = scoring.ScoreRules(require_positive=(), min_track_record_days=0, min_fills_30d=0,
                                min_return_90d=-1, max_copy_drawdown=10, exclude_high_frequency=False,

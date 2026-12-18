@@ -71,7 +71,7 @@ def test_parse_and_select():
 def test_run_end_to_end(tmp_path):
     csv_path = tmp_path / "liquid.csv"
     csv_path.write_text("address,display_name\n0xBBB,bob_on_liquid\n0xNOTONBOARD,ghost\n")
-    cfg = Config(db_path=str(tmp_path / "t.sqlite"), liquid_wallets_csv=str(csv_path))
+    cfg = Config(db_path=str(tmp_path / "t.sqlite"), liquid_wallets_csv=str(csv_path), extra_wallets_file="")
     client = FakeClient()
     s = run(cfg, client, now_ms=NOW)
     assert s["errors"] == 0

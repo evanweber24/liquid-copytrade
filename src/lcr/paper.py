@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from . import copier, liquidity, mirror, scoring
+from . import copier, liquidity, lowfee, mirror, scoring
 from .hl_api import HyperliquidClient
 
 log = logging.getLogger("lcr.paper")
@@ -411,6 +411,18 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
     # Third account: copy only new trades, within 15 minutes of seeing them.
     summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=list(top.address),
                                      positions=pos, accounts=accts, lev=lev)
+    # Fourth account: low-fee copy of the stricter picks, sized by each trader's usual book.
+    try:
+        picks = lowfee.pick(db_path, now_ms)
+        if len(picks):
+            lowfee.save_watch(conn, picks, now_ms)
+        lw = lowfee.watchlist(conn)
+        lpos = None
+        if len(lw) and lowfee.due(conn, now_ms):
+            lpos, _, _ = live_positions(client, list(lw.address), dexes)
+        summary["lowfee"] = lowfee.cycle(conn, client, _marks(conn, now_ms), now_ms, positions=lpos)
+    except Exception as e:
+        log.warning("low-fee account failed: %s", e)
     try:
         summary["tracking"] = record_tracking(conn, data, list(top.address), now_ms)
     except Exception as e:
@@ -423,7 +435,7 @@ def run(db_path: str, paper_db: str, client=None, rules: PaperRules = PaperRules
 TRACKING_SCHEMA = """
 CREATE TABLE IF NOT EXISTS tracking (
     ts_ms INTEGER PRIMARY KEY, from_ms INTEGER, traders INTEGER,
-    traders_ret REAL, consensus_ret REAL, mirror_ret REAL, copier_ret REAL
+    traders_ret REAL, consensus_ret REAL, mirror_ret REAL, copier_ret REAL, lowfee_ret REAL
 );
 """
 
@@ -441,6 +453,8 @@ def record_tracking(conn, data: dict, addresses: list[str], now_ms: int) -> dict
     """Since the last daily run: what did the traders we follow make (time-weighted, equal
     weight), and what did each paper account make? The gap shows how well we copy."""
     conn.executescript(TRACKING_SCHEMA)
+    if "lowfee_ret" not in {r[1] for r in conn.execute("PRAGMA table_info(tracking)")}:
+        conn.execute("ALTER TABLE tracking ADD COLUMN lowfee_ret REAL")
     prev = conn.execute("SELECT MAX(ts_ms) FROM tracking").fetchone()[0]
     start = prev or now_ms - 86_400_000
     pnl = scoring.pnl_curve(data["curves"][data["curves"].address.isin(addresses)])
@@ -460,10 +474,11 @@ def record_tracking(conn, data: dict, addresses: list[str], now_ms: int) -> dict
             rets.append(float(np.prod(1 + np.clip(r, -0.99, 5)) - 1))
     row = (now_ms, start, len(rets), float(np.mean(rets)) if rets else None,
            _acct_return(conn, "paper_equity", start, now_ms), _acct_return(conn, "mirror_equity", start, now_ms),
-           _acct_return(conn, "copy_equity", start, now_ms))
-    conn.execute("INSERT OR REPLACE INTO tracking VALUES (?,?,?,?,?,?,?)", row)
+           _acct_return(conn, "copy_equity", start, now_ms), _acct_return(conn, "lf_equity", start, now_ms))
+    cols = ["ts_ms", "from_ms", "traders", "traders_ret", "consensus_ret", "mirror_ret", "copier_ret", "lowfee_ret"]
+    conn.execute(f"INSERT OR REPLACE INTO tracking ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", row)
     conn.commit()
-    return dict(zip(["ts_ms", "from_ms", "traders", "traders_ret", "consensus_ret", "mirror_ret", "copier_ret"], row))
+    return dict(zip(cols, row))
 
 
 def prune_snapshots(conn, now_ms: int, keep_hours: int = 6) -> None:
@@ -517,6 +532,14 @@ def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: 
     order = list(wl.sort_values("score", ascending=False).address)
     summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=order,
                                      positions=positions, accounts=accts, lev=lev)
+    try:
+        lw = lowfee.watchlist(conn)
+        lpos = None
+        if len(lw) and lowfee.due(conn, now_ms):
+            lpos, _, _ = live_positions(client, list(lw.address), dexes)
+        summary["lowfee"] = lowfee.cycle(conn, client, _marks(conn, now_ms), now_ms, positions=lpos)
+    except Exception as e:
+        log.warning("low-fee account failed: %s", e)
     prune_snapshots(conn, now_ms)
     conn.close()
     log.info("paper watch %s", summary)
@@ -545,7 +568,8 @@ def main(argv=None) -> None:
     if args.changed_file:
         changed = bool(summary.get("opened") or summary.get("closed")
                        or (summary.get("mirror") or {}).get("trades")
-                       or (summary.get("copier") or {}).get("trades"))
+                       or (summary.get("copier") or {}).get("trades")
+                       or (summary.get("lowfee") or {}).get("trades"))
         open(args.changed_file, "w").write("1" if changed else "0")
 
 

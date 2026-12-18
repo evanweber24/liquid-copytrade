@@ -25,8 +25,9 @@ DAY_MS = 86_400_000
 class Config:
     db_path: str = "data/hl.sqlite"
     liquid_wallets_csv: str = "data/liquid_wallets.csv"
+    extra_wallets_file: str = "research/copy_candidates.txt"   # strict-rule copy candidates (Account 4)
     rules: SelectionRules = field(default_factory=SelectionRules)
-    max_tracked: int = 600            # hard cap on wallets pulled per run
+    max_tracked: int = 950            # hard cap on wallets pulled per run
     sticky_days: int = 30             # keep tracking a wallet this long after it drops out of the rankings
     dexes: tuple[str, ...] = ("", "xyz")  # "" = main crypto DEX, "xyz" = HIP-3 stocks/indices/commodities
     initial_lookback_days: int = 30   # how far back to start fills for a newly tracked wallet
@@ -42,6 +43,18 @@ def load_liquid_wallets(path: str) -> dict[str, str]:
     with p.open(newline="") as fh:
         return {row["address"].strip().lower(): (row.get("display_name") or "").strip()
                 for row in csv.DictReader(fh) if row.get("address")}
+
+
+def load_extra_wallets(path: str) -> list[str]:
+    p = Path(path)
+    if not path or not p.exists():
+        return []
+    out = []
+    for line in p.read_text().splitlines():
+        a = line.split("#")[0].strip().lower()
+        if a.startswith("0x") and a not in out:
+            out.append(a)
+    return out
 
 
 def run(cfg: Config, client: HyperliquidClient | None = None, now_ms: int | None = None) -> dict:
@@ -66,6 +79,8 @@ def run(cfg: Config, client: HyperliquidClient | None = None, now_ms: int | None
     tracked = (selected + sticky)[: cfg.max_tracked]
     # Liquid wallets not on the HL leaderboard still get tracked if there's room
     tracked += [a for a in liquid if a not in set(tracked)][: max(0, cfg.max_tracked - len(tracked))]
+    extra = load_extra_wallets(cfg.extra_wallets_file)
+    tracked += [a for a in extra if a not in set(tracked)][: max(0, cfg.max_tracked - len(tracked))]
     if cfg.limit_wallets:
         tracked = tracked[: cfg.limit_wallets]
     log.info("tracking %d wallets (%d selected, %d sticky, %d liquid)", len(tracked), len(selected), len(sticky), len(liquid))
@@ -116,12 +131,13 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--db", default=Config.db_path)
     ap.add_argument("--liquid-wallets", default=Config.liquid_wallets_csv)
+    ap.add_argument("--extra-wallets", default=Config.extra_wallets_file)
     ap.add_argument("--max-tracked", type=int, default=Config.max_tracked)
     ap.add_argument("--limit-wallets", type=int, default=None, help="only pull the first N wallets (smoke test)")
     ap.add_argument("--weight-per-minute", type=int, default=1000)
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    cfg = Config(db_path=args.db, liquid_wallets_csv=args.liquid_wallets,
+    cfg = Config(db_path=args.db, liquid_wallets_csv=args.liquid_wallets, extra_wallets_file=args.extra_wallets,
                  max_tracked=args.max_tracked, limit_wallets=args.limit_wallets)
     summary = run(cfg, HyperliquidClient(weight_per_minute=args.weight_per_minute))
     if summary["tracked"] and summary["errors"] > summary["tracked"] / 2:

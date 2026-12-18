@@ -337,6 +337,7 @@ def write_paper_note(paper_db: str, root: Path, today: str | None = None) -> Non
     ]
     body += _mirror_section(paper_db, mlink)
     body += _copier_section(paper_db, mlink)
+    body += _lowfee_section(paper_db, mlink)
     body += _tracking_section(paper_db)
     (root / "Paper Trading.md").write_text("\n".join(body), encoding="utf-8")
 
@@ -388,7 +389,9 @@ def _tracking_section(paper_db: str) -> list[str]:
     tr = comp("traders_ret")
     rows = [("Traders we follow (avg, time-weighted)", tr, None)]
     for col, label in (("consensus_ret", "Account 1: consensus"), ("mirror_ret", "Account 2: mirror"),
-                       ("copier_ret", "Account 3: copy new trades")):
+                       ("copier_ret", "Account 3: copy new trades"), ("lowfee_ret", "Account 4: low-fee copy")):
+        if col not in t:
+            continue
         v = comp(col)
         rows.append((label, v, None if v is None or tr is None else v - tr))
     when = datetime.fromtimestamp(t.from_ms.iloc[0] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
@@ -433,6 +436,40 @@ def _copier_section(paper_db: str, mlink) -> list[str]:
         "",
     ]
     return lines
+
+
+def _lowfee_section(paper_db: str, mlink) -> list[str]:
+    import sqlite3
+    from . import lowfee
+    conn = sqlite3.connect(paper_db)
+    m = lowfee.load(conn)
+    conn.close()
+    r = lowfee.LowFeeRules()
+    eq = float(m["equity"].equity.iloc[-1]) if len(m["equity"]) else r.starting_equity
+    last = m["equity"].iloc[-1] if len(m["equity"]) else None
+    when = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%m-%d %H:%M")
+    tr = m["trades"]
+    lastreb = tr[tr.ts_ms == tr.ts_ms.max()] if len(tr) else tr
+    return [
+        "## Account 4: low-fee copy of the stricter picks",
+        f"Top {r.top_n} traders with 90-day return {r.min_return:.0%}+ and drawdown {r.max_drawdown:.0%} or less, "
+        "ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their "
+        "account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's "
+        "0.045% fee plus each market's order-book cost. Total exposure capped at 3x.",
+        "",
+        f"**Equity:** {_usd(eq)} ({eq / r.starting_equity - 1:+.1%}) · **Exposure:** "
+        + (f"{last.gross:.2f}x gross, {last.net:+.2f}x net · {len(m['watch'])} traders"
+           if last is not None else "none yet")
+        + f" · **Costs paid:** {'$' + format(tr.cost.sum() if len(tr) else 0, '.2f')}",
+        "",
+        "| market | side | size | share of equity |", "|---|---|---|---|",
+        *([f"| {mlink(h.coin)} | {'long' if h.size > 0 else 'short'} | {_usd(abs(h.size) * h.last_px)} | "
+           f"{h.size * h.last_px / eq:+.0%} |" for h in m["holdings"].itertuples()] or ["| – | flat | | |"]),
+        "",
+        f"Last adjustment: {when(int(lastreb.ts_ms.iloc[0])) + ' UTC' if len(lastreb) else 'not yet'}"
+        + (f", {len(lastreb)} trades, ${lastreb.cost.sum():.2f} in costs" if len(lastreb) else ""),
+        "",
+    ]
 
 
 def main(argv=None) -> None:
