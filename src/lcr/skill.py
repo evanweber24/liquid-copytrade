@@ -7,7 +7,7 @@ If good past results were luck, the picked traders should do no better than rand
 traders from the same pool. If there is an edge, they should beat random picks
 consistently, cutoff after cutoff.
 
-Returns are time-weighted (PnL / account value at the start of each interval), so
+Returns are time-weighted (PnL / capital at work in each interval: start balance plus deposits), so
 deposits and withdrawals don't count. Points are 1-2 weeks apart on these curves.
 
     python -m lcr.skill --db data/universe.sqlite --out vault/Data/Research
@@ -70,7 +70,10 @@ def load(db: str, period: str = "allTime") -> dict[str, Wallet]:
 def _window(w: Wallet, i0: int, i1: int):
     """Interval returns between points i0..i1 (time-weighted)."""
     dp = np.diff(w.pnl[i0:i1 + 1])
-    eq = w.av[i0:i1]
+    # Capital at work = the larger of the account at the start and (account at the end - PnL),
+    # i.e. start plus deposits. Points are 1-2 weeks apart, so a deposit inside an interval
+    # would otherwise count its profit against the small starting balance.
+    eq = np.maximum(w.av[i0:i1], w.av[i0 + 1:i1 + 1] - dp)
     ok = eq >= MIN_EQ
     r = np.clip(np.where(ok, dp / np.where(ok, eq, 1), 0.0), -0.99, 5)
     return r, ok
@@ -130,7 +133,7 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
         live = f.dropna(subset=["fwd"])
         if len(live) < 3 * tst.top_n:
             continue
-        fwd = live.fwd.clip(-1, 3)
+        fwd = live.fwd.clip(-1, 1)   # winsorize: one +500% month shouldn't swing a 25-trader average
         passers = live[(live.ret >= tst.min_return) & (live.dd <= tst.max_drawdown) & (live.pnl > 0)]
         picks = {
             "filters_top_sharpe": passers.nlargest(tst.top_n, "sharpe"),
@@ -146,7 +149,8 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
                "ic_return": live.ret.rank().corr(live.fwd.rank()),
                "ic_sharpe": live.sharpe.rank().corr(live.fwd.rank())}
         for name, p in picks.items():
-            m = p.fwd.clip(-1, 3).mean() if len(p) else np.nan
+            m = p.fwd.clip(-1, 1).mean() if len(p) else np.nan
+            row[f"{name}_median"] = p.fwd.median() if len(p) else np.nan
             row[f"{name}_n"] = len(p)
             row[f"{name}_mean"] = m
             row[f"{name}_pct_vs_random"] = (draws < m).mean() if len(p) else np.nan
@@ -171,8 +175,10 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
             "avg_percentile_vs_random": res[f"{name}_pct_vs_random"].mean(),
             "win_rate": res[f"{name}_win"].mean(),
             "avg_n": res[f"{name}_n"].mean(),
+            "median_next_30d": res[f"{name}_median"].median(),
         }
     summary["random_avg_next_30d"] = res.random_mean.mean() if len(res) else None
+    summary["pool_median_next_30d"] = res.pool_median.median() if len(res) else None
     summary["ic_return"] = {"mean": res.ic_return.mean(), "t_stat": _nw_t(res.ic_return.to_numpy(), lags)}
     summary["ic_sharpe"] = {"mean": res.ic_sharpe.mean(), "t_stat": _nw_t(res.ic_sharpe.to_numpy(), lags)}
     return res, summary
@@ -201,7 +207,7 @@ def write_report(res: pd.DataFrame, summary: dict, out_dir: Path, wallets: int, 
 
     def line(name, label):
         s = summary[name]
-        return (f"| {label} | {s['avg_n']:.0f} | {s['avg_next_30d']:+.1%} | {s['avg_excess_vs_random']:+.1%} | "
+        return (f"| {label} | {s['avg_n']:.0f} | {s['avg_next_30d']:+.1%} | {s['median_next_30d']:+.1%} | {s['avg_excess_vs_random']:+.1%} | "
                 f"{s['t_stat']:.1f} | {s['share_of_cutoffs_beating_random']:.0%} | {s['win_rate']:.0%} |")
 
     s = summary
@@ -214,14 +220,14 @@ def write_report(res: pd.DataFrame, summary: dict, out_dir: Path, wallets: int, 
         f"(median pool {s['median_pool']:.0f} traders with $10k+). At each cutoff: pick traders from the past 90 days "
         "only, then measure their next 30 days. Compared with 2,000 random sets of 25 from the same pool.",
         "",
-        "| picks | traders | avg next 30d | vs random | t-stat | cutoffs beating random | traders up |",
-        "|---|---|---|---|---|---|---|",
+        "| picks | traders | avg next 30d | typical (median) | vs random | t-stat | cutoffs beating random | traders up |",
+        "|---|---|---|---|---|---|---|---|",
         line("filters_top_sharpe", "Our filters, top 25 by Sharpe"),
         line("filters_all", "Everyone passing our filters"),
         line("top_sharpe", "Top 25 by Sharpe (no filters)"),
         line("top_return", "Top 25 by 90d return"),
         line("bottom_return", "Worst 25 by 90d return"),
-        f"| Random 25 | 25 | {s['random_avg_next_30d']:+.1%} | | | | |",
+        f"| Random 25 | 25 | {s['random_avg_next_30d']:+.1%} | {s['pool_median_next_30d']:+.1%} | | | | |",
         "",
         f"Rank correlation, past 90d vs next 30d: return {s['ic_return']['mean']:+.3f} (t {s['ic_return']['t_stat']:.1f}), "
         f"Sharpe {s['ic_sharpe']['mean']:+.3f} (t {s['ic_sharpe']['t_stat']:.1f}).",
