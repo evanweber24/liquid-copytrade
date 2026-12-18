@@ -124,3 +124,19 @@ Sizing fix: account values are sampled every 1-2 weeks and jump with deposits/wi
 Verdict: the picked traders' positions do carry an edge (about +10% in 5.5 months at ~0.5x gross before costs, Sharpe ~2), but copying them is mostly a fee problem: at ~0.1% per trade the edge is eaten. Lower fees (Hyperliquid directly, or limit orders) and fewer adjustments are what make it work. Results swing a lot between settings and halves, so this is suggestive, not proven. Delay matters: 4 hours late turns it negative.
 
 Code: `scripts/copy_candidates.py`, `scripts/copy_backtest.py` (`exposures_book_norm`).
+
+## Making the copy better? (2026-12-18, scripts/copy_improve.py)
+Same strict picks and real fills as above, Hyperliquid fees, settings chosen on Jul 13 – Sep 30 and judged on Oct 1 – Dec 16. Full table: [[copy-improve-summary.csv]].
+
+| setup | Jul–Sep | Oct–Dec | full | trades/day |
+|---|---|---|---|---|
+| Account 4 as live (market, every 4h, 1x) | +5.5% | +1.6% | +4.6% | 7 |
+| Same, limit orders 0.05% better than open | +5.7% | +2.1% | +4.7% | 7 |
+| Hourly, 2x size, limit at open | +15.2% | −2.0% | +13.3% | 21 |
+| Only traders with long usual holds (2h+), 3+ agree | +3.5% | −1.2% | +3.4% | 2 |
+
+- **Long-hold traders:** the picks' median hold is only ~1.6h; keeping only traders who usually hold 2h/6h/12h+ cut returns, before and after Sep.
+- **Consensus (3 or 5 picks agree):** no reliable gain; fewer trades but less profit.
+- **Limit orders, honest fills:** a limit only fills when price trades through it, so we get filled mostly when the price is moving against us. Fill rate 86–95%. Gain over market orders is small (~0–1 point). The earlier "+21%" assumed every limit filled at the open; that was too generous.
+- **Walk-forward:** the best settings on Jul–Sep all did worse than Account 4's simple setup on Oct–Dec. Nothing here earns a new paper account.
+- Verdict: keep Account 4 as is; the remaining question is whether the edge holds live at all (Oct–Dec was only +1.6%).
