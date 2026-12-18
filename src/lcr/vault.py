@@ -418,7 +418,8 @@ def _copier_section(paper_db: str, mlink) -> list[str]:
         "## Account 3: copy new trades within a minute",
         "Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one "
         "opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. "
-        "Total exposure capped at 3x.",
+        "Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC "
+        "(Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.",
         "",
         f"**Equity:** {_usd(eq)} ({eq / r.starting_equity - 1:+.1%}) · **Exposure:** "
         + (f"{last.gross:.2f}x gross, {last.net:+.2f}x net · watching {int(last.traders)} traders"
