@@ -1,9 +1,9 @@
 name: paper-watch
-# Every 15 minutes: re-read the watchlisted top traders' positions and update the
+# Every minute: re-read the watchlisted top traders' positions and update the
 # simulated paper account. Small and quick; the daily pull refreshes the watchlist.
 #
 # GitHub's own schedule is unreliable (a "*/15" cron ran 2-3 times a day), so one run
-# stays up for ~5h45m and checks every 15 minutes on the clock itself, then starts the
+# stays up for ~5h45m and checks every minute on the clock itself, then starts the
 # next run before it ends. The hourly cron is only a backup that restarts the chain if
 # it ever breaks. Free on a public repo.
 on:
@@ -23,6 +23,8 @@ env:
   GH_TOKEN: ${{ github.token }}
   RELEASE_TAG: data
   LOOP_MINUTES: "345"
+  CHECK_SECONDS: "60"          # how often to check (was 900 = 15 min)
+  NOTE_EVERY_SECONDS: "900"    # rewrite the vault note at most this often
 
 jobs:
   watch:
@@ -34,11 +36,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[scoring]"
-      - name: Check positions every 15 minutes (simulated only)
+      - name: Check positions every minute (simulated only)
         run: |
           git config user.name "liquid-copytrade bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          last_note=0; pending_note=0
           # Skip a check while the daily job is running: it rewrites the same paper account.
           daily_busy() {
             n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-pull.yml/runs?status=in_progress" --jq '.total_count' 2>/dev/null || echo 0)
@@ -54,7 +57,10 @@ jobs:
             if daily_busy; then echo "daily job started meanwhile, discard this check"; return; fi
             gzip -kf data/paper.sqlite
             gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
-            [ "$(cat changed.txt 2>/dev/null)" = "1" ] || return 0
+            [ "$(cat changed.txt 2>/dev/null)" = "1" ] && pending_note=1
+            [ "$pending_note" = "1" ] || return 0
+            [ $(( $(date +%s) - last_note )) -ge "$NOTE_EVERY_SECONDS" ] || return 0
+            pending_note=0; last_note=$(date +%s)
             git pull --rebase -q origin main
             python -m lcr.vault --paper-only --paper-db data/paper.sqlite --vault vault
             git add "vault/Data/Paper Trading.md"
@@ -63,8 +69,8 @@ jobs:
             for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
           }
           while :; do
-            echo "::group::check $(date -u '+%F %H:%M')"; check; echo "::endgroup::"
-            now=$(date +%s); next=$(( (now / 900 + 1) * 900 ))
+            echo "::group::check $(date -u '+%F %H:%M:%S')"; check; echo "::endgroup::"
+            now=$(date +%s); next=$(( (now / CHECK_SECONDS + 1) * CHECK_SECONDS ))
             [ "$next" -lt "$end" ] || break
             sleep $(( next - now ))
           done

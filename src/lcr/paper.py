@@ -466,6 +466,14 @@ def record_tracking(conn, data: dict, addresses: list[str], now_ms: int) -> dict
     return dict(zip(["ts_ms", "from_ms", "traders", "traders_ret", "consensus_ret", "mirror_ret", "copier_ret"], row))
 
 
+def prune_snapshots(conn, now_ms: int, keep_hours: int = 6) -> None:
+    """The checker runs every minute; keep full detail for a few hours, then one snapshot per hour."""
+    conn.execute("""DELETE FROM market_snapshots WHERE ts_ms < ? AND ts_ms NOT IN
+                    (SELECT MIN(ts_ms) FROM market_snapshots GROUP BY ts_ms / 3600000)""",
+                 (now_ms - keep_hours * 3_600_000,))
+    conn.commit()
+
+
 def live_positions(client, addresses, dexes=("", "xyz")) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
     """Current open positions and whole-account leverage for a few wallets (cheap: weight 2 per call)."""
     rows, ntl, acct = [], {}, {}
@@ -509,6 +517,7 @@ def watch(paper_db: str, client=None, rules: PaperRules = PaperRules(), now_ms: 
     order = list(wl.sort_values("score", ascending=False).address)
     summary["copier"] = copier.cycle(conn, client, _marks(conn, now_ms), now_ms, watch=order,
                                      positions=positions, accounts=accts, lev=lev)
+    prune_snapshots(conn, now_ms)
     conn.close()
     log.info("paper watch %s", summary)
     return summary

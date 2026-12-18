@@ -1,8 +1,8 @@
-"""Third paper account: copy the top traders' NEW trades within 15 minutes (simulated only).
+"""Third paper account: copy the top traders NEW trades within a minute (simulated only).
 
 The mirror (Account 2) adopts whatever the traders already hold at our own, later
 price. This account never adopts old positions. When we start watching a trader we
-note what they hold and leave it alone; from then on, every 15 minutes:
+note what they hold and leave it alone; from then on, at every check (each minute):
 
 * they open a position (or flip sides)  -> we open the same side, sized to our budget
 * they add to a position                -> we add the same share

@@ -412,9 +412,9 @@ def _copier_section(paper_db: str, mlink) -> list[str]:
     when = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%m-%d %H:%M")
     ev = m["events"].tail(12).iloc[::-1]
     lines = [
-        "## Account 3: copy new trades within 15 minutes",
+        "## Account 3: copy new trades within a minute",
         "Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one "
-        "opens, adds, cuts or closes a position, we do the same share within 15 minutes, at our own (later) price. "
+        "opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. "
         "Total exposure capped at 3x.",
         "",
         f"**Equity:** {_usd(eq)} ({eq / r.starting_equity - 1:+.1%}) · **Exposure:** "
