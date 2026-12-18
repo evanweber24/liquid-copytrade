@@ -6,7 +6,7 @@ updated: 2026-12-18
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $472 (started at $500, -5.7%) · **Closed trades:** 2, 0 won
+**Equity:** $468 (started at $500, -6.5%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -41,33 +41,35 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $487 (-2.5%) · **Exposure:** 0.71x gross, +0.71x net
+**Equity:** $490 (-2.1%) · **Exposure:** 0.71x gross, +0.71x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $90 | +19% |
-| xyz:ORCL | long | $90 | +19% |
-| [[BTC]] | long | $132 | +27% |
+| xyz:NVDA | long | $90 | +18% |
+| xyz:ORCL | long | $91 | +19% |
+| [[BTC]] | long | $134 | +27% |
 | [[ETH]] | long | $32 | +7% |
 
 Last rebalance: 2026-12-17 18:37 UTC, 2 trades, $0.84 in fees and slippage
 
-## Account 3: copy new trades within 15 minutes
-Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within 15 minutes, at our own (later) price. Total exposure capped at 3x.
+## Account 3: copy new trades within a minute
+Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.2%) · **Exposure:** 0.17x gross, -0.11x net · watching 18 traders
+**Equity:** $501 (+0.1%) · **Exposure:** 0.18x gross, -0.12x net · watching 18 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | ZEC | short | $9 | -2% |
 | [[BTC]] | short | $24 | -5% |
 | [[HYPE]] | long | $15 | +3% |
-| [[ETH]] | short | $39 | -8% |
+| [[ETH]] | short | $42 | -8% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-18 15:26 | 0x102c… | xyz:SP500 | opened | $0 |
+| 12-18 15:26 | 0x300b… | [[ETH]] | added | $42 |
 | 12-18 15:00 | 0x9378… | [[BTC]] | closed | $0 |
 | 12-18 15:00 | 0x102c… | xyz:SOXL | closed | $0 |
 | 12-18 15:00 | 0x102c… | xyz:AMZN | opened | $0 |
@@ -78,5 +80,3 @@ Latest copied moves (UTC):
 | 12-18 14:45 | 0x300b… | [[ETH]] | closed | $0 |
 | 12-18 14:15 | 0x102c… | xyz:SOXL | closed | $0 |
 | 12-18 14:15 | 0x102c… | xyz:MUU | closed | $0 |
-| 12-18 14:15 | 0x102c… | EIGEN | opened | $0 |
-| 12-18 14:15 | 0x102c… | [[BTC]] | cut | $0 |
