@@ -99,3 +99,25 @@ Without BTC and ETH, the mirror still made +38% with a lower drawdown, but almos
 Code: `scripts/concentration.py`.
 
 Code: `scripts/research.py` (consensus), `scripts/mirror.py` (mirror), `scripts/research_cache.py`.
+
+## Copy backtest on real fills (2026-12-18)
+
+Traders picked walk-forward from the 48k-wallet universe (strict: 90d return >= 20%, drawdown <= 10%, top 25 by Sharpe, positions rebuilt from 2.6M fills of 575 wallets). Jun 2 to Dec 17 2026, hourly prices, funding, order-book costs.
+
+What the traders themselves did (fills): 169 of 198 picked traders made money trading; about 73% of their net trading profit came from trades held longer than 6 hours, so most of it is copyable in principle.
+
+Sizing fix: account values are sampled every 1-2 weeks and jump with deposits/withdrawals, which made copied sizes wrong. Each trader is now scaled by their own typical book size (30-day median), at 1x = their normal size.
+
+| copy setup (1h delay) | full return | max dd | costs |
+|---|---|---|---|
+| no fees, no delay (upper bound) | +10.0% | 5% | $0 |
+| Liquid-like fees 0.095%, hourly | +0.7% | 7% | $47 |
+| Liquid-like fees, every 4h | +1.6% | 6% | $31 |
+| Hyperliquid taker 0.045%, every 4h | +4.6% | 5% | $16 |
+| Hyperliquid taker, every 4h, 2x | +8.9% | 9% | $43 |
+| Maker 0.015%, hourly, 2x | +21.0% | 11% | $30 |
+| 4h delay, Liquid-like fees | -4.9% | 9% | $45 |
+
+Verdict: the picked traders' positions do carry an edge (about +10% in 5.5 months at ~0.5x gross before costs, Sharpe ~2), but copying them is mostly a fee problem: at ~0.1% per trade the edge is eaten. Lower fees (Hyperliquid directly, or limit orders) and fewer adjustments are what make it work. Results swing a lot between settings and halves, so this is suggestive, not proven. Delay matters: 4 hours late turns it negative.
+
+Code: `scripts/copy_candidates.py`, `scripts/copy_backtest.py` (`exposures_book_norm`).

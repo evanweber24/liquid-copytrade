@@ -217,3 +217,47 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def exposures_book_norm(d: M.Data, rules: M.MirrorRules, lookback_days: int = 30) -> np.ndarray:
+    """Like Data.exposures, but each trader's positions are scaled by their own typical book size
+    (median gross position value over the past `lookback_days`) instead of account value, which is
+    only sampled every 1-2 weeks and jumps with deposits and withdrawals. A trader at their usual
+    size counts as 1x; we still skip anyone whose book is above `lev_cap` x their typical size."""
+    W = np.zeros((len(d.hours), len(d.coins)))
+    hist: dict[str, list[tuple[int, float]]] = {}
+    for k, h in enumerate(d.hours):
+        day = int(h // DAY * DAY)
+        s = d.scored.get(day)
+        if s is None:
+            continue
+        s = s[s.passes & s.known].head(rules.top_n * 3)
+        pos = d.book.at(list(s.address), int(h))
+        i = d.px_fill.index.searchsorted(h, side="right") - 1
+        px = d.px_fill.iloc[i] if i >= 0 else pd.Series(dtype=float)
+        pos["value"] = np.sign(pos.szi) * (pos.szi.abs() * pos.coin.map(px)).fillna(0.0)
+        chosen = []
+        for r_ in s.itertuples():
+            p = pos[pos.address == r_.address]
+            gross = float(p.value.abs().sum())
+            hh = hist.setdefault(r_.address, [])
+            past = [v for t, v in hh if t >= h - lookback_days * DAY and v > 0]
+            if k % 6 == 0:
+                hh.append((int(h), gross))
+            if len(past) < 10:
+                continue
+            typ = float(np.median(past))
+            if typ <= 0 or (rules.lev_cap and gross / typ > rules.lev_cap):
+                continue
+            chosen.append((r_.address, typ, p, (r_.score + 1) if rules.weight == "score" else 1.0))
+            if len(chosen) == rules.top_n:
+                break
+        if not chosen:
+            continue
+        tot = sum(c[3] for c in chosen)
+        for a, typ, p, w in chosen:
+            for coin, v in zip(p.coin, p.value):
+                j = d.ci.get(coin)
+                if j is not None and j not in d.excluded:
+                    W[k, j] += (w / tot) * v / typ
+    return W
