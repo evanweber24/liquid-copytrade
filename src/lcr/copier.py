@@ -63,7 +63,7 @@ class CopyRules:
     max_gross: float = 3.0
     min_change: float = 0.02      # ignore their size changes under 2% of the position
     min_trade_usd: float = 1.0
-    fee: float = 0.00095
+    fee: float = 0.00045           # Hyperliquid taker fee (was 0.095% Liquid-style until 2026-12-18 20:20 UTC)
     slippage: float = 0.0005
 
 
