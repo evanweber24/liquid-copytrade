@@ -6,7 +6,7 @@ updated: 2026-12-18
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $461 (started at $500, -7.8%) · **Closed trades:** 2, 0 won
+**Equity:** $461 (started at $500, -7.9%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -48,9 +48,9 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 
 ## Account 3: copy new trades within a minute
-Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x.
+Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $500 (-0.0%) · **Exposure:** 0.29x gross, -0.16x net · watching 17 traders
+**Equity:** $500 (-0.0%) · **Exposure:** 0.29x gross, -0.15x net · watching 17 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -58,36 +58,36 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | [[ETH]] | short | $46 | -9% |
 | xyz:ORCL | long | $14 | +3% |
 | [[BTC]] | short | $30 | -6% |
-| xyz:STRC | long | $1 | +0% |
 | ZEC | short | $13 | -3% |
 | xyz:MRNA | long | $3 | +1% |
 | STRK | short | $21 | -4% |
+| xyz:STRC | long | $2 | +0% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-18 20:28 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:26 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:24 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:22 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:20 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:18 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:16 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 20:14 | 0xacb6… | xyz:STRC | added | $2 |
 | 12-18 20:12 | 0xacb6… | xyz:STRC | added | $2 |
 | 12-18 20:12 | 0x055d… | STRK | added | $21 |
 | 12-18 20:11 | 0x055d… | STRK | opened | $21 |
 | 12-18 20:10 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:08 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:06 | 0xf642… | xyz:MRNA | added | $3 |
-| 12-18 20:06 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:04 | 0xacb6… | xyz:STRC | added | $1 |
-| 12-18 20:02 | 0xacb6… | xyz:STRC | added | $1 |
-| 12-18 20:00 | 0xacb6… | xyz:STRC | added | $1 |
-| 12-18 19:58 | 0xacb6… | xyz:STRC | added | $1 |
-| 12-18 19:57 | 0xaf6f… | ZEC | added | $13 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $500 (+0.0%) · **Exposure:** 0.11x gross, +0.05x net · 25 traders · **Costs paid:** $0.03
+**Equity:** $500 (-0.0%) · **Exposure:** 0.11x gross, +0.05x net · 25 traders · **Costs paid:** $0.03
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $16 | -3% |
+| [[ETH]] | short | $17 | -3% |
 | XMR | long | $40 | +8% |
 
 Last adjustment: 12-18 18:47 UTC, 2 trades, $0.03 in costs
