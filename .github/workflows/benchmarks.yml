@@ -1,0 +1,19 @@
+name: benchmarks
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - run: python scripts/benchmarks.py
+      - run: gh release upload data data/benchmarks.csv --clobber
