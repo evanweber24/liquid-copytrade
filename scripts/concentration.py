@@ -26,6 +26,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import controls as C  # noqa: E402
 import mirror as M  # noqa: E402
+from lcr import riskstats  # noqa: E402
 
 H = M.H
 
@@ -63,7 +64,8 @@ def main():
                 print(f"{name:40s} {phase:5s} ret {res['return']:+.1%} dd {res['max_drawdown']:.1%} "
                       f"sharpe {res['sharpe']:.2f} | ex best trade {res['return_ex_best_trade']:+.1%} "
                       f"({res['best_trade'][0]}) ex best coin {res['return_ex_best_coin']:+.1%} "
-                      f"({res['best_coin'][0]}) trades {res['trades']}", flush=True)
+                      f"({res['best_coin'][0]}) trades {res['trades']} | sortino {res['sortino']:.2f} "
+                      f"VaR95 {res['var_95']:.1%} | MC {riskstats.mc_line(res['monte_carlo'])}", flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(results, indent=1, default=str))
 
