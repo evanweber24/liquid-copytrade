@@ -1,0 +1,39 @@
+name: fills-backfill
+# Fetch trade fills for a list of wallets (research/copy_candidates.txt) into history.sqlite.gz.
+on:
+  workflow_dispatch:
+    inputs:
+      max_days:
+        description: "How far back to fetch"
+        default: "200"
+      candidates:
+        description: "File with one address per line"
+        default: "research/copy_candidates.txt"
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[analysis]"
+      - name: Download databases
+        run: |
+          mkdir -p data
+          gh release download data -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
+          gh release download data -p history.sqlite.gz -D data && gunzip -f data/history.sqlite.gz || echo "no history yet"
+      - name: Backfill
+        run: python -m lcr.backtest --db data/hl.sqlite --history-db data/history.sqlite --max-days "${{ inputs.max_days }}" --backfill --backfill-only --candidates-file "${{ inputs.candidates }}" --max-pages 6
+      - name: Upload history
+        if: always()
+        run: |
+          [ -f data/history.sqlite ] || exit 0
+          gzip -kf data/history.sqlite
+          gh release upload data data/history.sqlite.gz --clobber
+          sqlite3 -header -markdown data/history.sqlite "SELECT COUNT(*) wallets, SUM(capped) capped, SUM(fills) fills FROM coverage;" >> "$GITHUB_STEP_SUMMARY"

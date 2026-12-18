@@ -509,6 +509,8 @@ def main(argv=None) -> None:
     ap.add_argument("--out", default="vault/Data/Backtest")
     ap.add_argument("--offline", action="store_true", help="use stored fill prices instead of Hyperliquid candles")
     ap.add_argument("--backfill-only", action="store_true")
+    ap.add_argument("--candidates-file", help="extra wallets to backfill, one address per line")
+    ap.add_argument("--max-pages", type=int, default=5)
     ap.add_argument("--quick", action="store_true", help="one variant only (smoke test)")
     ap.add_argument("--dump-prices", help="only fetch candles + funding for the most-traded markets and pickle them here")
     ap.add_argument("--dump-coins", type=int, default=100)
@@ -523,11 +525,14 @@ def main(argv=None) -> None:
         from . import history
         from .hl_api import HyperliquidClient
         cands = history.candidates(data0, want_start, now_ms)
+        if args.candidates_file:
+            extra = [l.strip().lower() for l in open(args.candidates_file) if l.strip()]
+            cands = extra + [c for c in cands if c not in set(extra)]
         log.info("%d candidate wallets for backfill", len(cands))
         recent = data0["fills"].groupby("address").agg(first_ms=("time_ms", "min"), n=("time_ms", "size"))
         hconn = history.connect(args.history_db)
         log.info("backfill %s", history.backfill(HyperliquidClient(weight_per_minute=1100), hconn, cands,
-                                                  want_start, recent))
+                                                  want_start, recent, max_pages=args.max_pages))
         hconn.close()
     if args.backfill_only:
         return
