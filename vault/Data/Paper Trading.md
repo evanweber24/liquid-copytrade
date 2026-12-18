@@ -6,7 +6,7 @@ updated: 2026-12-18
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $462 (started at $500, -7.6%) · **Closed trades:** 2, 0 won
+**Equity:** $460 (started at $500, -8.0%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -36,13 +36,13 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $498 (-0.5%) · **Exposure:** 1.00x gross, -0.13x net
+**Equity:** $497 (-0.5%) · **Exposure:** 1.00x gross, -0.13x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:NVDA | long | $94 | +19% |
 | xyz:ORCL | long | $91 | +18% |
-| [[ETH]] | long | $32 | +6% |
+| [[ETH]] | long | $32 | +7% |
 | [[BTC]] | short | $280 | -56% |
 
 Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
@@ -50,7 +50,7 @@ Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $500 (+0.0%) · **Exposure:** 0.29x gross, -0.15x net · watching 17 traders
+**Equity:** $500 (-0.0%) · **Exposure:** 0.31x gross, -0.16x net · watching 17 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -61,34 +61,34 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | STRK | short | $21 | -4% |
 | xyz:STRC | long | $2 | +0% |
 | xyz:MRNA | long | $4 | +1% |
-| [[BTC]] | short | $32 | -6% |
+| [[BTC]] | short | $37 | -7% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-18 21:21 | 0xacb6… | [[BTC]] | added | $7 |
-| 12-18 21:20 | 0xacb6… | [[BTC]] | added | $6 |
-| 12-18 21:01 | 0xf642… | xyz:MRNA | added | $4 |
-| 12-18 20:58 | 0xacb6… | xyz:STRC | added | $3 |
-| 12-18 20:55 | 0xacb6… | xyz:STRC | added | $3 |
-| 12-18 20:52 | 0xacb6… | xyz:STRC | added | $3 |
-| 12-18 20:49 | 0xacb6… | xyz:STRC | added | $3 |
-| 12-18 20:46 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:43 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:40 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:38 | 0xacb6… | xyz:STRC | added | $2 |
-| 12-18 20:36 | 0xacb6… | xyz:STRC | added | $2 |
+| 12-18 21:36 | 0xacb6… | [[BTC]] | added | $13 |
+| 12-18 21:34 | 0xacb6… | [[BTC]] | added | $13 |
+| 12-18 21:32 | 0xacb6… | [[BTC]] | added | $13 |
+| 12-18 21:30 | 0xacb6… | [[BTC]] | added | $13 |
+| 12-18 21:29 | 0xf642… | xyz:MRNA | added | $5 |
+| 12-18 21:28 | 0xacb6… | [[BTC]] | added | $13 |
+| 12-18 21:26 | 0xacb6… | [[BTC]] | added | $11 |
+| 12-18 21:25 | 0xacb6… | [[BTC]] | added | $10 |
+| 12-18 21:24 | 0xacb6… | [[BTC]] | added | $10 |
+| 12-18 21:24 | 0x220e… | [[BTC]] | cut | $0 |
+| 12-18 21:23 | 0xacb6… | [[BTC]] | added | $9 |
+| 12-18 21:23 | 0x220e… | [[BTC]] | cut | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $500 (-0.0%) · **Exposure:** 0.11x gross, +0.05x net · 25 traders · **Costs paid:** $0.03
+**Equity:** $500 (-0.1%) · **Exposure:** 0.11x gross, +0.05x net · 25 traders · **Costs paid:** $0.03
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $16 | -3% |
-| XMR | long | $40 | +8% |
+| [[ETH]] | short | $17 | -3% |
+| XMR | long | $39 | +8% |
 
 Last adjustment: 12-18 18:47 UTC, 2 trades, $0.03 in costs
 
