@@ -102,6 +102,9 @@ Code: `scripts/research.py` (consensus), `scripts/mirror.py` (mirror), `scripts/
 
 ## Copy backtest on real fills (2026-12-18)
 
+![[fee-curves.png]]
+
+
 Traders picked walk-forward from the 48k-wallet universe (strict: 90d return >= 20%, drawdown <= 10%, top 25 by Sharpe, positions rebuilt from 2.6M fills of 575 wallets). Jun 2 to Dec 17 2026, hourly prices, funding, order-book costs.
 
 What the traders themselves did (fills): 169 of 198 picked traders made money trading; about 73% of their net trading profit came from trades held longer than 6 hours, so most of it is copyable in principle.
