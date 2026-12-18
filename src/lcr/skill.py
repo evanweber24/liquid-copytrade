@@ -144,7 +144,12 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
         }
         draws = np.array([fwd.sample(tst.top_n, random_state=rng.integers(1 << 31)).mean()
                           for _ in range(tst.random_draws)])
-        row = {"cutoff": c, "pool": len(live), "dropped_out": int(f.fwd.isna().sum()),
+        # risk-matched control: random 25 from traders who were just as careful (same drawdown cap),
+        # whatever they earned. Beating this means skill beyond simply not blowing up.
+        careful = live[live.dd <= tst.max_drawdown].fwd.clip(-1, 1)
+        cdraws = np.array([careful.sample(tst.top_n, random_state=rng.integers(1 << 31)).mean()
+                           for _ in range(tst.random_draws)]) if len(careful) >= 2 * tst.top_n else np.array([np.nan])
+        row = {"cutoff": c, "careful_mean": float(cdraws.mean()) if not np.isnan(cdraws).all() else np.nan, "careful_pool": len(careful), "pool": len(live), "dropped_out": int(f.fwd.isna().sum()),
                "pool_mean": fwd.mean(), "pool_median": fwd.median(), "random_mean": draws.mean(),
                "ic_return": live.ret.rank().corr(live.fwd.rank()),
                "ic_sharpe": live.sharpe.rank().corr(live.fwd.rank())}
@@ -155,6 +160,7 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
             row[f"{name}_mean"] = m
             row[f"{name}_pct_vs_random"] = (draws < m).mean() if len(p) else np.nan
             row[f"{name}_win"] = (p.fwd > 0).mean() if len(p) else np.nan
+            row[f"{name}_pct_vs_careful"] = (cdraws < m).mean() if len(p) and not np.isnan(cdraws).all() else np.nan
         # how many picked traders vanished (no forward data) vs the pool
         pf = f[(f.ret >= tst.min_return) & (f.dd <= tst.max_drawdown) & (f.pnl > 0)]
         row["filters_dropped_out"] = pf.fwd.isna().mean() if len(pf) else np.nan
@@ -173,11 +179,15 @@ def run(wallets: dict[str, Wallet], tst: Test = Test(), now_ms: int | None = Non
             "t_stat": _nw_t(ex, lags),
             "share_of_cutoffs_beating_random": np.nanmean(ex > 0),
             "avg_percentile_vs_random": res[f"{name}_pct_vs_random"].mean(),
+            "avg_excess_vs_careful": np.nanmean(res[f"{name}_mean"] - res.careful_mean),
+            "t_stat_vs_careful": _nw_t((res[f"{name}_mean"] - res.careful_mean).to_numpy(), lags),
+            "share_beating_careful": np.nanmean((res[f"{name}_mean"] - res.careful_mean).dropna() > 0),
             "win_rate": res[f"{name}_win"].mean(),
             "avg_n": res[f"{name}_n"].mean(),
             "median_next_30d": res[f"{name}_median"].median(),
         }
     summary["random_avg_next_30d"] = res.random_mean.mean() if len(res) else None
+    summary["careful_avg_next_30d"] = res.careful_mean.mean() if len(res) else None
     summary["pool_median_next_30d"] = res.pool_median.median() if len(res) else None
     summary["ic_return"] = {"mean": res.ic_return.mean(), "t_stat": _nw_t(res.ic_return.to_numpy(), lags)}
     summary["ic_sharpe"] = {"mean": res.ic_sharpe.mean(), "t_stat": _nw_t(res.ic_sharpe.to_numpy(), lags)}
@@ -208,7 +218,8 @@ def write_report(res: pd.DataFrame, summary: dict, out_dir: Path, wallets: int, 
     def line(name, label):
         s = summary[name]
         return (f"| {label} | {s['avg_n']:.0f} | {s['avg_next_30d']:+.1%} | {s['median_next_30d']:+.1%} | {s['avg_excess_vs_random']:+.1%} | "
-                f"{s['t_stat']:.1f} | {s['share_of_cutoffs_beating_random']:.0%} | {s['win_rate']:.0%} |")
+                f"{s['t_stat']:.1f} | {s['share_of_cutoffs_beating_random']:.0%} | {s['avg_excess_vs_careful']:+.1%} | "
+                f"{s['t_stat_vs_careful']:.1f} | {s['win_rate']:.0%} |")
 
     s = summary
     body = [
@@ -220,14 +231,15 @@ def write_report(res: pd.DataFrame, summary: dict, out_dir: Path, wallets: int, 
         f"(median pool {s['median_pool']:.0f} traders with $10k+). At each cutoff: pick traders from the past 90 days "
         "only, then measure their next 30 days. Compared with 2,000 random sets of 25 from the same pool.",
         "",
-        "| picks | traders | avg next 30d | typical (median) | vs random | t-stat | cutoffs beating random | traders up |",
-        "|---|---|---|---|---|---|---|---|",
+        "| picks | traders | avg next 30d | typical (median) | vs random | t-stat | months beating random | vs careful random | t-stat | traders up |",
+        "|---|---|---|---|---|---|---|---|---|---|",
         line("filters_top_sharpe", "Our filters, top 25 by Sharpe"),
         line("filters_all", "Everyone passing our filters"),
         line("top_sharpe", "Top 25 by Sharpe (no filters)"),
         line("top_return", "Top 25 by 90d return"),
         line("bottom_return", "Worst 25 by 90d return"),
-        f"| Random 25 | 25 | {s['random_avg_next_30d']:+.1%} | {s['pool_median_next_30d']:+.1%} | | | | |",
+        f"| Random 25 | 25 | {s['random_avg_next_30d']:+.1%} | {s['pool_median_next_30d']:+.1%} | | | | | | |",
+        f"| Random 25 careful (drawdown <=15%) | 25 | {s['careful_avg_next_30d']:+.1%} | | | | | | | |",
         "",
         f"Rank correlation, past 90d vs next 30d: return {s['ic_return']['mean']:+.3f} (t {s['ic_return']['t_stat']:.1f}), "
         f"Sharpe {s['ic_sharpe']['mean']:+.3f} (t {s['ic_sharpe']['t_stat']:.1f}).",

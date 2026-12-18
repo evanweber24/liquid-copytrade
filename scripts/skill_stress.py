@@ -55,11 +55,11 @@ def main():
             f, tr, wr = s["filters_top_sharpe"], s["top_return"], s["bottom_return"]
             # bull vs bear: split cutoffs by the pool's own median next-30d return
             up = res.pool_median > 0
-            ex_ = res.filters_top_sharpe_mean - res.random_mean
+            ex_ = res.filters_top_sharpe_mean - res.careful_mean
             out[name] = {"summary": s, "excess_up_markets": ex_[up].mean(), "excess_down_markets": ex_[~up].mean(),
                          "cutoffs_up": int(up.sum()), "cutoffs_down": int((~up).sum())}
-            print(f"{name:28s} ours {f['avg_excess_vs_random']:+.1%} t {f['t_stat']:+.1f} beat {f['share_of_cutoffs_beating_random']:.0%}"
-                  f" | up mkts {out[name]['excess_up_markets']:+.1%} down {out[name]['excess_down_markets']:+.1%}"
+            print(f"{name:28s} vs random {f['avg_excess_vs_random']:+.1%} t {f['t_stat']:+.1f} | vs careful {f['avg_excess_vs_careful']:+.1%} t {f['t_stat_vs_careful']:+.1f} beat {f['share_beating_careful']:.0%}"
+                  f" | vs careful in up mkts {out[name]['excess_up_markets']:+.1%} down {out[name]['excess_down_markets']:+.1%}"
                   f" | chase-top {tr['avg_excess_vs_random']:+.1%} t {tr['t_stat']:+.1f} | worst {wr['avg_excess_vs_random']:+.1%} t {wr['t_stat']:+.1f}"
                   f" | cutoffs {s['cutoffs']}", flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
