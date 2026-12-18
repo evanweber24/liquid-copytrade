@@ -6,7 +6,7 @@ updated: 2026-12-18
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $458 (started at $500, -8.3%) · **Closed trades:** 2, 0 won
+**Equity:** $460 (started at $500, -8.1%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -36,14 +36,14 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $494 (-1.2%) · **Exposure:** 1.01x gross, -0.13x net
+**Equity:** $495 (-1.1%) · **Exposure:** 1.00x gross, -0.13x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:NVDA | long | $92 | +19% |
 | xyz:ORCL | long | $91 | +18% |
-| [[ETH]] | long | $33 | +7% |
-| [[BTC]] | short | $282 | -57% |
+| [[ETH]] | long | $32 | +7% |
+| [[BTC]] | short | $281 | -57% |
 
 Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 
@@ -59,23 +59,24 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | [[ETH]] | short | $46 | -9% |
 | xyz:ORCL | long | $14 | +3% |
 | [[BTC]] | short | $30 | -6% |
+| xyz:MRNA | long | $1 | +0% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-18 18:47 | 0xf642… | xyz:MRNA | added | $1 |
-| 12-18 17:55 | 0x9378… | [[BTC]] | closed | $0 |
-| 12-18 17:50 | 0x300b… | [[BTC]] | added | $0 |
-| 12-18 17:49 | 0x300b… | [[BTC]] | added | $0 |
-| 12-18 17:45 | 0x102c… | HEMI | opened | $0 |
-| 12-18 17:41 | 0x102c… | XTEN | opened | $0 |
-| 12-18 17:39 | 0x9378… | [[BTC]] | opened | $0 |
-| 12-18 17:38 | 0x102c… | INIT | added | $0 |
-| 12-18 17:36 | 0x102c… | xyz:SP500 | cut | $0 |
-| 12-18 17:35 | 0x102c… | MON | added | $0 |
-| 12-18 17:32 | 0x102c… | EIGEN | added | $0 |
-| 12-18 17:30 | 0x102c… | xyz:XYZ100 | cut | $0 |
+| 12-18 19:14 | 0xf642… | xyz:MRNA | added | $1 |
+| 12-18 19:14 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:13 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:12 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:11 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:10 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:09 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:08 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:07 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:06 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:04 | 0xacb6… | xyz:STRC | added | $0 |
+| 12-18 19:03 | 0xacb6… | xyz:STRC | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
