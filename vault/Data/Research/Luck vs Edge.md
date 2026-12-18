@@ -48,3 +48,22 @@ Same test, one setting changed at a time. "vs careful" = our top picks minus ran
 - Caveats: these are the traders' own returns at their own leverage, not ours after copying; the universe is today's leaderboard, so some survivorship remains (random traders still show about +4% a month); curve points are 1-2 weeks apart.
 
 Code: `src/lcr/skill.py`, `scripts/skill_stress.py`. Data: release asset universe.sqlite.gz.
+
+## Versus the market (BTC, Nasdaq 100)
+
+Same 154 test months, next-30-day returns lined up with BTC and the Nasdaq 100 over the same 30 days.
+
+| | avg next 30d | beat BTC | beat Nasdaq 100 |
+|---|---|---|---|
+| Our top 25 | +11.1% (median +9.0%) | 70% of months | 81% of months |
+| Careful random 25 | +4.5% | | |
+| BTC | +1.6% | | |
+| Nasdaq 100 | +1.5% | | |
+
+Regression on BTC and Nasdaq 100 returns (alpha = what's left after market moves; Newey-West t):
+- Our top 25: alpha +11.1% / 30d (t 6.3), beta to BTC 0.23, to Nasdaq -0.28, R² 0.06. Their results barely move with the market.
+- Our top 25 minus careful random: alpha +7.2% / 30d (t 6.1).
+- Careful random alone: alpha +3.9% (t 1.7). Random traders "making" ~4% a month is a sign of leftover survivorship bias, so trust the relative numbers more than the absolute ones.
+- When BTC rose, our picks made +13.8% (BTC +12.3%); when BTC fell, they still made +8.0% (BTC -10.5%).
+
+These are the traders' own returns at their own leverage (~4x account-wide), not ours after copying.
