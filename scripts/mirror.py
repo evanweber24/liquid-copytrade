@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from lcr import scoring  # noqa: E402
+from lcr import riskstats, scoring  # noqa: E402
 
 H, DAY = 3_600_000, 86_400_000
 log = logging.getLogger("mirror")
@@ -245,6 +245,8 @@ def simulate(rules: MirrorRules, W: np.ndarray, start: int, end: int) -> dict:
             "return_ex_best_coin": (profit - max(by_coin.get(best_coin, 0.0), 0)) / 500,
             "trades": len(episodes),
             "top_coins": sorted(by_coin.items(), key=lambda x: -x[1])[:5],
+            **riskstats.curve_stats([t for t, _ in curve], e),
+            "monte_carlo": riskstats.monte_carlo([v for _, v in episodes], 500.0),
             "curve": curve[::6]}
 
 

@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import paper, scoring
+from . import paper, riskstats, scoring
 
 log = logging.getLogger("lcr.backtest")
 DAY_MS = 86_400_000
@@ -349,6 +349,8 @@ def summarize_run(res: dict, rules: paper.PaperRules) -> dict:
         "stopped_out": int((closed.exit_reason == "stop-loss").sum()),
         "fees": float(tr.fees.sum()),
         "funding": float(tr.funding.sum()),
+        **riskstats.curve_stats(eq.ts_ms.to_numpy(), curve),
+        "monte_carlo": riskstats.monte_carlo(closed.pnl.to_numpy(), rules.starting_equity),
     }
 
 
@@ -376,6 +378,14 @@ def benchmark(client: HistoricalClient, coin: str, start: int, end: int, side: i
 
 def _pct(x):
     return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:+.1%}"
+
+
+def _num(x):
+    return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.2f}"
+
+
+def _loss(x):
+    return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.1%}"
 
 
 def _skill_lines(s: pd.DataFrame) -> list[str]:
@@ -410,6 +420,8 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
     var_lines = [f"| {n} | {_pct(r['return'])} | {_pct(r.return_without_best_trade)} | {r.max_drawdown:.1%} | {int(r.trades)} | "
                  f"{'–' if np.isnan(r.win_rate) else f'{r.win_rate:.0%}'} | {int(r.stopped_out)} | "
                  f"${r.fees:.2f} | ${r.funding:+.2f} |" for n, r in summaries.iterrows()]
+    risk_lines = [f"| {n} | {_num(r.sortino)} | {_loss(r.var_95)} | {_loss(r.cvar_95)} | "
+                  f"{riskstats.mc_line(r.monte_carlo)} |" for n, r in summaries.iterrows()]
     bench_lines = [f"| {n} | {_pct(float(v.iloc[-1] / 500 - 1)) if len(v) else '–'} |" for n, v in bench.items()]
     base = results[next(iter(results))]["trades"]
     trade_lines = [f"| {pd.Timestamp(t.opened_ms, unit='ms'):%m-%d %H:%M} | {t.coin} | {t.side} | {t.entry_px:.6g} | "
@@ -435,6 +447,12 @@ def write_report(out_dir: Path, skill_summary: pd.DataFrame, results: dict, summ
         "![[backtest-equity.png]]", "",
         "| variant | return | without best trade | max drawdown | trades | win rate | stopped out | fees | funding |",
         "|---|---|---|---|---|---|---|---|---|", *var_lines, "",
+        "### Risk check: luck of the trade order",
+        "Sortino is like Sharpe but only counts down days. VaR 95% is the daily loss exceeded on 1 day in 20; "
+        "CVaR is the average loss on those days. The Monte Carlo column replays each variant's closed trades in "
+        "5,000 random orders (method adapted from LSE Terminal, MIT); a wide range or a high chance of loss means "
+        "the single result above leans on luck. Few trades mean rough numbers.", "",
+        "| variant | Sortino | VaR 95% (1 day) | CVaR 95% | Monte Carlo |", "|---|---|---|---|---|", *risk_lines, "",
         "| benchmark (same period) | return |", "|---|---|", *bench_lines, "",
         "### Trades under the live rules",
         "| opened (UTC) | market | side | entry | exit | PnL | reason |", "|---|---|---|---|---|---|---|",

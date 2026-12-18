@@ -91,7 +91,7 @@ def _run(args):
     out = {}
     for name, (a, b) in {"train": (start, M.SPLIT), "test": (M.SPLIT, end), "full": (start, end)}.items():
         r = M.simulate(rules, W, a, b)
-        out[name] = {k: r[k] for k in ("return", "max_drawdown", "sharpe", "fees")}
+        out[name] = {k: r[k] for k in ("return", "max_drawdown", "sharpe", "sortino", "var_95", "fees")}
     return kind, str(param[:2] if kind == "random" else ""), out
 
 
@@ -111,7 +111,7 @@ def main():
     res = {}
     # the strategy itself
     W, _ = d.exposures(MIRROR)
-    res["mirror (our top 25)"] = {n: {k: M.simulate(MIRROR, W, s, e)[k] for k in ("return", "max_drawdown", "sharpe", "fees")}
+    res["mirror (our top 25)"] = {n: {k: M.simulate(MIRROR, W, s, e)[k] for k in ("return", "max_drawdown", "sharpe", "sortino", "var_95", "fees")}
                                   for n, (s, e) in {"train": (start, M.SPLIT), "test": (M.SPLIT, end),
                                                     "full": (start, end)}.items()}
     # trend-following and always-short at the mirror's typical exposure (~0.5x gross)
