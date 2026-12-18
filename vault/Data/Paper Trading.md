@@ -6,7 +6,7 @@ updated: 2026-12-18
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $458 (started at $500, -8.4%) · **Closed trades:** 2, 0 won
+**Equity:** $458 (started at $500, -8.3%) · **Closed trades:** 2, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -24,8 +24,8 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 
 | time | market | side | holders | action | why |
 |---|---|---|---|---|---|
-| 12-18 18:23 | [[BTC]] | short | 4 | skip | stopped out in the last 3 days |
-| 12-18 18:23 | [[ETH]] | short | 4 | hold | already open |
+| 12-18 18:47 | [[BTC]] | short | 4 | skip | stopped out in the last 3 days |
+| 12-18 18:47 | [[ETH]] | short | 4 | hold | already open |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
@@ -40,7 +40,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $93 | +19% |
+| xyz:NVDA | long | $92 | +19% |
 | xyz:ORCL | long | $91 | +18% |
 | [[ETH]] | long | $33 | +7% |
 | [[BTC]] | short | $282 | -57% |
@@ -50,7 +50,7 @@ Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.1%) · **Exposure:** 0.23x gross, -0.11x net · watching 17 traders
+**Equity:** $500 (-0.1%) · **Exposure:** 0.23x gross, -0.11x net · watching 17 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -64,6 +64,7 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-18 18:47 | 0xf642… | xyz:MRNA | added | $1 |
 | 12-18 17:55 | 0x9378… | [[BTC]] | closed | $0 |
 | 12-18 17:50 | 0x300b… | [[BTC]] | added | $0 |
 | 12-18 17:49 | 0x300b… | [[BTC]] | added | $0 |
@@ -75,7 +76,18 @@ Latest copied moves (UTC):
 | 12-18 17:35 | 0x102c… | MON | added | $0 |
 | 12-18 17:32 | 0x102c… | EIGEN | added | $0 |
 | 12-18 17:30 | 0x102c… | xyz:XYZ100 | cut | $0 |
-| 12-18 17:29 | 0x102c… | xyz:SP500 | cut | $0 |
+
+## Account 4: low-fee copy of the stricter picks
+Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
+
+**Equity:** $500 (-0.0%) · **Exposure:** 0.11x gross, +0.05x net · 25 traders · **Costs paid:** $0.03
+
+| market | side | size | share of equity |
+|---|---|---|---|
+| [[ETH]] | short | $17 | -3% |
+| XMR | long | $40 | +8% |
+
+Last adjustment: 12-18 18:47 UTC, 2 trades, $0.03 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
@@ -83,6 +95,7 @@ Since 2026-12-17, measured at each daily run. The traders' number is what they m
 | | return | gap vs traders |
 |---|---|---|
 | Traders we follow (avg, time-weighted) | -0.1% | – |
-| Account 1: consensus | -5.0% | -4.9% |
-| Account 2: mirror | +0.0% | +0.1% |
-| Account 3: copy new trades | – | – |
+| Account 1: consensus | -5.0% | -4.8% |
+| Account 2: mirror | +0.1% | +0.2% |
+| Account 3: copy new trades | +0.0% | +0.1% |
+| Account 4: low-fee copy | – | – |

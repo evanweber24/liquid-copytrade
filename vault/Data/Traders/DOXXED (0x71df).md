@@ -14,7 +14,7 @@ tags: [trader, ranked]
 |---|---|
 | Score | 59 / 100 |
 | Return 7d / 30d / 90d | 3.8% / 26.3% / 47% |
-| PnL 90d / all time | $1,228,437 / $12,479,473 |
+| PnL 90d / all time | $1,229,026 / $12,479,473 |
 | Sharpe-like (90d) | 5.1 |
 | Drawdown 90d (theirs / at your 2.5x) | 8% / 9% |
 | Leverage now | 2.2x |
