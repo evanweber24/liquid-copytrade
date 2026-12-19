@@ -38,7 +38,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $491 (-1.8%) · **Exposure:** 1.04x gross, -0.14x net
+**Equity:** $491 (-1.9%) · **Exposure:** 1.04x gross, -0.14x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -52,24 +52,25 @@ Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.0%) · **Exposure:** 0.37x gross, -0.15x net · watching 17 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.37x gross, -0.14x net · watching 17 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ETH]] | short | $48 | -10% |
 | xyz:ORCL | long | $14 | +3% |
-| STRK | short | $23 | -5% |
+| STRK | short | $22 | -5% |
 | xyz:STRC | long | $2 | +0% |
 | [[BTC]] | short | $37 | -8% |
 | [[HYPE]] | long | $19 | +4% |
 | ZEC | short | $18 | -4% |
 | FIL | short | $1 | -0% |
-| xyz:MRNA | long | $21 | +4% |
+| xyz:MRNA | long | $22 | +4% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-19 07:43 | 0xf642… | xyz:MRNA | added | $22 |
 | 12-19 07:03 | 0xf642… | xyz:MRNA | added | $21 |
 | 12-19 06:24 | 0xf642… | xyz:MRNA | added | $20 |
 | 12-19 05:45 | 0xf642… | xyz:MRNA | added | $19 |
@@ -81,7 +82,6 @@ Latest copied moves (UTC):
 | 12-19 04:53 | 0x5f94… | FIL | added | $1 |
 | 12-19 04:51 | 0x5f94… | FIL | added | $1 |
 | 12-19 04:48 | 0x5f94… | FIL | added | $0 |
-| 12-19 04:46 | 0x5f94… | FIL | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
