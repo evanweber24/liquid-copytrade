@@ -38,12 +38,12 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $491 (-1.7%) · **Exposure:** 0.60x gross, +0.28x net
+**Equity:** $491 (-1.8%) · **Exposure:** 0.61x gross, +0.28x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:NVDA | long | $93 | +19% |
-| xyz:ORCL | long | $91 | +19% |
+| xyz:ORCL | long | $92 | +19% |
 | [[ETH]] | long | $33 | +7% |
 | [[BTC]] | short | $79 | -16% |
 
@@ -63,6 +63,7 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-19 18:40 | 0x102c… | MORPHO | opened | $0 |
 | 12-19 18:20 | 0x5f94… | FIL | left watchlist | $0 |
 | 12-19 18:20 | 0xf642… | xyz:MRNA | left watchlist | $0 |
 | 12-19 18:20 | 0xaf6f… | ZEC | left watchlist | $0 |
@@ -74,21 +75,22 @@ Latest copied moves (UTC):
 | 12-19 18:20 | 0xacb6… | [[BTC]] | left watchlist | $0 |
 | 12-19 16:52 | 0xf642… | xyz:MRNA | added | $35 |
 | 12-19 16:02 | 0xf642… | xyz:MRNA | added | $34 |
-| 12-19 15:11 | 0xf642… | xyz:MRNA | added | $33 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.2%) · **Exposure:** 0.18x gross, -0.02x net · 25 traders · **Costs paid:** $0.05
+**Equity:** $501 (+0.2%) · **Exposure:** 0.13x gross, -0.04x net · 25 traders · **Costs paid:** $0.11
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $17 | -3% |
-| XMR | long | $41 | +8% |
 | ZEC | short | $15 | -3% |
-| [[BTC]] | short | $20 | -4% |
+| [[BTC]] | short | $2 | -0% |
+| [[ETH]] | short | $1 | -0% |
+| XMR | long | $6 | +1% |
+| xyz:EWY | long | $16 | +3% |
+| xyz:SKHY | short | $24 | -5% |
 
-Last adjustment: 12-19 10:42 UTC, 1 trades, $0.01 in costs
+Last adjustment: 12-19 18:40 UTC, 5 trades, $0.06 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
