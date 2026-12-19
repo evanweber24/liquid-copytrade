@@ -146,7 +146,11 @@ class Exec:
 
 
 def simulate(d: M.Data, W: np.ndarray, start: int, end: int, rebalance_hours=4, band=0.03, copy_mult=1.0,
-             max_gross=3.0, delay_hours=1, ex: Exec = Exec()) -> dict:
+             max_gross=3.0, delay_hours=1, ex: Exec = Exec(), choppy_scale: float | None = None,
+             pause_dd: float | None = None, pause_hours: int = 72, coins_mask: np.ndarray | None = None) -> dict:
+    """choppy_scale: cut size to this fraction when BTC's realised vol over the past 7 days is above its
+    past-90-day median (walk-forward). pause_dd: go flat for pause_hours after equity falls this far
+    below its 7-day high (a losing streak). coins_mask: only trade these markets."""
     k0, k1 = np.searchsorted(d.hours, start), np.searchsorted(d.hours, end)
     eq = 500.0
     pos = np.zeros(len(d.coins))
@@ -155,12 +159,30 @@ def simulate(d: M.Data, W: np.ndarray, start: int, end: int, rebalance_hours=4, 
     coin_pnl = np.zeros(len(d.coins))
     ep_pnl = np.zeros(len(d.coins))
     episodes = []
-    hi = lo = None
+    hist_eq: list[float] = []
+    paused_until = -1
+    vol = None
+    if choppy_scale is not None:
+        b = d.ci.get("BTC")
+        r1 = pd.Series(np.log(d.close[:, b] / d.open[:, b]))
+        v7 = r1.rolling(24 * 7).std()
+        vol = (v7 > v7.rolling(24 * 90, min_periods=24 * 20).median().shift(1)).to_numpy()
     for k in range(k0, k1):
         o, c = d.open[k], d.close[k]
         ok = ~np.isnan(o)
         target = (W[k - delay_hours] if k - delay_hours >= 0 else np.zeros(W.shape[1])) * copy_mult
         target[~ok] = 0.0
+        if coins_mask is not None:
+            target[~coins_mask] = 0.0
+        if vol is not None and vol[k - 1]:
+            target = target * choppy_scale
+        if pause_dd is not None:
+            if k <= paused_until:
+                target = np.zeros_like(target)
+            elif len(hist_eq) >= 2 and eq < max(hist_eq[-24 * 7:]) * (1 - pause_dd):
+                paused_until = k + pause_hours
+                hist_eq = [eq]
+                target = np.zeros_like(target)
         g = np.abs(target).sum()
         if g > max_gross:
             target *= max_gross / g
@@ -213,6 +235,7 @@ def simulate(d: M.Data, W: np.ndarray, start: int, end: int, rebalance_hours=4, 
         eq += float(pj.sum())
         pos = pos * (1 + r)
         curve.append((int(d.hours[k]), eq))
+        hist_eq.append(eq)
         if eq <= 0:
             break
     for j in np.flatnonzero(pos != 0):

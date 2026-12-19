@@ -140,3 +140,44 @@ Same strict picks and real fills as above, Hyperliquid fees, settings chosen on 
 - **Limit orders, honest fills:** a limit only fills when price trades through it, so we get filled mostly when the price is moving against us. Fill rate 86–95%. Gain over market orders is small (~0–1 point). The earlier "+21%" assumed every limit filled at the open; that was too generous.
 - **Walk-forward:** the best settings on Jul–Sep all did worse than Account 4's simple setup on Oct–Dec. Nothing here earns a new paper account.
 - Verdict: keep Account 4 as is; the remaining question is whether the edge holds live at all (Oct–Dec was only +1.6%).
+
+## Overnight research, 2026-12-19
+Backtest only; nothing live changed. Settings are always chosen on Jul 13 – Sep 30 and judged on Oct 1 – Dec 16. Hyperliquid fee (0.045%) + order-book cost + hourly funding everywhere. Tables in [[overnight-2026-12-19]] folder.
+
+**Verdict:** none of the new ideas beats Account 4, and Account 4 itself is weaker than it looked: flat since October, and its Sharpe doesn't survive the correction for how many variants we've tried. The traders' own edge is still there; turning it into our profit after costs is the unsolved part.
+
+### 1. Learn what the winners do, trade it ourselves: no
+- What they made money on changed completely between periods. Jul–Sep: 90% of profit from **shorts**, led by stocks/oil (NVDA, SpaceX, crude, SK Hynix). Oct–Dec: long and short about even, led by **ETH, Nasdaq 100, BTC**.
+- Stable bits: entries between 12:00–16:00 UTC (US morning) were good in both halves; holds longer than a day made 30% (Jul–Sep) and 56% (Oct–Dec) of profit.
+- Rules learned on Jul–Sep failed on Oct–Dec: best market/side/time-window rule +39% → **−25%** (no better than random windows); best "after a 4h move, fade it" rule +86% → **−70%**.
+- Their edge looks like judgement that adapts, not a fixed pattern we can copy as rules.
+
+### 2. Copy their entries, exit our own way: no
+- 11,386 copied entries (up to 1h late). Even following their own exits, the average copied trade is about **−0.2% after costs** in Oct–Dec.
+- 120 exit rules (stops 1–4%, targets 1–8%, time limits 4h–7d, fixed or conviction sizing): only ~3% made money on Jul–Sep and ~1% on Oct–Dec. The Jul–Sep winner (hold up to 7 days, no stop) went +231% → **−1%**.
+- Copying single entries is too late and too costly; blending positions (Account 4) works better.
+
+### 3. Account 4 stress test: soft patch, edge thin
+| month | Jul* | Aug | Sep | Oct | Nov | Dec* |
+|---|---|---|---|---|---|---|
+| return | −2.3% | +5.9% | +2.0% | −0.6% | −0.0% | −0.3% |
+(*partial months.) Rolling 30 days: worst −2.5%, median +1.3%, positive 63% of the time. Without its best trade the full period is +2.3% (+4.6% with it).
+- **Robustness** (90 settings: adjust every 1–12h, band 1–6%, delay 0–2h, 1x/2x): 92% positive over the full period, but only 33% positive on Oct–Dec. Median +6.3%.
+- **Why flat since October:** in the 3-year curve test the strict picks' own returns fell from ~15% per 30 days (Jul–Sep) to ~3% in Oct–Nov. They still beat random traders by the widest margin of the year (random traders lost ~17% in the crash), so they defended well but made little. The same dip happened in Q3–Q4 2025 and then recovered. So: a soft patch in the traders, not proof the edge is gone.
+- **Deflated Sharpe:** Account 4's Sharpe is 0.85 over 157 days. After allowing for ~250–550 variants tried, the bar is ~2.4–2.6, so the probability it's real is only ~13–16% (want 95%). The traders' own edge (t 3.5–7 over 3 years) does survive; our copy's P&L doesn't yet.
+
+### 4. Risk controls: no help
+- Cutting size when BTC is choppy hurt both halves (Oct–Dec −4%). Pausing after a 3–8% losing streak never triggered usefully. Picked on Jul–Sep: **no controls**.
+
+### 5. Crypto vs stocks/indices: flips
+- Crypto: +4.4% Jul–Sep, −1.2% Oct–Dec. Stocks/indices/commodities: +0.6% Jul–Sep, +3.2% Oct–Dec (full +4.8% vs crypto −0.3%). Leadership switched, so no safe lean yet; worth watching in the live accounts.
+
+### 6. Survivorship bias: small
+- Our universe is today's leaderboard ($10k+ now, or $10M+ lifetime volume). Traders with $10M+ volume are in the data whatever happened to them, so that group is bias-free. Over 75 two-week cutoffs (2024–2026), picks beat careful random traders by **+5.6% per 30 days** in both the whole universe (t 3.6) and the bias-free group (t 3.5).
+
+### 7. Longer history
+- Hyperliquid only serves each wallet's last 10,000 fills, so position-level backtests can't go before ~Jun 2026 for active traders. The curve-based test already covers Dec 2023 – Nov 2026.
+
+### What this means
+- Keep the four paper accounts running unchanged for 2–3 weeks and compare with these numbers.
+- The live question is whether the picks' returns recover from the Oct–Nov soft patch; if Account 4 is still flat by mid-January, the copy-by-blending route probably isn't worth real money.

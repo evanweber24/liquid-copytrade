@@ -1,0 +1,95 @@
+{
+ "monthly": {
+  "2026-07": -0.023379760460301213,
+  "2026-08": 0.05859898418537646,
+  "2026-09": 0.0203508860316417,
+  "2026-10": -0.00563158392399421,
+  "2026-11": -0.0004259969782530737,
+  "2026-12": -0.002549207851879065
+ },
+ "rolling_30d": {
+  "min": -0.025188651847396937,
+  "median": 0.01321503844255334,
+  "max": 0.060256485047477826,
+  "share_positive": 0.6328125
+ },
+ "full": {
+  "return": 0.04582854824832783,
+  "max_drawdown": 0.05285446460114729,
+  "sharpe": 0.8541047543074706,
+  "ex_best_trade": 0.023307784301760708,
+  "ex_best_coin": 0.020985301581602417,
+  "costs": 15.78895494649346
+ },
+ "robustness": {
+  "share_positive_full": 0.9222222222222223,
+  "share_positive_test": 0.3333333333333333,
+  "median_full": 0.06339463189402328,
+  "worst_full": -0.039033704939291924,
+  "best_full": 0.16070125993702034,
+  "by_delay_full": {
+   "0": 0.04313263344167828,
+   "1": 0.058894920098332415,
+   "2": 0.07471271047806272
+  },
+  "by_rebalance_full": {
+   "1": 0.0501136932568399,
+   "2": 0.08038553014979555,
+   "4": 0.07456268770166208,
+   "8": 0.05340396685399784,
+   "12": 0.05590430686408898
+  }
+ },
+ "risk_controls": {
+  "picked_on_train": [
+   null,
+   0.03
+  ],
+  "picked": {
+   "full_max_drawdown": 0.0601,
+   "test_max_drawdown": 0.0515,
+   "train_max_drawdown": 0.0375,
+   "full_return": 0.0169,
+   "test_return": -0.0077,
+   "train_return": 0.0549,
+   "full_sharpe": 0.3639,
+   "test_sharpe": -0.3755,
+   "train_sharpe": 2.0642
+  },
+  "none": {
+   "full_max_drawdown": 0.0529,
+   "test_max_drawdown": 0.0515,
+   "train_max_drawdown": 0.0375,
+   "full_return": 0.0458,
+   "test_return": 0.016,
+   "train_return": 0.0549,
+   "full_sharpe": 0.8541,
+   "test_sharpe": 0.637,
+   "train_sharpe": 2.0642
+  }
+ },
+ "market_split": {
+  "full": {
+   "all": 0.0458,
+   "crypto": -0.0033,
+   "stocks/indices/commodities": 0.0476
+  },
+  "test": {
+   "all": 0.016,
+   "crypto": -0.0117,
+   "stocks/indices/commodities": 0.0324
+  },
+  "train": {
+   "all": 0.0549,
+   "crypto": 0.0439,
+   "stocks/indices/commodities": 0.0061
+  }
+ },
+ "deflated_sharpe": {
+  "sharpe_ann": 0.8541047543074706,
+  "bar_ann": 16.17729089942565,
+  "trials": 1114,
+  "dsr": 0.0,
+  "days": 157
+ }
+}

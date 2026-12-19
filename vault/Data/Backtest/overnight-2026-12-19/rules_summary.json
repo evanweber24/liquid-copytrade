@@ -1,0 +1,45 @@
+{
+ "bucket": {
+  "setting": {
+   "K": 20.0,
+   "hold_h": 4.0
+  },
+  "train": {
+   "return": 0.39439559531617663,
+   "sharpe": 3.4999243377490026,
+   "max_drawdown": 0.13226011139441118
+  },
+  "test": {
+   "return": -0.24918095612061242,
+   "sharpe": -2.786306391540483,
+   "max_drawdown": 0.3254790397893942,
+   "ex_best_trade": -0.273654719747294,
+   "ex_best_coin": -0.24918095612061245,
+   "trades_per_day": 12.110329908058409
+  },
+  "random_buckets_test": {
+   "median": -0.20640559027366384,
+   "share_beaten": 0.325
+  }
+ },
+ "setup": {
+  "setting": {
+   "thr": 0.03,
+   "hold_h": 8.0,
+   "mode": "fade"
+  },
+  "train": {
+   "return": 0.8623954354507766,
+   "sharpe": 2.221461708654515,
+   "max_drawdown": 0.5228307707279396
+  },
+  "test": {
+   "return": -0.7039010855489785,
+   "sharpe": -2.0314898717430103,
+   "max_drawdown": 0.8269561158076962,
+   "ex_best_trade": -0.7829878304914962,
+   "ex_best_coin": -0.8178394275194106,
+   "trades_per_day": 53.99675500270416
+  }
+ }
+}
