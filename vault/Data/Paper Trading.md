@@ -52,7 +52,7 @@ Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.8%) · **Exposure:** 0.42x gross, -0.17x net · watching 17 traders
+**Equity:** $496 (-0.9%) · **Exposure:** 0.42x gross, -0.17x net · watching 17 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | [[HYPE]] | long | $19 | +4% |
 | ZEC | short | $18 | -4% |
 | FIL | short | $1 | -0% |
-| STRK | short | $42 | -8% |
+| STRK | short | $42 | -9% |
 | xyz:MRNA | long | $26 | +5% |
 
 Latest copied moves (UTC):
@@ -86,15 +86,16 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.2%) · **Exposure:** 0.14x gross, +0.01x net · 25 traders · **Costs paid:** $0.04
+**Equity:** $499 (-0.2%) · **Exposure:** 0.18x gross, -0.03x net · 25 traders · **Costs paid:** $0.05
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ETH]] | short | $17 | -3% |
 | XMR | long | $39 | +8% |
 | ZEC | short | $15 | -3% |
+| [[BTC]] | short | $20 | -4% |
 
-Last adjustment: 12-19 06:43 UTC, 1 trades, $0.01 in costs
+Last adjustment: 12-19 10:42 UTC, 1 trades, $0.01 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
