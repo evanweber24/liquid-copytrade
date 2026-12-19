@@ -1,45 +1,45 @@
 ---
 address: 0xacb66d1996501bcc82a0e7819c9e041599f5efbd
-score: 46
-updated: 2026-12-18
+score: 42
+updated: 2026-12-19
 tags: [trader, ranked]
 ---
 # 0xacb6…efbd
 
 `0xacb66d1996501bcc82a0e7819c9e041599f5efbd` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/0xacb66d1996501bcc82a0e7819c9e041599f5efbd)
 
-**Passes all filters, rank 13** (updated [[Data 2026-12-18]])
+**Passes all filters, rank 29** (updated [[Data 2026-12-19]])
 
 | | |
 |---|---|
-| Score | 46 / 100 |
-| Return 7d / 30d / 90d | 8.4% / 37.3% / 183% |
-| PnL 90d / all time | $7,534,994 / $8,032,603 |
-| Sharpe-like (90d) | 3.0 |
-| Drawdown 90d (theirs / at your 2.5x) | 28% / 10% |
-| Leverage now | 7.0x |
-| Trades (30d) | 356 |
-| Typical account | $6,266,838 |
+| Score | 42 / 100 |
+| Return 7d / 30d / 90d | 10.9% / 23.3% / 158% |
+| PnL 90d / all time | $6,881,965 / $7,520,827 |
+| Sharpe-like (90d) | 2.8 |
+| Drawdown 90d (theirs / at your 2.5x) | 28% / 9% |
+| Leverage now | 7.4x |
+| Trades (30d) | 374 |
+| Typical account | $6,247,759 |
 | Money in/out (30d) | $-3,500,000 |
 
 ## Open positions
 | market | side | size | leverage |
 |---|---|---|---|
-| xyz:SILVER | short | $8,656,980 | 6x |
-| xyz:GOLD | short | $7,231,826 | 6x |
-| [[BTC]] | short | $6,544,527 | 20x |
-| PAXG | short | $756,223 | 10x |
-| HYPE | short | $391,524 | 5x |
-| [[ETH]] | short | $224,940 | 10x |
-| STRK | short | $223,228 | 5x |
-| SOL | short | $172,431 | 20x |
-| ETHFI | short | $145,492 | 5x |
-| XRP | short | $76,595 | 20x |
-| BNB | short | $67,646 | 10x |
-| HBAR | short | $49,208 | 5x |
-| NEAR | short | $36,710 | 10x |
-| AVAX | short | $25,154 | 10x |
-| ADA | short | $23,716 | 10x |
+| BTC | short | $10,303,142 | 20x |
+| xyz:SILVER | short | $8,628,419 | 6x |
+| xyz:GOLD | short | $7,224,517 | 6x |
+| PAXG | short | $755,039 | 10x |
+| xyz:STRC | long | $495,879 | 10x |
+| HYPE | short | $391,157 | 5x |
+| STRK | short | $235,075 | 5x |
+| ETH | short | $230,085 | 10x |
+| SOL | short | $177,588 | 20x |
+| ETHFI | short | $146,069 | 5x |
+| XRP | short | $78,467 | 20x |
+| BNB | short | $68,523 | 10x |
+| HBAR | short | $49,864 | 5x |
+| NEAR | short | $36,633 | 10x |
+| AVAX | short | $25,349 | 10x |
 
 ## History
 <!-- history: one row per day, newest last -->
@@ -47,3 +47,4 @@ tags: [trader, ranked]
 |---|---|---|---|---|---|---|---|
 | 2026-12-17 | 42 | 11.3% | 44.1% | 152% | 9% | 7.0x | 21 |
 | 2026-12-18 | 46 | 8.4% | 37.3% | 183% | 10% | 7.0x | 21 |
+| 2026-12-19 | 42 | 10.9% | 23.3% | 158% | 9% | 7.4x | 22 |

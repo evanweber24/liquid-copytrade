@@ -38,55 +38,48 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $489 (-2.1%) · **Exposure:** 1.04x gross, -0.14x net
+**Equity:** $491 (-1.7%) · **Exposure:** 0.60x gross, +0.28x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $94 | +19% |
-| xyz:ORCL | long | $92 | +19% |
-| [[ETH]] | long | $34 | +7% |
-| [[BTC]] | short | $290 | -59% |
+| xyz:NVDA | long | $93 | +19% |
+| xyz:ORCL | long | $91 | +19% |
+| [[ETH]] | long | $33 | +7% |
+| [[BTC]] | short | $79 | -16% |
 
-Last rebalance: 2026-12-18 18:23 UTC, 1 trades, $0.40 in fees and slippage
+Last rebalance: 2026-12-19 18:20 UTC, 1 trades, $0.20 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.8%) · **Exposure:** 0.44x gross, -0.15x net · watching 17 traders
+**Equity:** $497 (-0.6%) · **Exposure:** 0.12x gross, -0.07x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $48 | -10% |
+| [[ETH]] | short | $47 | -9% |
 | xyz:ORCL | long | $14 | +3% |
-| xyz:STRC | long | $2 | +0% |
-| [[BTC]] | short | $38 | -8% |
-| [[HYPE]] | long | $19 | +4% |
-| ZEC | short | $17 | -4% |
-| FIL | short | $1 | -0% |
-| STRK | short | $42 | -8% |
-| xyz:MRNA | long | $35 | +7% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-19 18:20 | 0x5f94… | FIL | left watchlist | $0 |
+| 12-19 18:20 | 0xf642… | xyz:MRNA | left watchlist | $0 |
+| 12-19 18:20 | 0xaf6f… | ZEC | left watchlist | $0 |
+| 12-19 18:20 | 0xaf6f… | [[HYPE]] | left watchlist | $0 |
+| 12-19 18:20 | 0xaf6f… | [[BTC]] | left watchlist | $0 |
+| 12-19 18:20 | 0x055d… | STRK | left watchlist | $0 |
+| 12-19 18:20 | 0xacb6… | xyz:STRC | left watchlist | $0 |
+| 12-19 18:20 | 0xacb6… | [[HYPE]] | left watchlist | $0 |
+| 12-19 18:20 | 0xacb6… | [[BTC]] | left watchlist | $0 |
 | 12-19 16:52 | 0xf642… | xyz:MRNA | added | $35 |
 | 12-19 16:02 | 0xf642… | xyz:MRNA | added | $34 |
 | 12-19 15:11 | 0xf642… | xyz:MRNA | added | $33 |
-| 12-19 14:22 | 0xf642… | xyz:MRNA | added | $32 |
-| 12-19 13:35 | 0xf642… | xyz:MRNA | added | $31 |
-| 12-19 12:47 | 0xf642… | xyz:MRNA | added | $29 |
-| 12-19 12:01 | 0xf642… | xyz:MRNA | added | $28 |
-| 12-19 11:17 | 0xf642… | xyz:MRNA | added | $27 |
-| 12-19 10:32 | 0xf642… | xyz:MRNA | added | $26 |
-| 12-19 10:19 | 0x220e… | [[BTC]] | opened | $0 |
-| 12-19 09:49 | 0xf642… | xyz:MRNA | added | $25 |
-| 12-19 09:18 | 0x055d… | STRK | added | $43 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.2%) · **Exposure:** 0.19x gross, -0.02x net · 25 traders · **Costs paid:** $0.05
+**Equity:** $501 (+0.2%) · **Exposure:** 0.18x gross, -0.02x net · 25 traders · **Costs paid:** $0.05
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -102,8 +95,8 @@ Since 2026-12-17, measured at each daily run. The traders' number is what they m
 
 | | return | gap vs traders |
 |---|---|---|
-| Traders we follow (avg, time-weighted) | -0.1% | – |
-| Account 1: consensus | -5.0% | -4.8% |
-| Account 2: mirror | +0.1% | +0.2% |
-| Account 3: copy new trades | +0.0% | +0.1% |
-| Account 4: low-fee copy | – | – |
+| Traders we follow (avg, time-weighted) | -1.6% | – |
+| Account 1: consensus | -7.1% | -5.5% |
+| Account 2: mirror | -0.5% | +1.1% |
+| Account 3: copy new trades | -0.4% | +1.1% |
+| Account 4: low-fee copy | +0.2% | +1.8% |
