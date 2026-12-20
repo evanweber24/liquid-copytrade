@@ -52,7 +52,7 @@ Last rebalance: 2026-12-19 18:20 UTC, 1 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $497 (-0.5%) · **Exposure:** 0.37x gross, -0.29x net · watching 25 traders
+**Equity:** $497 (-0.5%) · **Exposure:** 0.36x gross, -0.30x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -68,12 +68,14 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | ZEC | short | $30 | -6% |
 | PAXG | short | $23 | -5% |
 | POL | short | $7 | -1% |
-| xyz:MSTR | long | $4 | +1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-20 14:02 | 0x0a39… | [[HYPE]] | closed | $0 |
+| 12-20 14:02 | 0xde29… | [[HYPE]] | opened | $0 |
+| 12-20 14:02 | 0xc9b2… | xyz:MSTR | closed | $0 |
 | 12-20 14:01 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-20 14:01 | 0x314d… | [[BTC]] | cut | $0 |
 | 12-20 14:01 | 0xc9b2… | xyz:MSTR | opened | $4 |
@@ -83,9 +85,6 @@ Latest copied moves (UTC):
 | 12-20 12:40 | 0x102c… | xyz:XYZ100 | added | $0 |
 | 12-20 12:30 | 0x0a39… | [[HYPE]] | cut | $71 |
 | 12-20 12:28 | 0x0a39… | [[HYPE]] | opened | $82 |
-| 12-20 11:58 | 0x102c… | xyz:BMNR | opened | $0 |
-| 12-20 11:16 | 0x102c… | MORPHO | closed | $0 |
-| 12-20 11:16 | 0x102c… | MON | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
