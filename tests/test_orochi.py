@@ -84,8 +84,9 @@ def test_feed_payload_roundtrip(monkeypatch):
     from lcr import orochi_feed as f
 
     c = FakeLSE()
-    assert f.discover(c, "NQ") == ("futures", "NQH7")
-    end = c.df["NQH7"].index[-1].to_pydatetime() + pd.Timedelta(minutes=5)
+    assert f.discover(c, "NQ") == ("futures", "NASDAQ100")
+    c.df = {"NASDAQ100": c.df["NQH7"], "SP500": c.df["ESH7"]}
+    end = c.df["NASDAQ100"].index[-1].to_pydatetime() + pd.Timedelta(minutes=5)
 
     class FixedDT(datetime):
         @classmethod
