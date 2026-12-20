@@ -6,7 +6,7 @@ updated: 2026-12-20
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $448 (started at $500, -10.5%) · **Closed trades:** 3, 0 won
+**Equity:** $448 (started at $500, -10.4%) · **Closed trades:** 3, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -55,7 +55,7 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $47 | -10% |
+| [[ETH]] | short | $47 | -9% |
 | xyz:ORCL | long | $14 | +3% |
 | COMP | short | $4 | -1% |
 | NEAR | short | $15 | -3% |
@@ -88,7 +88,7 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.3%) · **Exposure:** 0.26x gross, -0.17x net · 25 traders · **Costs paid:** $0.17
+**Equity:** $502 (+0.3%) · **Exposure:** 0.15x gross, -0.06x net · 25 traders · **Costs paid:** $0.21
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -99,9 +99,9 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:SKHY | short | $24 | -5% |
 | xyz:SKHX | long | $16 | +3% |
 | xyz:EWY | long | $0 | +0% |
-| ZRO | short | $66 | -13% |
+| ZRO | short | $10 | -2% |
 
-Last adjustment: 12-20 14:34 UTC, 1 trades, $0.04 in costs
+Last adjustment: 12-20 18:32 UTC, 1 trades, $0.04 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
