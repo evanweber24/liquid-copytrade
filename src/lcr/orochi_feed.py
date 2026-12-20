@@ -273,8 +273,13 @@ def main(argv=None) -> None:
     while True:
         t0 = time.time()
         p = feed.payload()
+        blob = encrypt(p, pw, salt)
+        # Plain status (no prices) so the setup can be checked without the password.
+        blob["status"] = {r: {"source": f"{m}:{s}", "bars": len(feed.bars[r]), "lag": feed.lag(r)}
+                          for r, (m, s) in feed.src.items()}
+        blob["notes"] = feed.notes
         with open(a.out, "w") as f:
-            json.dump(encrypt(p, pw, salt), f)
+            json.dump(blob, f)
         if not os.environ.get("OROCHI_NO_PUSH"):
             push(a.out)
         log("published " + ", ".join(f"{r}: lag {feed.lag(r)}" for r in feed.src) + f" ({time.time() - t0:.0f}s)")
