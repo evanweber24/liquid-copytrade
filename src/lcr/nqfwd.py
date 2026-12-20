@@ -226,6 +226,88 @@ def apply_day(trades: list[dict], small: bool) -> tuple[float, float, list[dict]
     return cur, worst, taken
 
 
+# --------------------------------------------- second setup: core + PDHL
+# Prior-day high/low breakout (daytrade-lab `levels|200|NQ`, frozen): the first
+# 1-min close beyond yesterday's RTH high (low) between 9:31 and 15:29 ET enters
+# at the next open in the break direction, unless the session opened beyond
+# that level; stop 0.1 x ATR14, target 0.2 x ATR14 (ATR14 = mean of the prior
+# 14 RTH ranges), 15-min time stop; one trade per level per day. It shares one
+# account and the day layer with the core; one position at a time (a signal
+# that comes while a trade is open is skipped; on a tie the core goes first).
+PD_STOP, PD_TGT, PD_HOLD, PD_LAST = 0.1, 0.2, 15, 1290
+
+
+def level_feats(g: Grid) -> dict:
+    rh = g.H[:, O930:C1600].max(axis=1)
+    rl = g.L[:, O930:C1600].min(axis=1)
+    atr = pd.Series(rh - rl).rolling(14).mean().shift(1).to_numpy()
+    return dict(pdh=np.r_[np.nan, rh[:-1]], pdl=np.r_[np.nan, rl[:-1]], atr=atr)
+
+
+def _bracket(g, d, em, side, stop, tgt, hold):
+    """daytrade-lab fut.exit_path: stop first, gaps fill at the open, time stop at
+    the open of em+hold."""
+    end = min(em + hold, NCOL - 1)
+    for j in range(em, end):
+        o, h, l = g.O[d, j], g.H[d, j], g.L[d, j]
+        if side > 0:
+            if j > em and o <= stop:
+                return j, o, "stop"
+            if l <= stop:
+                return j, stop, "stop"
+            if j > em and o >= tgt:
+                return j, o, "target"
+            if h >= tgt:
+                return j, tgt, "target"
+        else:
+            if j > em and o >= stop:
+                return j, o, "stop"
+            if h >= stop:
+                return j, stop, "stop"
+            if j > em and o <= tgt:
+                return j, o, "target"
+            if l <= tgt:
+                return j, tgt, "target"
+    return end, g.O[d, end], "time"
+
+
+def pdhl_signals(g: Grid, LF: dict, d: int) -> list[dict]:
+    a = LF["atr"][d]
+    if np.isnan(a) or np.isnan(LF["pdh"][d]):
+        return []
+    rows = []
+    for lvl, up in ((LF["pdh"][d], True), (LF["pdl"][d], False)):
+        if (up and g.O[d, O930] >= lvl) or ((not up) and g.O[d, O930] <= lvl):
+            continue
+        for i in range(O930 + 1, PD_LAST):
+            if (g.C[d, i] > lvl) if up else (g.C[d, i] < lvl):
+                break
+        else:
+            continue
+        side = 1 if up else -1
+        em = i + 1
+        ep = g.O[d, em]
+        xm, xp, why = _bracket(g, d, em, side, ep - side * PD_STOP * a, ep + side * PD_TGT * a, PD_HOLD)
+        lo = min(g.L[d, em:xm].min() if xm > em else xp, xp)
+        hi = max(g.H[d, em:xm].max() if xm > em else xp, xp)
+        rows.append({"em": em, "xm": xm, "dir": side, "pts": side * (xp - ep),
+                     "worst_pts": (lo - ep) if side > 0 else (ep - hi), "S": PD_STOP * a,
+                     "reason": why, "src": "pdhl"})
+    return rows
+
+
+def combo_signals(g: Grid, F: dict, LF: dict, d: int) -> list[dict]:
+    core = [{**t, "src": "core"} for t in day_signals(g, F, d)]
+    allt = sorted(core + pdhl_signals(g, LF, d), key=lambda t: t["em"])   # stable: core first on ties
+    out, busy = [], -1
+    for t in allt:
+        if t["em"] < busy:
+            continue
+        out.append(t)
+        busy = t["xm"]
+    return out
+
+
 # ----------------------------------------------------------------- account
 
 @dataclass
@@ -326,20 +408,28 @@ DAYS = os.path.join(LOG_DIR, "days.csv")
 NOTE = os.path.join("vault", "Data", "NQ Forward Log.md")
 TRADE_COLS = ["day", "attempt", "stage", "entry_et", "exit_et", "dir", "reason", "inst", "qty",
               "net_pts", "R", "usd"]
+PD_DIR = os.path.join(LOG_DIR, "pdhl")
+SETUPS = {   # name: (state, trades, days, trade columns, label)
+    "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup"),
+    "pdhl": (os.path.join(PD_DIR, "state.json"), os.path.join(PD_DIR, "trades.csv"),
+             os.path.join(PD_DIR, "days.csv"), TRADE_COLS + ["src"],
+             "Core + prior-day high/low breakout (lead, exploratory)"),
+}
 DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
 
 
-def load_state() -> Account:
-    if os.path.exists(STATE):
-        d = json.load(open(STATE))
+def load_state(path: str = STATE) -> Account:
+    if os.path.exists(path):
+        d = json.load(open(path))
         return Account(**d)
     return Account()
 
 
-def process(g: Grid, acct: Account, after: int, until: int | None = None):
+def process(g: Grid, acct: Account, after: int, until: int | None = None, setup: str = "core"):
     """Run every complete session with day > after (and <= until). Returns
     (trade rows, day rows)."""
     F = band_feats(g)
+    LF = level_feats(g)
     trades, days = [], []
     for d in range(len(g.days)):
         day = int(g.days[d])
@@ -349,13 +439,15 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None):
             continue                                  # not enough lookback
         small = acct.small()
         stage, attempt = acct.stage, acct.attempt
-        pnl, worst, taken = apply_day(day_signals(g, F, d), small)
+        sig = day_signals(g, F, d) if setup == "core" else combo_signals(g, F, LF, d)
+        pnl, worst, taken = apply_day(sig, small)
         ev = acct.step(day, pnl, worst)
         for t in taken:
             trades.append({"day": day, "attempt": attempt, "stage": stage, "entry_et": minute_label(t["em"]),
                            "exit_et": minute_label(t["xm"]), "dir": "long" if t["dir"] > 0 else "short",
                            "reason": t["reason"], "inst": t["inst"], "qty": t["qty"],
-                           "net_pts": round(t["net_pts"], 2), "R": round(t["R"], 3), "usd": round(t["usd"], 2)})
+                           "net_pts": round(t["net_pts"], 2), "R": round(t["R"], 3), "usd": round(t["usd"], 2),
+                           **({"src": t["src"]} if setup != "core" else {})})
         bal = (acct.bal - START) if acct.stage == "combine" else acct.fbal
         days.append({"day": day, "attempt": attempt, "stage": stage, "size": "5 MNQ" if small else "1 NQ",
                      "trades": len(taken), "pnl_usd": round(pnl, 2), "worst_usd": round(worst, 2),
@@ -371,16 +463,12 @@ def _append(path, rows, cols):
     df.to_csv(path, mode="a", header=new, index=False)
 
 
-def write_note(acct: Account) -> None:
-    td = pd.read_csv(TRADES) if os.path.exists(TRADES) else pd.DataFrame(columns=TRADE_COLS)
-    dd = pd.read_csv(DAYS) if os.path.exists(DAYS) else pd.DataFrame(columns=DAY_COLS)
-    lines = ["---", "tags: [data, nq, forward-test]", "---", "# NQ Forward Log",
-             "",
-             "Paper only: what the frozen NQ noise-boundary setup (daytrade-lab, "
-             "\"Improving the NQ rule\") would have done each session on real NQ futures. "
-             "Updated by the `nq-forward` workflow after each close. Nothing is traded.",
-             "",
-             "## Account (Topstep 50K model)",
+def _section(name: str, acct: Account) -> list[str]:
+    _, tp, dp, cols, label = SETUPS[name]
+    td = pd.read_csv(tp) if os.path.exists(tp) else pd.DataFrame(columns=cols)
+    dd = pd.read_csv(dp) if os.path.exists(dp) else pd.DataFrame(columns=DAY_COLS)
+    lines = [f"## {label}", "",
+             "### Account (Topstep 50K model)",
              f"- Attempt {acct.attempt}, stage **{acct.stage}**"
              + (f", Combine P&L ${acct.bal - START:,.0f}, day {acct.cdays}" if acct.stage == "combine"
                 else f", funded balance ${acct.fbal:,.0f}, day {acct.fdays}, payouts {acct.npay}"),
@@ -390,15 +478,31 @@ def write_note(acct: Account) -> None:
              ""]
     if len(td):
         w = (td["usd"] > 0).mean() * 100
-        lines += ["## Trades so far",
+        lines += ["### Trades so far",
                   f"- {len(td)} trades on {td['day'].nunique()} days of {len(dd)} sessions; win rate {w:.0f}%; "
-                  f"avg {td['net_pts'].mean():+.1f} pts; avg R {td['R'].mean():+.2f}; total ${td['usd'].sum():,.0f}",
-                  ""]
-    lines += ["## Last 15 sessions", "", "| Day | Stage | Size | Trades | P&L | Event |", "|---|---|---|---|---|---|"]
+                  f"avg {td['net_pts'].mean():+.1f} pts; avg R {td['R'].mean():+.2f}; total ${td['usd'].sum():,.0f}"]
+        if "src" in td:
+            for src, x in td.groupby("src"):
+                lines.append(f"- {src}: {len(x)} trades, win rate {(x['usd'] > 0).mean() * 100:.0f}%, total ${x['usd'].sum():,.0f}")
+        lines.append("")
+    lines += ["### Last 15 sessions", "", "| Day | Stage | Size | Trades | P&L | Event |", "|---|---|---|---|---|---|"]
     for r in dd.tail(15).iloc[::-1].itertuples():
         ev = r.event if isinstance(r.event, str) else ""
         lines.append(f"| {r.day} | {r.stage} | {r.size} | {r.trades} | ${r.pnl_usd:,.0f} | {ev} |")
-    lines += ["", "Rule, costs and account rules: `src/lcr/nqfwd.py`. Raw log: `data/nq_forward/`."]
+    return lines + [""]
+
+
+def write_note(accts: dict) -> None:
+    lines = ["---", "tags: [data, nq, forward-test]", "---", "# NQ Forward Log",
+             "",
+             "Paper only: what the frozen NQ setups from daytrade-lab would have done each session on "
+             "real NQ futures, each with its own simulated Topstep account. Updated by the `nq-forward` "
+             "workflow after each close. Nothing is traded.",
+             ""]
+    for name, acct in accts.items():
+        lines += _section(name, acct)
+    lines += ["Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` "
+              "(core) and `data/nq_forward/pdhl/` (core + prior-day breakout)."]
     os.makedirs(os.path.dirname(NOTE), exist_ok=True)
     with open(NOTE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -428,8 +532,7 @@ def main(argv=None) -> None:
     ap.add_argument("--start-after", type=int, default=0,
                     help="first run only: log sessions after this yyyymmdd (default: only the latest session)")
     a = ap.parse_args(argv)
-    os.makedirs(LOG_DIR, exist_ok=True)
-    acct = load_state()
+    os.makedirs(PD_DIR, exist_ok=True)
     g = build_grid(fetch_bars())
     if not len(g.days):
         print("no complete sessions in the pulled bars")
@@ -439,18 +542,21 @@ def main(argv=None) -> None:
     today = int(now_et.strftime("%Y%m%d"))
     until = int(g.days[-1]) if (int(g.days[-1]) < today or now_et.hour * 60 + now_et.minute >= 16 * 60 + 5) \
         else int(g.days[-2]) if len(g.days) > 1 else 0
-    after = acct.last_day or (a.start_after or (until - 1 if until else 0))
-    if not acct.last_day and not a.start_after:
-        after = int(g.days[g.days < until][-1]) if (g.days < until).any() else 0
-    trades, days = process(g, acct, after, until)
-    _append(TRADES, trades, TRADE_COLS)
-    _append(DAYS, days, DAY_COLS)
-    with open(STATE, "w") as f:
-        json.dump(asdict(acct), f, indent=1)
-    write_note(acct)
-    # public log: no prices
-    print(f"sessions logged: {len(days)}, trades: {len(trades)}, attempt {acct.attempt} ({acct.stage})")
-
+    accts = {}
+    for name, (sp, tp, dp, cols, _) in SETUPS.items():
+        acct = load_state(sp)
+        after = acct.last_day or a.start_after
+        if not after:
+            after = int(g.days[g.days < until][-1]) if (g.days < until).any() else 0
+        trades, days = process(g, acct, after, until, setup=name)
+        _append(tp, trades, cols)
+        _append(dp, days, DAY_COLS)
+        with open(sp, "w") as f:
+            json.dump(asdict(acct), f, indent=1)
+        accts[name] = acct
+        # public log: no prices
+        print(f"{name}: sessions logged {len(days)}, trades {len(trades)}, attempt {acct.attempt} ({acct.stage})")
+    write_note(accts)
 
 if __name__ == "__main__":
     main()

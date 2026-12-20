@@ -59,3 +59,34 @@ if same_keys:
         print(f"day P&L {'5 MNQ' if small else '1 NQ'}: max |diff| ${np.abs(np.array(pp) - pl[0]).max():.6f}, "
               f"worst max |diff| ${np.abs(np.array(wpp) - wl[0]).max():.6f}")
 print("rolls found by the port:", g.rolls)
+
+# ---- second setup: core + prior-day high/low breakout vs lab moredays.combine
+import moredays as MD   # noqa: E402
+import pdhl as PL       # noqa: E402
+
+LF = nqfwd.level_feats(g)
+lab_c = MD.combine([MD.tag(E.gen_trades(gl, MD.CORE), "NQ", "core"), PL.part(gl, "NQ", 1.0)])
+lab_c = lab_c[(lab_c.day > m0) & (lab_c.day < m0 + 100)].sort_values(["day", "em"]).reset_index(drop=True)
+port_c = []
+for d in range(len(g.days)):
+    if m0 < g.days[d] < m0 + 100:
+        port_c += [{"day": int(g.days[d]), **t} for t in nqfwd.combo_signals(g, F, LF, d)]
+port_c = pd.DataFrame(port_c)
+print("core+PDHL: lab trades", len(lab_c), "port trades", len(port_c),
+      "| pdhl trades lab/port", int((lab_c.src == "pdhl").sum()), int((port_c.src == "pdhl").sum()))
+same = len(port_c) == len(lab_c) and (port_c[key].to_numpy() == lab_c[key].to_numpy()).all() \
+    and (port_c["src"].to_numpy() == lab_c["src"].to_numpy()).all()
+print("core+PDHL same entries/exits/direction/source:", same)
+if same:
+    lab_pts = (lab_c["dir"] * (lab_c["xp"] - lab_c["ep"])).to_numpy()
+    print("max |points diff|:", float(np.abs(port_c["pts"].to_numpy() - lab_pts).max()),
+          " max |worst diff|:", float(np.abs(port_c["worst_pts"].to_numpy() - lab_c["w"].to_numpy()).max()))
+    for small, size in [(False, (1, 20.0, 4.50)), (True, (5, 2.0, 1.24))]:
+        gp, wp = E.trade_points(lab_c, lab_c["dir"].to_numpy(float)[None, :], np.ones(len(lab_c)))
+        pl, wl = E.day_arrays(lab_c, days, gp, wp, size, 500, 800)
+        pp, wpp = [], []
+        for day in days:
+            p, w, _ = nqfwd.apply_day(port_c[port_c.day == day].to_dict("records"), small)
+            pp.append(p); wpp.append(w)
+        print(f"core+PDHL day P&L {'5 MNQ' if small else '1 NQ'}: max |diff| ${np.abs(np.array(pp) - pl[0]).max():.6f}, "
+              f"worst max |diff| ${np.abs(np.array(wpp) - wl[0]).max():.6f}")
