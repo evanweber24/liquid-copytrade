@@ -6,7 +6,7 @@ updated: 2026-12-20
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $448 (started at $500, -10.4%) · **Closed trades:** 3, 0 won
+**Equity:** $448 (started at $500, -10.5%) · **Closed trades:** 3, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,16 +17,15 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| – | none | | | | | |
+| [[BTC]] | short | 2026-12-20 | 46753.1 | 48311.5 | $448 | +0.00 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
 
 | time | market | side | holders | action | why |
 |---|---|---|---|---|---|
-| 12-18 18:47 | [[BTC]] | short | 4 | skip | stopped out in the last 3 days |
-| 12-18 18:47 | [[ETH]] | short | 4 | hold | already open |
-| 12-18 21:56 | [[ETH]] | short |  | close | stop-loss; pnl -16.93 |
+| 12-20 18:15 | [[BTC]] | short | 4 | open | $448 at 3x, stop 48311.5 |
+| 12-20 18:15 | [[ZEC]] | short | 3 | skip | below entry bar (4+ holders, 75%+ agree) |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
@@ -38,16 +37,16 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $490 (-1.9%) · **Exposure:** 0.60x gross, +0.28x net
+**Equity:** $490 (-1.9%) · **Exposure:** 0.80x gross, +0.08x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $92 | +19% |
+| xyz:NVDA | long | $93 | +19% |
 | xyz:ORCL | long | $91 | +19% |
 | [[ETH]] | long | $33 | +7% |
-| [[BTC]] | short | $78 | -16% |
+| [[BTC]] | short | $176 | -36% |
 
-Last rebalance: 2026-12-19 18:20 UTC, 1 trades, $0.20 in fees and slippage
+Last rebalance: 2026-12-20 18:15 UTC, 1 trades, $0.09 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
@@ -56,16 +55,16 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $47 | -9% |
+| [[ETH]] | short | $47 | -10% |
 | xyz:ORCL | long | $14 | +3% |
 | COMP | short | $4 | -1% |
 | NEAR | short | $15 | -3% |
 | UNI | long | $2 | +0% |
-| ALGO | short | $10 | -2% |
+| ALGO | short | $11 | -2% |
 | FET | short | $13 | -3% |
 | GMT | short | $4 | -1% |
 | RUNE | short | $10 | -2% |
-| ZEC | short | $30 | -6% |
+| [[ZEC]] | short | $29 | -6% |
 | PAXG | short | $23 | -5% |
 | POL | short | $7 | -1% |
 
@@ -73,34 +72,34 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-20 14:02 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-20 14:02 | 0xde29… | [[HYPE]] | opened | $0 |
-| 12-20 14:02 | 0xc9b2… | xyz:MSTR | closed | $0 |
-| 12-20 14:01 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 12-20 14:01 | 0x314d… | [[BTC]] | cut | $0 |
-| 12-20 14:01 | 0xc9b2… | xyz:MSTR | opened | $4 |
-| 12-20 13:47 | 0x102c… | EIGEN | added | $0 |
-| 12-20 13:42 | 0x102c… | PONS | closed | $0 |
-| 12-20 12:45 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-20 12:40 | 0x102c… | xyz:XYZ100 | added | $0 |
-| 12-20 12:30 | 0x0a39… | [[HYPE]] | cut | $71 |
-| 12-20 12:28 | 0x0a39… | [[HYPE]] | opened | $82 |
+| 12-20 18:15 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-20 17:33 | 0x102c… | xyz:XYZ100 | added | $0 |
+| 12-20 17:30 | 0x102c… | GRIFFAIN | opened | $0 |
+| 12-20 17:28 | 0x102c… | STRK | closed | $0 |
+| 12-20 17:21 | 0x102c… | INIT | added | $0 |
+| 12-20 16:45 | 0x102c… | STRK | opened | $0 |
+| 12-20 16:29 | 0x220e… | [[BTC]] | added | $0 |
+| 12-20 15:57 | 0x0c89… | xyz:NVDA | cut | $0 |
+| 12-20 15:56 | 0x0c89… | xyz:NVDA | cut | $0 |
+| 12-20 15:18 | 0x102c… | INIT | added | $0 |
+| 12-20 15:05 | 0x102c… | RESOLV | opened | $0 |
+| 12-20 14:54 | 0x314d… | [[HYPE]] | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.1%) · **Exposure:** 0.26x gross, -0.17x net · 25 traders · **Costs paid:** $0.17
+**Equity:** $501 (+0.3%) · **Exposure:** 0.26x gross, -0.17x net · 25 traders · **Costs paid:** $0.17
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| ZEC | short | $16 | -3% |
+| [[ZEC]] | short | $15 | -3% |
 | [[BTC]] | short | $2 | -0% |
 | [[ETH]] | short | $1 | -0% |
 | XMR | long | $6 | +1% |
 | xyz:SKHY | short | $24 | -5% |
 | xyz:SKHX | long | $16 | +3% |
 | xyz:EWY | long | $0 | +0% |
-| ZRO | short | $67 | -13% |
+| ZRO | short | $66 | -13% |
 
 Last adjustment: 12-20 14:34 UTC, 1 trades, $0.04 in costs
 
@@ -109,8 +108,8 @@ Since 2026-12-17, measured at each daily run. The traders' number is what they m
 
 | | return | gap vs traders |
 |---|---|---|
-| Traders we follow (avg, time-weighted) | -1.6% | – |
-| Account 1: consensus | -7.1% | -5.5% |
-| Account 2: mirror | -0.5% | +1.1% |
-| Account 3: copy new trades | -0.4% | +1.1% |
-| Account 4: low-fee copy | +0.2% | +1.8% |
+| Traders we follow (avg, time-weighted) | -1.0% | – |
+| Account 1: consensus | -7.2% | -6.2% |
+| Account 2: mirror | -0.7% | +0.3% |
+| Account 3: copy new trades | -0.2% | +0.8% |
+| Account 4: low-fee copy | +0.3% | +1.3% |

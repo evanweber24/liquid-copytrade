@@ -1,48 +1,50 @@
 ---
 tags: [data-index]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-19]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-20]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
-- [[0xc9b2…481e]]
-- [[0xde29…5232]]
-- [[0x29e1…e415]]
 - [[0x314d…58dd]]
-- [[0xb133…6b2e]]
+- [[0xc9b2…481e]]
 - [[0xf92d…9b74]]
-- [[0x58d1…f6ad]]
+- [[0x29e1…e415]]
+- [[0x05a1…f40f]]
+- [[0xde29…5232]]
+- [[0xb133…6b2e]]
+- [[DOXXED (0x71df)]]
+- [[0x8eef…d985]]
 - [[0x8bae…ab6d]]
 - [[0x300b…060f]]
-- [[DOXXED (0x71df)]]
 - [[0x21c4…bd57]]
+- [[0x4a70…cf32]]
+- [[0x58d1…f6ad]]
 - [[0x0a39…6312]]
-- [[0x0c89…f2df]]
 - [[0xb798…4fbf]]
-- [[0x0133…1ab0]]
-- [[0x220e…eff9]]
-- [[0x54c3…17d0]]
-- [[0xf94b…82d5]]
+- [[0x0c89…f2df]]
 - [[0x86f2…2c39]]
-- [[0x0044…dc04]]
-- [[0x7991…e3a2]]
 - [[0xc5f0…89ba]]
-- [[ddan330 (0x102c)]]
-- [[0x21c6…323c]]
+- [[0x0133…1ab0]]
+- [[0x54c3…17d0]]
+- [[0x7991…e3a2]]
+- [[0xaf6f…efc7]]
+- [[0x0044…dc04]]
 
 ## Signals today
-- none
+- [[BTC]] (short)
+- [[ZEC]] (short)
 
-## All trader notes (52)
+## All trader notes (58)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
 - [[0x055d…0bc0]]
+- [[0x05a1…f40f]]
 - [[0x0a39…6312]]
 - [[0x0c89…f2df]]
 - [[0x169b…3315]]
@@ -55,10 +57,13 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x2a30…eca4]]
 - [[0x300b…060f]]
 - [[0x314d…58dd]]
+- [[0x3d5f…ebcf]]
 - [[0x418a…8888]]
+- [[0x4a70…cf32]]
 - [[0x4deb…1371]]
 - [[0x54c3…17d0]]
 - [[0x58d1…f6ad]]
+- [[0x5f2f…3a71]]
 - [[0x5f94…4b96]]
 - [[0x605f…8011]]
 - [[0x6434…cdd5]]
@@ -71,9 +76,11 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x89b7…1a77]]
 - [[0x8bae…ab6d]]
 - [[0x8ec2…d981]]
+- [[0x8eef…d985]]
 - [[0x91a9…3f70]]
 - [[0x9378…3183]]
 - [[0x9490…2cef]]
+- [[0x9c52…d176]]
 - [[0xa36d…fc41]]
 - [[0xacb6…efbd]]
 - [[0xaf6f…efc7]]
@@ -92,8 +99,9 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[DOXXED (0x71df)]]
 - [[ddan330 (0x102c)]]
 
-## Market notes (4)
-- [[BTC]] (not a signal today)
+## Market notes (5)
+- [[BTC]]
 - [[ETH]] (not a signal today)
 - [[HYPE]] (not a signal today)
 - [[SOL]] (not a signal today)
+- [[ZEC]]
