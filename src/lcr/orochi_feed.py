@@ -27,6 +27,9 @@ import pandas as pd
 from lcr import orochi
 
 ROOTS = ("NQ", "ES")
+# LSE's free `futures` market lists the full-size continuous contracts under these names
+# (checked 2026-12-20); micros are MICRONASDAQ100 / MICROSP500.
+DEFAULT_SYMBOLS = {"NQ": ("futures", "NASDAQ100"), "ES": ("futures", "SP500")}
 FALLBACK = {"NQ": ("us_stocks", "QQQ"), "ES": ("us_stocks", "SPY")}
 NAMES = {"NQ": ("NASDAQ", "NASDAQ100", "NASDAQ 100", "E-MINI NASDAQ"), "ES": ("S&P", "SP500", "S&P 500", "E-MINI S&P")}
 HISTORY_DAYS = 33          # 1-min history kept: covers the month, 30d rolling VWAP and nPOCs
@@ -65,7 +68,7 @@ def _candidates(c, root: str) -> list[dict]:
 def _score(r: dict, root: str) -> tuple:
     s = str(r.get("symbol", "")).upper()
     name = str(r.get("name", "")).upper()
-    micro = s.startswith("M" + root) or "MICRO" in name
+    micro = s.startswith("M" + root) or s.startswith("MICRO") or "MICRO" in name
     cont = s in (root, root + "1!", root + "1", root + "=F", root + "!") or "CONTINUOUS" in name
     starts = s.startswith(root)
     last = str(r.get("tick_last") or r.get("last") or "")
@@ -78,6 +81,8 @@ def discover(c, root: str) -> tuple[str, str] | None:
     if env:
         mkt, _, sym = env.rpartition(":")
         return (mkt or "futures", sym)
+    if root in DEFAULT_SYMBOLS:
+        return DEFAULT_SYMBOLS[root]
     rows = [r for r in _candidates(c, root) if str(r.get("symbol", "")).upper().lstrip("M").startswith(root)
             or any(n in str(r.get("name", "")).upper() for n in NAMES[root])]
     if not rows:
@@ -255,7 +260,7 @@ def main(argv=None) -> None:
             log(f"{root}: {len(rows)} candidates")
             for r in sorted(rows, key=lambda r: _score(r, root), reverse=True)[:15]:
                 log(f"  {r.get('symbol')} | {r.get('name')} | first {r.get('tick_first')} last {r.get('tick_last')}")
-            log(f"{root}: chosen {discover(c, root)}")
+            log(f"{root}: using {discover(c, root)}")
         try:
             u = c.usage()
             log(f"plan {u.get('plan')} markets {u.get('markets')}")
