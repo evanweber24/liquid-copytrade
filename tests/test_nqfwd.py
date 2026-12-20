@@ -81,3 +81,32 @@ def test_combo_one_position_at_a_time():
                 n += 1
                 assert t["xm"] - t["em"] <= nqfwd.PD_HOLD and t["S"] > 0
     assert n > 0
+
+
+def test_vxn_pct_prior_day_and_stale():
+    import numpy as np
+    idx = pd.bdate_range("2025-01-01", periods=300)
+    v = pd.Series(np.arange(300, dtype=float), index=idx)          # rising: latest close is the max
+    days = np.array([int(d.strftime("%Y%m%d")) for d in idx[-3:]])
+    p = nqfwd.vxn_pct(v, days)
+    assert p[0] == 100.0 and p[1] == 100.0                        # uses the prior date, which exists
+    p = nqfwd.vxn_pct(v[:-2], days)                                # file stops 2 days early
+    assert p[1] == 100.0 and np.isnan(p[2])     # the last day: its prior session is not in the file yet
+    assert np.isnan(nqfwd.vxn_pct(None, days)).all()
+
+
+def test_vxn_rule_switch():
+    import numpy as np
+    g = nqfwd.build_grid(synth(days=30))
+    F = nqfwd.band_feats(g)
+    n_loose = n_core = 0
+    for d in range(len(g.days)):
+        a, ra = nqfwd.vxn_signals(g, F, d, 80.0)
+        b, rb = nqfwd.vxn_signals(g, F, d, 20.0)
+        c, rc = nqfwd.vxn_signals(g, F, d, np.nan)
+        assert (ra, rb, rc) == ("loose", "normal", "normal (no VXN)")
+        assert b == c == nqfwd.day_signals(g, F, d)
+        assert a == nqfwd.day_signals(g, F, d, 1.25, nqfwd.CHECKS15)
+        assert nqfwd.vxn_signals(g, F, d, 50.0)[1] == "loose"      # at the median counts
+        n_loose += len(a); n_core += len(b)
+    assert n_loose > 0
