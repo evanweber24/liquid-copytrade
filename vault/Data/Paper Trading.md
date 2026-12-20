@@ -52,28 +52,30 @@ Last rebalance: 2026-12-19 18:20 UTC, 1 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $498 (-0.5%) · **Exposure:** 0.38x gross, -0.28x net · watching 25 traders
+**Equity:** $497 (-0.5%) · **Exposure:** 0.36x gross, -0.30x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $47 | -10% |
+| [[ETH]] | short | $48 | -10% |
 | xyz:ORCL | long | $14 | +3% |
 | COMP | short | $4 | -1% |
 | NEAR | short | $15 | -3% |
 | UNI | long | $2 | +0% |
 | ALGO | short | $10 | -2% |
-| FET | short | $13 | -3% |
+| FET | short | $14 | -3% |
 | GMT | short | $4 | -1% |
-| RUNE | short | $10 | -2% |
+| RUNE | short | $11 | -2% |
 | ZEC | short | $29 | -6% |
 | PAXG | short | $23 | -5% |
 | POL | short | $7 | -1% |
-| [[HYPE]] | long | $12 | +2% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-20 07:51 | 0x0a39… | [[HYPE]] | closed | $0 |
+| 12-20 07:50 | 0x0a39… | [[HYPE]] | cut | $6 |
+| 12-20 07:49 | 0x0a39… | [[HYPE]] | added | $12 |
 | 12-20 07:47 | 0x0a39… | [[HYPE]] | added | $12 |
 | 12-20 07:41 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-20 07:40 | 0x220e… | [[BTC]] | added | $0 |
@@ -83,9 +85,6 @@ Latest copied moves (UTC):
 | 12-20 00:04 | 0x0133… | PAXG | added | $23 |
 | 12-20 00:03 | 0x0133… | ZEC | added | $30 |
 | 12-20 00:03 | 0x0133… | XLM | cut | $0 |
-| 12-20 00:03 | 0x0133… | RUNE | added | $10 |
-| 12-20 00:03 | 0x0133… | POL | flipped | $3 |
-| 12-20 00:03 | 0x0133… | PAXG | added | $9 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
