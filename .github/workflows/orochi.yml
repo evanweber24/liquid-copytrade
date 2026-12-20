@@ -43,18 +43,23 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[orochi]"
       - name: Check secrets
+        id: secrets
         run: |
-          [ -n "$LSE_API_KEY" ] || { echo "::error::Add the LSE_API_KEY repository secret"; exit 1; }
-          [ -n "$OROCHI_PASSWORD" ] || [ "${{ inputs.mode }}" = "discover" ] || { echo "::error::Add the OROCHI_PASSWORD repository secret"; exit 1; }
+          if [ -z "$LSE_API_KEY" ] || { [ -z "$OROCHI_PASSWORD" ] && [ "${{ inputs.mode }}" != "discover" ]; }; then
+            echo "::notice::Waiting for the LSE_API_KEY and OROCHI_PASSWORD repository secrets; nothing to do yet."
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Discover symbols
-        if: inputs.mode == 'discover'
+        if: steps.secrets.outputs.ready == '1' && inputs.mode == 'discover'
         run: python -m lcr.orochi_feed --discover
       - name: Build once
-        if: inputs.mode == 'once'
+        if: steps.secrets.outputs.ready == '1' && inputs.mode == 'once'
         run: python -m lcr.orochi_feed --once
       - name: Refresh every 5 minutes
-        if: inputs.mode == '' || inputs.mode == 'loop'
+        if: steps.secrets.outputs.ready == '1' && (inputs.mode == '' || inputs.mode == 'loop')
         run: python -m lcr.orochi_feed --loop 345
       - name: Start the next run
-        if: inputs.mode == '' || inputs.mode == 'loop'
+        if: steps.secrets.outputs.ready == '1' && (inputs.mode == '' || inputs.mode == 'loop')
         run: gh workflow run orochi.yml --ref main || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/orochi.yml/dispatches" -f ref=main
