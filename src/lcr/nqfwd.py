@@ -23,6 +23,10 @@ Rule (frozen, do not tune here):
     finished attempt restarts the next session. Fees $49 per started Combine
     month + $149 activation.
 
+Two more setups get their own logs and accounts (see their sections below):
+core + prior-day high/low breakout (data/nq_forward/pdhl) and VXN-loose
+(data/nq_forward/vxn: looser band and checks when Cboe's VXN is high).
+
 LSE's terms forbid passing on their data and this repo is public: nothing
 here stores, prints or commits prices. The log keeps times, direction, exit
 reason, R, points and $ only.
@@ -178,17 +182,18 @@ def _exit(g, d, em, side, S):
     return xm, xp, worst(xp), "time"
 
 
-def day_signals(g: Grid, F: dict, d: int) -> list[dict]:
-    """All trades the rule takes on grid row d (before the day layer)."""
+def day_signals(g: Grid, F: dict, d: int, mult: float = MULT, checks: list = CHECKS) -> list[dict]:
+    """All trades the rule takes on grid row d (before the day layer).
+    mult/checks default to the core; the VXN-loose setup passes its looser ones."""
     if np.isnan(F["sig"][d, 0]) or np.isnan(F["pdc"][d]):
         return []
     rows, busy = [], -1
-    for cmin in CHECKS:
+    for cmin in checks:
         i = O930 + cmin - 1
         if i < busy:
             continue
-        ub = F["up"][d] * (1 + MULT * F["sig"][d, cmin - 1])
-        lb = F["dn"][d] * (1 - MULT * F["sig"][d, cmin - 1])
+        ub = F["up"][d] * (1 + mult * F["sig"][d, cmin - 1])
+        lb = F["dn"][d] * (1 - mult * F["sig"][d, cmin - 1])
         px = g.C[d, i]
         side = 1 if px > ub else (-1 if px < lb else 0)
         if not side:
@@ -308,6 +313,64 @@ def combo_signals(g: Grid, F: dict, LF: dict, d: int) -> list[dict]:
     return out
 
 
+# --------------------------------------------- third setup: VXN-loose
+# daytrade-lab Addendum F cell "pct >= 50: L5 1.25x + 15-min" (lab/nqimp/vxn.py,
+# vxn_posthoc.py), frozen as tested: the core on normal days; on days when the
+# prior-day VXN close is at/above its trailing-252 median, the same rule with a
+# 1.25x band (not 1.5x) and checks every 15 min 10:00-15:30 ET (not 30). VXN
+# percentile for day t = share of the 252 VXN closes ending at the last VXN date
+# strictly before t that are <= that close, x 100. No VXN reading -> normal rule.
+# Own account; same exits, day layer, sizing and costs as the core.
+VXN_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VXN_History.csv"
+VXN_PCT, VXN_WIN = 50.0, 252
+LOOSE_MULT, CHECKS15 = 1.25, list(range(30, 361, 15))
+
+
+def fetch_vxn(url: str = VXN_URL) -> pd.Series | None:
+    """Cboe's public VXN daily history (close by date), or None if unavailable."""
+    import io
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        raw = urllib.request.urlopen(req, timeout=60).read().decode()
+        df = pd.read_csv(io.StringIO(raw))
+        df["DATE"] = pd.to_datetime(df["DATE"], format="%m/%d/%Y")
+        s = df.set_index("DATE")["CLOSE"].astype(float).dropna().sort_index()
+        return s if len(s) > VXN_WIN else None
+    except Exception as e:          # network, format change, ...
+        print(f"VXN fetch failed ({type(e).__name__}); VXN-loose uses the normal rule")
+        return None
+
+
+def vxn_pct(v: pd.Series | None, days: np.ndarray) -> np.ndarray:
+    """Per grid day: percentile of the prior-day VXN close in its trailing 252
+    closes (lab vxn.vxn_pct). NaN where there is no reading, and where Cboe's
+    file does not yet reach the prior NQ session (stale download), so a lagging
+    file never stands in for yesterday's close."""
+    out = np.full(len(days), np.nan)
+    if v is None or not len(days):
+        return out
+    vd = (v.index.year * 10000 + v.index.month * 100 + v.index.day).to_numpy()
+    vals = v.to_numpy()
+    pct = np.full(len(vals), np.nan)
+    for j in range(VXN_WIN - 1, len(vals)):
+        w = vals[j - VXN_WIN + 1:j + 1]
+        pct[j] = 100.0 * (w <= vals[j]).mean()
+    k = np.searchsorted(vd, days, side="left") - 1
+    prev = np.r_[0, days[:-1]]
+    ok = (k >= 0) & (vd[-1] >= prev)
+    out[ok] = pct[k[ok]]
+    return out
+
+
+def vxn_signals(g: Grid, F: dict, d: int, pct: float) -> tuple[list[dict], str]:
+    if np.isnan(pct):
+        return day_signals(g, F, d), "normal (no VXN)"
+    if pct >= VXN_PCT:
+        return day_signals(g, F, d, LOOSE_MULT, CHECKS15), "loose"
+    return day_signals(g, F, d), "normal"
+
+
 # ----------------------------------------------------------------- account
 
 @dataclass
@@ -409,13 +472,18 @@ NOTE = os.path.join("vault", "Data", "NQ Forward Log.md")
 TRADE_COLS = ["day", "attempt", "stage", "entry_et", "exit_et", "dir", "reason", "inst", "qty",
               "net_pts", "R", "usd"]
 PD_DIR = os.path.join(LOG_DIR, "pdhl")
-SETUPS = {   # name: (state, trades, days, trade columns, label)
-    "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup"),
+VX_DIR = os.path.join(LOG_DIR, "vxn")
+DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
+SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
+    "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup", DAY_COLS),
     "pdhl": (os.path.join(PD_DIR, "state.json"), os.path.join(PD_DIR, "trades.csv"),
              os.path.join(PD_DIR, "days.csv"), TRADE_COLS + ["src"],
-             "Core + prior-day high/low breakout (lead, exploratory)"),
+             "Core + prior-day high/low breakout (lead, exploratory)", DAY_COLS),
+    "vxn": (os.path.join(VX_DIR, "state.json"), os.path.join(VX_DIR, "trades.csv"),
+            os.path.join(VX_DIR, "days.csv"), TRADE_COLS,
+            "VXN-loose: core, looser (1.25x band, 15-min checks) when VXN >= its 1-year median (exploratory)",
+            DAY_COLS + ["rule", "vxn_pct"]),
 }
-DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
 
 
 def load_state(path: str = STATE) -> Account:
@@ -425,10 +493,12 @@ def load_state(path: str = STATE) -> Account:
     return Account()
 
 
-def process(g: Grid, acct: Account, after: int, until: int | None = None, setup: str = "core"):
+def process(g: Grid, acct: Account, after: int, until: int | None = None, setup: str = "core",
+            vxn: pd.Series | None = None):
     """Run every complete session with day > after (and <= until). Returns
-    (trade rows, day rows)."""
+    (trade rows, day rows). vxn: Cboe VXN closes, used by the "vxn" setup only."""
     F = band_feats(g)
+    VP = vxn_pct(vxn, g.days) if setup == "vxn" else None
     LF = level_feats(g)
     trades, days = [], []
     for d in range(len(g.days)):
@@ -439,19 +509,28 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
             continue                                  # not enough lookback
         small = acct.small()
         stage, attempt = acct.stage, acct.attempt
-        sig = day_signals(g, F, d) if setup == "core" else combo_signals(g, F, LF, d)
+        extra = {}
+        if setup == "core":
+            sig = day_signals(g, F, d)
+        elif setup == "pdhl":
+            sig = combo_signals(g, F, LF, d)
+        else:
+            sig, rule = vxn_signals(g, F, d, VP[d])
+            extra = {"rule": rule, "vxn_pct": "" if np.isnan(VP[d]) else round(float(VP[d]), 1)}
         pnl, worst, taken = apply_day(sig, small)
         ev = acct.step(day, pnl, worst)
+        if extra.get("rule") == "normal (no VXN)":
+            ev = "no VXN, used normal rule" + ("; " + ev if ev else "")
         for t in taken:
             trades.append({"day": day, "attempt": attempt, "stage": stage, "entry_et": minute_label(t["em"]),
                            "exit_et": minute_label(t["xm"]), "dir": "long" if t["dir"] > 0 else "short",
                            "reason": t["reason"], "inst": t["inst"], "qty": t["qty"],
                            "net_pts": round(t["net_pts"], 2), "R": round(t["R"], 3), "usd": round(t["usd"], 2),
-                           **({"src": t["src"]} if setup != "core" else {})})
+                           **({"src": t["src"]} if setup == "pdhl" else {})})
         bal = (acct.bal - START) if acct.stage == "combine" else acct.fbal
         days.append({"day": day, "attempt": attempt, "stage": stage, "size": "5 MNQ" if small else "1 NQ",
                      "trades": len(taken), "pnl_usd": round(pnl, 2), "worst_usd": round(worst, 2),
-                     "balance": round(bal, 2), "event": ev})
+                     "balance": round(bal, 2), "event": ev, **extra})
     return trades, days
 
 
@@ -464,9 +543,9 @@ def _append(path, rows, cols):
 
 
 def _section(name: str, acct: Account) -> list[str]:
-    _, tp, dp, cols, label = SETUPS[name]
+    _, tp, dp, cols, label, dcols = SETUPS[name]
     td = pd.read_csv(tp) if os.path.exists(tp) else pd.DataFrame(columns=cols)
-    dd = pd.read_csv(dp) if os.path.exists(dp) else pd.DataFrame(columns=DAY_COLS)
+    dd = pd.read_csv(dp) if os.path.exists(dp) else pd.DataFrame(columns=dcols)
     lines = [f"## {label}", "",
              "### Account (Topstep 50K model)",
              f"- Attempt {acct.attempt}, stage **{acct.stage}**"
@@ -485,10 +564,20 @@ def _section(name: str, acct: Account) -> list[str]:
             for src, x in td.groupby("src"):
                 lines.append(f"- {src}: {len(x)} trades, win rate {(x['usd'] > 0).mean() * 100:.0f}%, total ${x['usd'].sum():,.0f}")
         lines.append("")
-    lines += ["### Last 15 sessions", "", "| Day | Stage | Size | Trades | P&L | Event |", "|---|---|---|---|---|---|"]
+    vx = "rule" in dd
+    if vx and len(dd):
+        lines += [f"- Rule used: {(dd['rule'] == 'loose').sum()} loose days, "
+                  f"{(dd['rule'] != 'loose').sum()} normal days", ""]
+    lines += ["### Last 15 sessions", "",
+              "| Day | Stage | Size |" + (" Rule | VXN pct |" if vx else "") + " Trades | P&L | Event |",
+              "|---|---|---|" + ("---|---|" if vx else "") + "---|---|---|"]
     for r in dd.tail(15).iloc[::-1].itertuples():
         ev = r.event if isinstance(r.event, str) else ""
-        lines.append(f"| {r.day} | {r.stage} | {r.size} | {r.trades} | ${r.pnl_usd:,.0f} | {ev} |")
+        rv = ""
+        if vx:
+            p = "" if pd.isna(r.vxn_pct) or r.vxn_pct == "" else f"{float(r.vxn_pct):.0f}"
+            rv = f" {r.rule} | {p} |"
+        lines.append(f"| {r.day} | {r.stage} | {r.size} |{rv} {r.trades} | ${r.pnl_usd:,.0f} | {ev} |")
     return lines + [""]
 
 
@@ -502,7 +591,8 @@ def write_note(accts: dict) -> None:
     for name, acct in accts.items():
         lines += _section(name, acct)
     lines += ["Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` "
-              "(core) and `data/nq_forward/pdhl/` (core + prior-day breakout)."]
+              "(core), `data/nq_forward/pdhl/` (core + prior-day breakout) and `data/nq_forward/vxn/` "
+              "(VXN-loose; VXN daily close from Cboe's public history)."]
     os.makedirs(os.path.dirname(NOTE), exist_ok=True)
     with open(NOTE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -533,6 +623,7 @@ def main(argv=None) -> None:
                     help="first run only: log sessions after this yyyymmdd (default: only the latest session)")
     a = ap.parse_args(argv)
     os.makedirs(PD_DIR, exist_ok=True)
+    os.makedirs(VX_DIR, exist_ok=True)
     g = build_grid(fetch_bars())
     if not len(g.days):
         print("no complete sessions in the pulled bars")
@@ -542,15 +633,20 @@ def main(argv=None) -> None:
     today = int(now_et.strftime("%Y%m%d"))
     until = int(g.days[-1]) if (int(g.days[-1]) < today or now_et.hour * 60 + now_et.minute >= 16 * 60 + 5) \
         else int(g.days[-2]) if len(g.days) > 1 else 0
+    vxn = fetch_vxn()
     accts = {}
-    for name, (sp, tp, dp, cols, _) in SETUPS.items():
+    for name, (sp, tp, dp, cols, _, dcols) in SETUPS.items():
         acct = load_state(sp)
         after = acct.last_day or a.start_after
+        if not after and name != "core" and os.path.exists(DAYS):
+            # a setup added later starts on the core log's first session, so all logs line up
+            first = int(pd.read_csv(DAYS)["day"].min())
+            after = int(g.days[g.days < first][-1]) if (g.days < first).any() else 0
         if not after:
             after = int(g.days[g.days < until][-1]) if (g.days < until).any() else 0
-        trades, days = process(g, acct, after, until, setup=name)
+        trades, days = process(g, acct, after, until, setup=name, vxn=vxn)
         _append(tp, trades, cols)
-        _append(dp, days, DAY_COLS)
+        _append(dp, days, dcols)
         with open(sp, "w") as f:
             json.dump(asdict(acct), f, indent=1)
         accts[name] = acct

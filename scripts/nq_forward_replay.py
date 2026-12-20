@@ -90,3 +90,46 @@ if same:
             pp.append(p); wpp.append(w)
         print(f"core+PDHL day P&L {'5 MNQ' if small else '1 NQ'}: max |diff| ${np.abs(np.array(pp) - pl[0]).max():.6f}, "
               f"worst max |diff| ${np.abs(np.array(wpp) - wl[0]).max():.6f}")
+
+# ---- third setup: VXN-loose vs lab vxn.py (Addendum F cell "pct >= 50: L5 1.25x + 15-min")
+sys.path.insert(0, os.path.join(lab, "lab", "options"))
+import vxn as V         # noqa: E402
+
+Fl = E.band_feats(gl, E.US)
+_, vp_lab = V.vxn_pct(gl.days)
+hi50 = np.nan_to_num(vp_lab, nan=-1) >= 50
+core_l, l5 = V.gen(gl, Fl), V.gen(gl, Fl, **V.LOOSE["L5 1.25x + 15-min"])
+lab_v = pd.concat([core_l[~hi50[core_l.d.to_numpy()]], l5[hi50[l5.d.to_numpy()]]])
+lab_v = lab_v[(lab_v.day > m0) & (lab_v.day < m0 + 100)].sort_values(["day", "em"]).reset_index(drop=True)
+vx = nqfwd.fetch_vxn()                 # the live job's source: Cboe's public CSV
+VP = nqfwd.vxn_pct(vx, g.days)
+port_v, rules = [], {}
+for d in range(len(g.days)):
+    if m0 < g.days[d] < m0 + 100:
+        tr, rule = nqfwd.vxn_signals(g, F, d, VP[d])
+        rules[int(g.days[d])] = rule
+        port_v += [{"day": int(g.days[d]), **t} for t in tr]
+port_v = pd.DataFrame(port_v)
+lab_rule = {int(x): ("loose" if h else "normal") for x, h in zip(gl.days, hi50) if m0 < x < m0 + 100}
+lab_pct = {int(x): p for x, p in zip(gl.days, vp_lab) if m0 < x < m0 + 100}
+port_pct = {int(x): p for x, p in zip(g.days, VP) if m0 < x < m0 + 100}
+print("VXN-loose: rule per day (port):", rules)
+print("VXN-loose: same rule as lab every day:", rules == lab_rule,
+      "| max |pct diff| vs lab file:", max(abs(port_pct[k] - lab_pct[k]) for k in lab_pct))
+print("VXN-loose: lab trades", len(lab_v), "port trades", len(port_v))
+same = len(port_v) == len(lab_v) and (port_v[key].to_numpy() == lab_v[key].to_numpy()).all()
+print("VXN-loose same entries/exits/direction:", same)
+if same:
+    lab_pts = (lab_v["dir"] * (lab_v["xp"] - lab_v["ep"])).to_numpy()
+    print("max |points diff|:", float(np.abs(port_v["pts"].to_numpy() - lab_pts).max()),
+          " max |S diff|:", float(np.abs(port_v["S"].to_numpy() - lab_v["S"].to_numpy()).max()),
+          " max |worst diff|:", float(np.abs(port_v["worst_pts"].to_numpy() - lab_v["w"].to_numpy()).max()))
+    for small, size in [(False, (1, 20.0, 4.50)), (True, (5, 2.0, 1.24))]:
+        gp, wp = E.trade_points(lab_v, lab_v["dir"].to_numpy(float)[None, :], np.ones(len(lab_v)))
+        pl, wl = E.day_arrays(lab_v, days, gp, wp, size, 500, 800)
+        pp, wpp = [], []
+        for day in days:
+            p, w, _ = nqfwd.apply_day(port_v[port_v.day == day].to_dict("records"), small)
+            pp.append(p); wpp.append(w)
+        print(f"VXN-loose day P&L {'5 MNQ' if small else '1 NQ'}: max |diff| ${np.abs(np.array(pp) - pl[0]).max():.6f}, "
+              f"worst max |diff| ${np.abs(np.array(wpp) - wl[0]).max():.6f}")
