@@ -1,0 +1,44 @@
+name: nq-forward
+# Forward paper log for the frozen NQ setup from daytrade-lab ("Improving the NQ
+# rule"): after each weekday close, pull NQ 1-min futures bars from LSE Data, run
+# the rule on every new complete session and append the trades to
+# data/nq_forward/ plus vault/Data/NQ Forward Log.md. Paper only, nothing trades.
+# LSE terms: no prices are stored, printed or committed (only times, direction,
+# points, R, $ and the simulated account state).
+on:
+  schedule:
+    - cron: "40 21 * * 1-5"   # 21:40 UTC = 4:40 PM EST / 5:40 PM EDT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nq-forward
+  cancel-in-progress: false
+
+env:
+  LSE_API_KEY: ${{ secrets.LSE_API_KEY }}
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[orochi]"
+      - name: Run the rule on new sessions
+        run: |
+          if [ -z "$LSE_API_KEY" ]; then echo "::notice::LSE_API_KEY secret missing; nothing to do."; exit 0; fi
+          python -m lcr.nqfwd
+      - name: Commit the log
+        run: |
+          git config user.name "liquid-copytrade bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nq_forward "vault/Data/NQ Forward Log.md"
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -qm "NQ forward log: $(date -u '+%F')"
+          for i in 1 2 3 4; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done
