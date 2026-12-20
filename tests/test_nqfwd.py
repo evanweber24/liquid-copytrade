@@ -65,3 +65,19 @@ def test_step_down_near_floor():
     a = nqfwd.Account()
     a.step(20260101, -1200.0, -1200.0)
     assert a.small() is True                      # cushion $800 < $1,000
+
+
+def test_combo_one_position_at_a_time():
+    g = nqfwd.build_grid(synth(days=30))
+    F, LF = nqfwd.band_feats(g), nqfwd.level_feats(g)
+    n = 0
+    for d in range(len(g.days)):
+        tr = nqfwd.combo_signals(g, F, LF, d)
+        for a, b in zip(tr, tr[1:]):
+            assert b["em"] >= a["xm"]
+        for t in tr:
+            assert t["src"] in ("core", "pdhl")
+            if t["src"] == "pdhl":
+                n += 1
+                assert t["xm"] - t["em"] <= nqfwd.PD_HOLD and t["S"] > 0
+    assert n > 0
