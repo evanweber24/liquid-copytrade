@@ -1,45 +1,45 @@
 ---
 tags: [data-index]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-20]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-21]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
-- [[0x314d…58dd]]
+- [[0x6fdc…e930]]
+- [[0x8ec2…d981]]
 - [[0xc9b2…481e]]
-- [[0xf92d…9b74]]
-- [[0x29e1…e415]]
 - [[0x05a1…f40f]]
+- [[0x29e1…e415]]
 - [[0xde29…5232]]
+- [[Penision Fund (0x0ddf)]]
+- [[0xf92d…9b74]]
 - [[0xb133…6b2e]]
+- [[0x8bae…ab6d]]
 - [[DOXXED (0x71df)]]
 - [[0x8eef…d985]]
-- [[0x8bae…ab6d]]
-- [[0x300b…060f]]
-- [[0x21c4…bd57]]
+- [[0x67ab…fdc1]]
 - [[0x4a70…cf32]]
-- [[0x58d1…f6ad]]
-- [[0x0a39…6312]]
-- [[0xb798…4fbf]]
 - [[0x0c89…f2df]]
-- [[0x86f2…2c39]]
-- [[0xc5f0…89ba]]
+- [[0x3f96…9671]]
+- [[0x0a39…6312]]
+- [[0x6adc…072d]]
 - [[0x0133…1ab0]]
 - [[0x54c3…17d0]]
 - [[0x7991…e3a2]]
+- [[0x21c6…323c]]
+- [[0xf94b…82d5]]
 - [[0xaf6f…efc7]]
-- [[0x0044…dc04]]
 
 ## Signals today
 - [[BTC]] (short)
 - [[ZEC]] (short)
 
-## All trader notes (58)
+## All trader notes (64)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -57,7 +57,9 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x2a30…eca4]]
 - [[0x300b…060f]]
 - [[0x314d…58dd]]
+- [[0x3c16…7e92]]
 - [[0x3d5f…ebcf]]
+- [[0x3f96…9671]]
 - [[0x418a…8888]]
 - [[0x4a70…cf32]]
 - [[0x4deb…1371]]
@@ -68,6 +70,8 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x605f…8011]]
 - [[0x6434…cdd5]]
 - [[0x67ab…fdc1]]
+- [[0x6adc…072d]]
+- [[0x6fdc…e930]]
 - [[0x7991…e3a2]]
 - [[0x7c27…c626]]
 - [[0x7df0…ceb3]]
@@ -91,12 +95,14 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xc5f0…89ba]]
 - [[0xc9b2…481e]]
 - [[0xde29…5232]]
+- [[0xe1b4…9d8a]]
 - [[0xf642…9016]]
 - [[0xf92d…9b74]]
 - [[0xf94b…82d5]]
 - [[0xfce0…f4c0]]
 - [[BookeryTrucker94 (0x742b)]]
 - [[DOXXED (0x71df)]]
+- [[Penision Fund (0x0ddf)]]
 - [[ddan330 (0x102c)]]
 
 ## Market notes (5)
