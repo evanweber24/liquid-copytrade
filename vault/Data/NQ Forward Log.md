@@ -38,4 +38,22 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 |---|---|---|---|---|---|
 | 20261218 | combine | 1 NQ | 1 | $-1,097 |  |
 
-Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core) and `data/nq_forward/pdhl/` (core + prior-day breakout).
+## VXN-loose: core, looser (1.25x band, 15-min checks) when VXN >= its 1-year median (exploratory)
+
+### Account (Topstep 50K model)
+- Attempt 1, stage **combine**, Combine P&L $1,851, day 1
+- Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
+- Size next session: 1 NQ
+
+### Trades so far
+- 2 trades on 1 days of 1 sessions; win rate 100%; avg +46.3 pts; avg R +0.74; total $1,851
+
+- Rule used: 1 loose days, 0 normal days
+
+### Last 15 sessions
+
+| Day | Stage | Size | Rule | VXN pct | Trades | P&L | Event |
+|---|---|---|---|---|---|---|---|
+| 20261218 | combine | 1 NQ | loose | 69 | 2 | $1,851 |  |
+
+Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core), `data/nq_forward/pdhl/` (core + prior-day breakout) and `data/nq_forward/vxn/` (VXN-loose; VXN daily close from Cboe's public history).

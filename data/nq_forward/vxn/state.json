@@ -1,0 +1,18 @@
+{
+ "attempt": 1,
+ "stage": "combine",
+ "bal": 51850.8725888093,
+ "peak": 51850.8725888093,
+ "best": 1850.8725888093031,
+ "cdays": 1,
+ "fbal": 0.0,
+ "fpeak": 0.0,
+ "fdays": 0,
+ "wins": 0,
+ "npay": 0,
+ "paid": 0.0,
+ "fees": 49.0,
+ "passes": 0,
+ "last_day": 20261218,
+ "history": []
+}

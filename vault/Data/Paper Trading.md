@@ -1,12 +1,12 @@
 ---
 tags: [paper-trading]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 # Paper Trading
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $446 (started at $500, -10.7%) · **Closed trades:** 3, 0 won
+**Equity:** $463 (started at $500, -7.4%) · **Closed trades:** 3, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[BTC]] | short | 2026-12-20 | 46753.1 | 48311.5 | $448 | +0.01 |
+| [[BTC]] | short | 2026-12-20 | 46753.1 | 48311.5 | $448 | +0.03 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -37,34 +37,34 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $490 (-1.9%) · **Exposure:** 0.80x gross, +0.08x net
+**Equity:** $504 (+0.8%) · **Exposure:** 0.78x gross, +0.11x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| xyz:NVDA | long | $93 | +19% |
-| xyz:ORCL | long | $91 | +19% |
-| [[ETH]] | long | $34 | +7% |
-| [[BTC]] | short | $176 | -36% |
+| xyz:NVDA | long | $97 | +19% |
+| xyz:ORCL | long | $96 | +19% |
+| [[ETH]] | long | $32 | +6% |
+| [[BTC]] | short | $170 | -34% |
 
 Last rebalance: 2026-12-20 18:15 UTC, 1 trades, $0.09 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $498 (-0.5%) · **Exposure:** 0.36x gross, -0.30x net · watching 25 traders
+**Equity:** $505 (+1.0%) · **Exposure:** 0.34x gross, -0.28x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $48 | -10% |
-| xyz:ORCL | long | $14 | +3% |
+| [[ETH]] | short | $46 | -9% |
+| xyz:ORCL | long | $15 | +3% |
 | COMP | short | $4 | -1% |
-| NEAR | short | $15 | -3% |
+| NEAR | short | $14 | -3% |
 | UNI | long | $2 | +0% |
-| ALGO | short | $11 | -2% |
-| FET | short | $13 | -3% |
+| ALGO | short | $10 | -2% |
+| FET | short | $12 | -2% |
 | GMT | short | $4 | -1% |
 | RUNE | short | $10 | -2% |
-| [[ZEC]] | short | $29 | -6% |
+| [[ZEC]] | short | $28 | -6% |
 | PAXG | short | $23 | -5% |
 | POL | short | $7 | -1% |
 
@@ -72,23 +72,23 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-20 19:36 | 0xb133… | ONDO | closed | $0 |
-| 12-20 19:35 | 0xb133… | ONDO | cut | $47 |
-| 12-20 19:31 | 0xb133… | ONDO | opened | $78 |
-| 12-20 18:47 | 0xde29… | [[HYPE]] | closed | $0 |
-| 12-20 18:33 | 0xde29… | [[HYPE]] | opened | $0 |
-| 12-20 18:15 | 0xde29… | [[HYPE]] | closed | $0 |
-| 12-20 17:33 | 0x102c… | xyz:XYZ100 | added | $0 |
-| 12-20 17:30 | 0x102c… | GRIFFAIN | opened | $0 |
-| 12-20 17:28 | 0x102c… | STRK | closed | $0 |
-| 12-20 17:21 | 0x102c… | INIT | added | $0 |
-| 12-20 16:45 | 0x102c… | STRK | opened | $0 |
-| 12-20 16:29 | 0x220e… | [[BTC]] | added | $0 |
+| 12-21 10:25 | 0x314d… | [[ETH]] | added | $0 |
+| 12-21 10:12 | 0x314d… | [[BTC]] | closed | $0 |
+| 12-21 09:35 | 0x314d… | [[ETH]] | opened | $0 |
+| 12-21 09:02 | 0x314d… | [[BTC]] | opened | $0 |
+| 12-21 09:00 | 0x314d… | [[ETH]] | closed | $0 |
+| 12-21 09:00 | 0x314d… | [[BTC]] | closed | $0 |
+| 12-21 08:58 | 0x314d… | [[BTC]] | added | $0 |
+| 12-21 08:57 | 0xde29… | [[HYPE]] | added | $0 |
+| 12-21 08:57 | 0x314d… | [[BTC]] | cut | $0 |
+| 12-21 08:55 | 0x314d… | [[ETH]] | opened | $0 |
+| 12-21 08:53 | 0x314d… | [[ETH]] | closed | $0 |
+| 12-21 05:20 | 0x314d… | [[ETH]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.3%) · **Exposure:** 0.15x gross, -0.06x net · 25 traders · **Costs paid:** $0.21
+**Equity:** $502 (+0.4%) · **Exposure:** 0.18x gross, +0.01x net · 25 traders · **Costs paid:** $0.25
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -97,11 +97,11 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | [[ETH]] | short | $1 | -0% |
 | XMR | long | $6 | +1% |
 | xyz:SKHY | short | $24 | -5% |
-| xyz:SKHX | long | $16 | +3% |
 | xyz:EWY | long | $0 | +0% |
-| ZRO | short | $10 | -2% |
+| xyz:SKHX | long | $24 | +5% |
+| [[HYPE]] | long | $15 | +3% |
 
-Last adjustment: 12-20 18:32 UTC, 1 trades, $0.04 in costs
+Last adjustment: 12-21 10:25 UTC, 1 trades, $0.01 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
