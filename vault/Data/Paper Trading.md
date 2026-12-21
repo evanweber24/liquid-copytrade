@@ -6,7 +6,7 @@ updated: 2026-12-21
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $465 (started at $500, -7.1%) · **Closed trades:** 3, 0 won
+**Equity:** $464 (started at $500, -7.3%) · **Closed trades:** 3, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -43,14 +43,14 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 |---|---|---|---|
 | xyz:ORCL | long | $92 | +18% |
 | [[ETH]] | long | $32 | +6% |
-| [[BTC]] | short | $169 | -34% |
+| [[BTC]] | short | $170 | -34% |
 
 Last rebalance: 2026-12-21 22:07 UTC, 1 trades, $0.09 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $507 (+1.4%) · **Exposure:** 0.25x gross, -0.19x net · watching 25 traders
+**Equity:** $507 (+1.4%) · **Exposure:** 0.45x gross, +0.01x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -65,11 +65,13 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | [[ZEC]] | short | $27 | -5% |
 | PAXG | short | $23 | -5% |
 | POL | short | $6 | -1% |
+| xyz:SMSN | long | $101 | +20% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-21 23:00 | 0x9490… | xyz:SMSN | opened | $101 |
 | 12-21 22:07 | 0x300b… | [[ETH]] | left watchlist | $0 |
 | 12-21 19:10 | 0x05a1… | xyz:NVDA | opened | $0 |
 | 12-21 18:05 | 0xde29… | [[HYPE]] | added | $0 |
@@ -81,7 +83,6 @@ Latest copied moves (UTC):
 | 12-21 10:25 | 0x314d… | [[ETH]] | added | $0 |
 | 12-21 10:12 | 0x314d… | [[BTC]] | closed | $0 |
 | 12-21 09:35 | 0x314d… | [[ETH]] | opened | $0 |
-| 12-21 09:02 | 0x314d… | [[BTC]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
