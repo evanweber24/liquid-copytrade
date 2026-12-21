@@ -23,9 +23,10 @@ Rule (frozen, do not tune here):
     finished attempt restarts the next session. Fees $49 per started Combine
     month + $149 activation.
 
-Two more setups get their own logs and accounts (see their sections below):
-core + prior-day high/low breakout (data/nq_forward/pdhl) and VXN-loose
-(data/nq_forward/vxn: looser band and checks when Cboe's VXN is high).
+Three more setups get their own logs and accounts (see their sections below):
+core + prior-day high/low breakout (data/nq_forward/pdhl), VXN-loose
+(data/nq_forward/vxn: looser band and checks when Cboe's VXN is high) and the
+10 AM model (data/nq_forward/tenam: no edge in the backtest, tracked anyway).
 
 LSE's terms forbid passing on their data and this repo is public: nothing
 here stores, prints or commits prices. The log keeps times, direction, exit
@@ -371,6 +372,140 @@ def vxn_signals(g: Grid, F: dict, d: int, pct: float) -> tuple[list[dict], str]:
     return day_signals(g, F, d), "normal"
 
 
+# --------------------------------------------- fourth setup: 10 AM model
+# daytrade-lab lab/tenam/SPEC3.md cell "V1 band-skip + 1130", frozen as tested.
+# It did NOT show an edge in the backtest (2017-24 t = 1.4, negative simulated
+# Topstep value); it is logged only to judge it on days nobody has seen.
+#   O = the 10:00 open, A = mean 10:00-11:00 range of the prior 14 sessions.
+#   * Manipulation: by 10:29 price moves 0.15 A to one side of O without first
+#     trading 2 pts (at NQ 21,000, scaled by price) to the other side. A bar that
+#     does both ends the day. Trade against it: up = short, down = long.
+#   * Confirmation: two 1-min closes on the trade side of O by 10:44.
+#   * Entry: limit at O until 10:59, needs a 1-tick trade-through; cancelled if
+#     the target prints first.
+#   * Stop 0.12 A. Target 3R / 4R / 5R for a score of 0-1 / 2 / 3: +1 the
+#     manipulation reached a PD array, +1 a 5-min close beyond O by the
+#     confirmation, +1 O on the trade side of the prior session's midpoint.
+#   * Flat at 11:30. Stops fill 1 tick worse.
+#   * Skipped if the core's 10:00 noise-band signal points the other way.
+# Own account; day layer, size step-down and other costs as the core.
+TA_MANIP, TA_STOP, TA_TOL, TA_REF = 0.15, 0.12, 2.0, 21_000.0
+TA_RR = {0: 3.0, 1: 3.0, 2: 4.0, 3: 5.0}
+C0000, C1000, C1030, C1045, C1100, C1130 = 360, 960, 990, 1005, 1020, 1050
+
+
+def tenam_feats(g: Grid) -> dict:
+    r = g.H[:, C1000:C1100].max(axis=1) - g.L[:, C1000:C1100].min(axis=1)
+    return dict(A=pd.Series(r).rolling(14).mean().shift(1).to_numpy())
+
+
+def _pivot_lows(L: np.ndarray, k: int) -> np.ndarray:
+    """Bars strictly below the k bars on each side."""
+    if len(L) < 2 * k + 1:
+        return np.array([], int)
+    w = np.lib.stride_tricks.sliding_window_view(L, 2 * k + 1)
+    return np.flatnonzero(w[:, k] < np.delete(w, k, axis=1).min(axis=1)) + k
+
+
+def _support_tops(O, H, L, C, m: int) -> list[float]:
+    """Tops of the bullish fair value gaps and order blocks on m-min candles."""
+    n = len(H) // m
+    o, h = O[:n * m].reshape(n, m)[:, 0], H[:n * m].reshape(n, m).max(axis=1)
+    lo, c = L[:n * m].reshape(n, m).min(axis=1), C[:n * m].reshape(n, m)[:, -1]
+    out = [lo[b] for b in range(2, n) if h[b - 2] < lo[b]]
+    piv, last = _pivot_lows(-h, 2), -1                   # swing highs
+    for b in range(1, n):                                 # order block: last down candle before a break of one
+        ix = int(np.searchsorted(piv, b - 2))
+        if ix == 0 or piv[ix - 1] == last:
+            continue
+        k = piv[ix - 1]
+        if not (c[b] > h[k] and c[b - 1] <= h[k]):
+            continue
+        last = k
+        for q in range(b - 1, max(k - 1, b - 12), -1):
+            if c[q] < o[q]:
+                out.append(o[q])
+                break
+    return out
+
+
+def _pd_array(o, h, l, c, po, ph, pl, pc, ext: float) -> bool:
+    """Long view (shorts pass sign-flipped prices, highs and lows swapped): did the
+    manipulation low `ext` reach a level below O that existed at 10:00?"""
+    O = o[C1000]
+    hit = lambda x: ext <= x < O                         # noqa: E731
+    if any(hit(x) for x in (o[C0000], o[O930], l[:O930].min(), pl.min(), l[O930:C1000].min())):
+        return True
+    O2, H2, L2, C2 = (np.r_[a, b[:C1000]] for a, b in ((po, o), (ph, h), (pl, l), (pc, c)))
+    piv = _pivot_lows(L2, 3)
+    return any(hit(x) for x in L2[piv[piv + 4 <= len(L2)]]) \
+        or any(hit(x) for m in (5, 15) for x in _support_tops(O2, H2, L2, C2, m))
+
+
+def tenam_signals(g: Grid, F: dict, TF: dict, d: int) -> list[dict]:
+    A = TF["A"][d]
+    if d == 0 or np.isnan(A):
+        return []
+    O = g.O[d, C1000]
+    M, T = TA_MANIP * A, TA_TOL * O / TA_REF
+    side, mj, up, dn = 0, None, False, False
+    for j in range(C1000, C1030):
+        hu, ld = g.H[d, j] >= O + M, g.L[d, j] <= O - M
+        ht, lt = g.H[d, j] >= O + T, g.L[d, j] <= O - T
+        if (hu and not dn and lt) or (ld and not up and ht):
+            return []                                     # one bar touched both sides: order unknown
+        if (hu and not dn) or (ld and not up):
+            side, mj = (-1 if hu and not dn else 1), j
+            break
+        up, dn = up or ht, dn or lt
+        if up and dn:
+            return []
+    if not side:
+        return []
+    closes = [j for j in range(mj, C1045) if side * (g.C[d, j] - O) > 0]
+    if len(closes) < 2:
+        return []
+    cj = closes[1]
+    if not np.isnan(F["sig"][d, 29]):
+        px = g.C[d, C1000 - 1]
+        band = 1 if px > F["up"][d] * (1 + MULT * F["sig"][d, 29]) else \
+            (-1 if px < F["dn"][d] * (1 - MULT * F["sig"][d, 29]) else 0)
+        if band == -side:
+            return []
+    # prices seen from the trade side: s*high/low swap for shorts
+    hi, lo = (g.H, g.L) if side > 0 else (-g.L, -g.H)
+    op, cl, o = side * g.O, side * g.C, side * O
+    score = int(_pd_array(op[d], hi[d], lo[d], cl[d], op[d - 1], hi[d - 1], lo[d - 1], cl[d - 1],
+                          lo[d, C1000:cj + 1].min())) \
+        + int(any(cl[d, b] > o for b in range(C1000 + 4, cj + 1, 5))) \
+        + int(o > side * 0.5 * (g.H[d - 1].max() + g.L[d - 1].min()))
+    stop, tgt = o - TA_STOP * A, o + TA_RR[score] * TA_STOP * A
+    em = None
+    for j in range(cj + 1, C1100):
+        if hi[d, j] >= tgt:
+            return []
+        if lo[d, j] <= o - TICK:
+            em = j
+            break
+    if em is None:
+        return []
+    ep = min(op[d, em], o)
+    worst, xm, xp, why = lo[d, em], C1130, op[d, C1130], "time"
+    if lo[d, em] <= stop:
+        worst, xm, xp, why = np.inf, em, stop - TICK, "stop"
+    else:
+        for j in range(em + 1, C1130):
+            if lo[d, j] <= stop:                          # a gap through the stop fills at the open
+                xm, xp, why = j, min(op[d, j], stop) - TICK, "stop"
+                break
+            if hi[d, j] >= tgt:
+                xm, xp, why = j, max(op[d, j], tgt), "target"
+                break
+            worst = min(worst, lo[d, j])
+    return [{"em": em, "xm": xm, "dir": side, "pts": xp - ep, "worst_pts": min(worst, xp, ep) - ep,
+             "S": ep - stop, "reason": why}]
+
+
 # ----------------------------------------------------------------- account
 
 @dataclass
@@ -473,6 +608,7 @@ TRADE_COLS = ["day", "attempt", "stage", "entry_et", "exit_et", "dir", "reason",
               "net_pts", "R", "usd"]
 PD_DIR = os.path.join(LOG_DIR, "pdhl")
 VX_DIR = os.path.join(LOG_DIR, "vxn")
+TA_DIR = os.path.join(LOG_DIR, "tenam")
 DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
 SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
     "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup", DAY_COLS),
@@ -483,6 +619,9 @@ SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
             os.path.join(VX_DIR, "days.csv"), TRADE_COLS,
             "VXN-loose: core, looser (1.25x band, 15-min checks) when VXN >= its 1-year median (exploratory)",
             DAY_COLS + ["rule", "vxn_pct"]),
+    "tenam": (os.path.join(TA_DIR, "state.json"), os.path.join(TA_DIR, "trades.csv"),
+              os.path.join(TA_DIR, "days.csv"), TRADE_COLS,
+              "10 AM model, 10:00-11:30 (exploratory, no edge in the backtest)", DAY_COLS),
 }
 
 
@@ -499,7 +638,7 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
     (trade rows, day rows). vxn: Cboe VXN closes, used by the "vxn" setup only."""
     F = band_feats(g)
     VP = vxn_pct(vxn, g.days) if setup == "vxn" else None
-    LF = level_feats(g)
+    LF, TF = level_feats(g), tenam_feats(g)
     trades, days = [], []
     for d in range(len(g.days)):
         day = int(g.days[d])
@@ -514,6 +653,8 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
             sig = day_signals(g, F, d)
         elif setup == "pdhl":
             sig = combo_signals(g, F, LF, d)
+        elif setup == "tenam":
+            sig = tenam_signals(g, F, TF, d)
         else:
             sig, rule = vxn_signals(g, F, d, VP[d])
             extra = {"rule": rule, "vxn_pct": "" if np.isnan(VP[d]) else round(float(VP[d]), 1)}
@@ -591,8 +732,9 @@ def write_note(accts: dict) -> None:
     for name, acct in accts.items():
         lines += _section(name, acct)
     lines += ["Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` "
-              "(core), `data/nq_forward/pdhl/` (core + prior-day breakout) and `data/nq_forward/vxn/` "
-              "(VXN-loose; VXN daily close from Cboe's public history)."]
+              "(core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` "
+              "(VXN-loose; VXN daily close from Cboe's public history) and `data/nq_forward/tenam/` "
+              "(10 AM model)."]
     os.makedirs(os.path.dirname(NOTE), exist_ok=True)
     with open(NOTE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -624,6 +766,7 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     os.makedirs(PD_DIR, exist_ok=True)
     os.makedirs(VX_DIR, exist_ok=True)
+    os.makedirs(TA_DIR, exist_ok=True)
     g = build_grid(fetch_bars())
     if not len(g.days):
         print("no complete sessions in the pulled bars")
