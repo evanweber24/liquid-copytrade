@@ -133,3 +133,21 @@ if same:
             pp.append(p); wpp.append(w)
         print(f"VXN-loose day P&L {'5 MNQ' if small else '1 NQ'}: max |diff| ${np.abs(np.array(pp) - pl[0]).max():.6f}, "
               f"worst max |diff| ${np.abs(np.array(wpp) - wl[0]).max():.6f}")
+
+# ---- fourth setup: 10 AM model vs lab/tenam/improve.py cell "V1 band-skip + 1130", every session since 2017
+
+cell = pd.read_csv(os.path.join(lab, "results", "tenam", "round3_pick_trades.csv"))
+Fg, TF = nqfwd.band_feats(gl), nqfwd.tenam_feats(gl)
+port_t = pd.DataFrame([{"day": int(gl.days[d]), **t} for d in range(len(gl.days)) for t in nqfwd.tenam_signals(gl, Fg, TF, d)])
+print("10 AM: lab trades", len(cell), "port trades", len(port_t))
+same = len(port_t) == len(cell) and (port_t[key].to_numpy() == cell[key].to_numpy()).all()
+print("10 AM same entries/exits/direction:", same)
+if same:
+    print("max |points diff|:", float(np.abs(port_t["pts"] - cell["dir"] * (cell["xp"] - cell["ep"])).max()),
+          " max |S diff|:", float(np.abs(port_t["S"] - cell["sdist"]).max()),
+          " max |worst diff|:", float(np.abs(port_t["worst_pts"] - cell["w"]).max()))
+# and on the short window the live job builds itself
+live = pd.DataFrame([{"day": int(g.days[d]), **t} for d in range(len(g.days)) for t in nqfwd.tenam_signals(g, F, nqfwd.tenam_feats(g), d)])
+lab_w = cell[(cell.day >= g.days[14]) & (cell.day <= g.days[-1])]
+print("10 AM, live-size window: lab", len(lab_w), "port", len(live),
+      "same:", len(live) == len(lab_w) and (live[key].to_numpy() == lab_w[key].to_numpy()).all())
