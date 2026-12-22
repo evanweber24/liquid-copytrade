@@ -6,7 +6,7 @@ updated: 2026-12-22
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $465 (started at $500, -7.1%) · **Closed trades:** 3, 0 won
+**Equity:** $465 (started at $500, -7.0%) · **Closed trades:** 3, 0 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -50,7 +50,7 @@ Last rebalance: 2026-12-21 22:07 UTC, 1 trades, $0.09 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $507 (+1.5%) · **Exposure:** 0.28x gross, -0.22x net · watching 25 traders
+**Equity:** $508 (+1.5%) · **Exposure:** 0.30x gross, -0.24x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -62,20 +62,23 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | RUNE | long | $0 | +0% |
 | [[ZEC]] | short | $17 | -3% |
 | AXS | short | $8 | -2% |
-| ETC | short | $3 | -1% |
 | GMT | short | $5 | -1% |
 | ICP | short | $8 | -2% |
-| INJ | short | $6 | -1% |
-| LINK | short | $9 | -2% |
 | PAXG | short | $13 | -3% |
 | PENGU | short | $11 | -2% |
 | SKY | short | $6 | -1% |
 | UNI | long | $0 | +0% |
+| ETC | short | $7 | -1% |
+| INJ | short | $7 | -1% |
+| LINK | short | $12 | -2% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-22 00:04 | 0x0133… | LINK | added | $12 |
+| 12-22 00:04 | 0x0133… | INJ | added | $7 |
+| 12-22 00:04 | 0x0133… | ETC | added | $7 |
 | 12-22 00:02 | 0x0133… | UNI | cut | $0 |
 | 12-22 00:02 | 0x0133… | SKY | added | $6 |
 | 12-22 00:02 | 0x0133… | PENGU | added | $11 |
@@ -85,9 +88,6 @@ Latest copied moves (UTC):
 | 12-22 00:02 | 0x0133… | INJ | added | $6 |
 | 12-22 00:02 | 0x0133… | ICP | added | $8 |
 | 12-22 00:02 | 0x0133… | GMT | added | $5 |
-| 12-22 00:02 | 0x0133… | ETC | added | $3 |
-| 12-22 00:02 | 0x0133… | DOT | added | $1 |
-| 12-22 00:02 | 0x0133… | BIO | added | $9 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
