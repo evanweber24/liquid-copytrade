@@ -226,3 +226,85 @@ def test_half_arrived_session_waits():
     assert nqfwd.last_complete(part, later) == prev
     # same day, before the close: never, even with bars
     assert nqfwd.last_complete(g, cut) == prev
+
+
+def _flex(g, d, acct=None):
+    acct = acct or nqfwd.FlexAccount()
+    tr, days = nqfwd.process(g, acct, int(g.days[d]) - 1, setup="flex")
+    return acct, tr, days[0]
+
+
+def _pts(usd, qty=2):
+    """Points per contract that make `usd` on the day after costs."""
+    return usd / (qty * 2.0) + (nqfwd.SLIP_PTS * 2.0 + 1.24) / 2.0
+
+
+def test_flex_matches_long_hold_when_nothing_binds():
+    g, d = _core_long_grid()
+    t = nqfwd.long_signals(g, nqfwd.band_feats(g), d)[0]
+    acct, tr, day = _flex(g, d)
+    assert (tr[0]["exit_et"], tr[0]["reason"], tr[0]["qty"], day["size"]) == ("16:00", "time", 2, "2 MNQ")
+    assert abs(tr[0]["net_pts"] - (t["pts"] - nqfwd.SLIP_PTS - 0.62)) < 0.01
+    assert acct.stage == "eval" and acct.fees == 105.0 and set(tr[0]) == set(nqfwd.TRADE_COLS)
+
+
+def test_flex_day_cap_closes_at_1500():
+    g, d = _core_long_grid()
+    S = nqfwd.long_signals(g, nqfwd.band_feats(g), d)[0]["S"]
+    g.L[d, 960:] = 21_099.5
+    g.H[d, 1000] = 21_100.0 + 3 * S - 1                     # just under the 3R target
+    cap = _pts(1500)
+    if 3 * S - 1 < cap:                                     # make room: a wider stop distance
+        S = cap
+        sig = [{"em": 960, "xm": nqfwd.C1600, "dir": 1, "pts": 0.0, "worst_pts": 0.0, "S": S, "reason": "time"}]
+        g.H[d, 1000] = 21_100.0 + cap + 5
+    else:
+        sig = nqfwd.long_signals(g, nqfwd.band_feats(g), d)
+    a = nqfwd.FlexAccount()
+    pnl, worst, tk = nqfwd.flex_day(g, sig, d, a.small(), a.room(), a.day_cap())
+    assert abs(pnl - 1500) < 1e-6 and (tk[0]["xm"], tk[0]["reason"]) == (1000, "day cap") and len(tk) == 1
+    a.stage = "funded"                                      # no cap once funded
+    pnl, _, tk = nqfwd.flex_day(g, sig, d, a.small(), a.room(), a.day_cap())
+    assert tk[0]["reason"] == "time"
+
+
+def test_flex_banks_the_pass():
+    a = nqfwd.FlexAccount(bal=52_600.0, peak=52_600.0, best=1_200.0)
+    assert abs(a.day_cap() - 400.0) < 1e-9
+    assert a.step(1, 400.0, 0.0).startswith("EVALUATION PASSED") and a.stage == "funded"
+    # a $1,900 best day needs $3,800; a new best day cannot be over half the profit
+    assert abs(nqfwd.FlexAccount(bal=52_600.0, best=1_900.0).day_cap() - 1_200.0) < 1e-9
+    assert nqfwd.FlexAccount().day_cap() == 1_500.0
+
+
+def test_flex_max_loss_ends_the_attempt():
+    g, d = _core_long_grid()
+    a = nqfwd.FlexAccount(bal=48_020.0, peak=50_000.0, cdays=5, fees=105.0)     # $20 above the floor
+    g.L[d, 970] = 21_100.0 - 12.0
+    acct, tr, day = _flex(g, d, a)
+    assert tr[0]["reason"] == "max loss" and abs(tr[0]["usd"] + 20.0) < 1e-6 and tr[0]["qty"] == 1
+    assert "failed" in day["event"] and (acct.attempt, acct.stage, acct.bal) == (2, "eval", 50_000.0)
+    acct.step(2, 0.0, 0.0)
+    assert acct.fees == 210.0
+
+
+def test_flex_payouts():
+    a = nqfwd.FlexAccount(stage="funded")
+    ev = [a.step(i, 300.0, 0.0) for i in range(5)]
+    assert ev[-1].startswith("PAYOUT requested: $750") and a.paid == 675.0 and a.fbal == 750.0
+    assert a.floor() == 100.0 and (a.wins, a.cycle) == (0, 0.0)
+    for i in range(4):
+        a.step(10 + i, 200.0, 0.0)
+    assert a.step(20, -100.0, -100.0) == "" and a.npay == 1    # four winning days only
+    a.npay, a.wins, a.fbal, a.cycle = 4, 4, 9_000.0, 1_000.0
+    assert "five payouts" in a.step(21, 200.0, 0.0) and a.attempt == 2 and a.stage == "eval"
+
+
+def test_flex_state_round_trip(tmp_path):
+    import json
+    from dataclasses import asdict
+    a = nqfwd.FlexAccount(stage="funded", cycle=12.5)
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(asdict(a)))
+    b = nqfwd.load_state(str(p), nqfwd.FlexAccount)
+    assert b == a and b.floor() == a.floor()
