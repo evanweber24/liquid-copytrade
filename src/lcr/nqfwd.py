@@ -23,11 +23,12 @@ Rule (frozen, do not tune here):
     finished attempt restarts the next session. Fees $49 per started Combine
     month + $149 activation.
 
-Four more setups get their own logs and accounts (see their sections below):
+Five more setups get their own logs and accounts (see their sections below):
 core + prior-day high/low breakout (data/nq_forward/pdhl), VXN-loose
 (data/nq_forward/vxn: looser band and checks when Cboe's VXN is high), the
-10 AM model (data/nq_forward/tenam: no edge in the backtest, tracked anyway) and
-long hold (data/nq_forward/long: the core with a 3R target, held to 16:00).
+10 AM model (data/nq_forward/tenam: no edge in the backtest, tracked anyway),
+long hold (data/nq_forward/long: the core with a 3R target, held to 16:00) and
+long hold sized for a Lucid Flex account (data/nq_forward/flex).
 
 LSE's terms forbid passing on their data and this repo is public: nothing
 here stores, prints or commits prices. The log keeps times, direction, exit
@@ -394,6 +395,63 @@ def long_signals(g: Grid, F: dict, d: int) -> list[dict]:
     return day_signals(g, F, d, checks=checks, tgt_r=LONG_TGT, hold=LONG_HOLD)
 
 
+# --------------------------------------------- sixth setup: long hold on Lucid Flex
+# The long-hold trades (Fed pause included) at 2 MNQ, 1 MNQ while the cushion is
+# under $1,000, in a simulated Lucid Flex 50K account (FlexAccount below). Two
+# extra rules, in the evaluation only: close everything at +$1,500 on the day, and
+# the moment the target is met, open profit and costs included. Picked 2026-12-22
+# on 2017-24 (daytrade-lab results/propfirms/fit_report.md): 2025-26 passed 50% and
+# paid out 30% of the time, but the range includes a loss without the trades after
+# Sep 20, 2026. The log starts Dec 21, the first session after the data it was
+# picked on.
+FLEX_FULL, FLEX_HALF, FLEX_CAP = ("MNQ", 2), ("MNQ", 1), 1_500.0
+FLEX_START_AFTER = 20261218
+
+
+def flex_day(g: Grid, trades: list[dict], d: int, small: bool, room: float, cap: float):
+    """Day layer plus the account's own exits, minute by minute. room: the day's P&L
+    at which the loss floor is hit; cap: the day's P&L at which everything is closed.
+    Both end the day. Within a bar the bad side counts first. Same returns as apply_day."""
+    inst, n = FLEX_HALF if small else FLEX_FULL
+    mult, comm = INSTR[inst]
+    cost = n * (SLIP_PTS * mult + comm)
+    cur, worst, taken = 0.0, 0.0, []
+    for t in trades:
+        if cur <= -DLS or cur >= DPL or cur >= cap:
+            break
+        em, side, ep = t["em"], t["dir"], g.O[d, t["em"]]
+
+        def eq(px):
+            return cur + n * mult * side * (px - ep) - cost
+        end, xm, why = eq(ep + side * t["pts"]), t["xm"], t["reason"]
+        done = False
+        for j in range(em, t["xm"] + (why != "time")):
+            o, bad, good = eq(g.O[d, j]), g.L[d, j], g.H[d, j]
+            if side < 0:
+                bad, good = good, bad
+            last = j == t["xm"]
+            low = end if last and why == "stop" else eq(bad)
+            worst = min(worst, low)
+            if low <= room:
+                end, xm, why, done = min(room, o) if j > em else room, j, "max loss", True
+                break
+            if last and why == "stop":
+                break
+            high = end if last else eq(good)
+            if high >= cap:
+                end, xm, why, done = max(cap, o) if j > em else cap, j, "day cap", True
+                break
+        usd = end - cur
+        worst, cur = min(worst, end), end
+        pts = (usd + cost) / (n * mult)
+        net = pts - SLIP_PTS - comm / mult
+        taken.append({**t, "xm": xm, "pts": pts, "reason": why, "inst": inst, "qty": n, "usd": usd,
+                      "net_pts": net, "R": net / t["S"]})
+        if done:
+            break
+    return cur, worst, taken
+
+
 # --------------------------------------------- fourth setup: 10 AM model
 # daytrade-lab lab/tenam/SPEC3.md cell "V1 band-skip + 1130", frozen as tested.
 # It did NOT show an edge in the backtest (2017-24 t = 1.4, negative simulated
@@ -619,6 +677,83 @@ class Account:
         return ev
 
 
+@dataclass
+class FlexAccount(Account):
+    """Lucid Flex 50K as published 2026-12-22: $3,000 target with the best day at most
+    50% of profit, $2,000 end-of-day trailing loss limit that stops at +$100, no time
+    limit. Funded: a payout after 5 days of $150+ and a net gain since the last one, half
+    the profit up to $2,000 ($500 minimum), 90% kept, five payouts per account. The $105
+    price and the +$100 lock come from third-party pages."""
+    stage: str = "eval"               # eval | funded
+    cycle: float = 0.0                # funded profit since the last payout
+
+    FEE, CONS, LOCK, CAP, MIN, MAX = 105.0, 0.5, 100.0, 2_000.0, 500.0, 5
+
+    def floor(self) -> float:
+        if self.stage == "eval":
+            return min(self.peak - MLL, START + self.LOCK)
+        return self.LOCK if self.npay > 0 else min(self.fpeak - MLL, self.LOCK)
+
+    def small(self) -> bool:
+        return (self.bal if self.stage == "eval" else self.fbal) - self.floor() < STEP_CUSHION
+
+    def room(self) -> float:
+        """The day's P&L at which the loss floor is hit."""
+        return self.floor() - (self.bal if self.stage == "eval" else self.fbal)
+
+    def day_cap(self) -> float:
+        """The day's P&L at which everything is closed (evaluation only)."""
+        if self.stage != "eval":
+            return math.inf
+        won = self.bal - START
+        need = max(TARGET, self.best / self.CONS) - won
+        if need > self.best and need > won * self.CONS / (1 - self.CONS):
+            need = math.inf           # one day cannot finish it from here
+        return min(FLEX_CAP, need)
+
+    def _restart(self, why: str, day: int) -> None:
+        super()._restart(why, day)
+        self.stage, self.cycle = "eval", 0.0
+
+    def step(self, day: int, pnl: float, worst: float) -> str:
+        self.last_day = day
+        fl = self.floor()
+        if self.stage == "eval":
+            if self.cdays == 0:
+                self.fees += self.FEE
+            self.cdays += 1
+            if self.bal + min(worst, pnl) <= fl:
+                self._restart("evaluation failed", day)
+                return "evaluation failed: max loss hit; new attempt next session"
+            self.bal += pnl
+            self.best = max(self.best, pnl)
+            self.peak = max(self.peak, self.bal)
+            if self.bal - START >= max(TARGET, self.best / self.CONS) - 1e-6:
+                self.stage, self.passes = "funded", self.passes + 1
+                return "EVALUATION PASSED: funded account starts next session"
+            return ""
+        self.fdays += 1
+        if self.fbal + min(worst, pnl) <= fl:
+            self._restart("funded account lost", day)
+            return "funded account lost: max loss hit; new attempt next session"
+        self.fbal += pnl
+        self.cycle += pnl
+        self.fpeak = max(self.fpeak, self.fbal)
+        self.wins += pnl >= WIN_DAY
+        amt = min(PAYOUT_FRAC * self.fbal, self.CAP)
+        if self.wins < WIN_DAYS_NEEDED or self.cycle <= 0 or amt < self.MIN:
+            return ""
+        self.fbal -= amt
+        self.paid += amt * SPLIT
+        self.npay += 1
+        self.wins, self.cycle = 0, 0.0
+        ev = f"PAYOUT requested: ${amt:,.0f} (you keep ${amt * SPLIT:,.0f})"
+        if self.npay >= self.MAX:
+            self._restart("five payouts taken", day)
+            ev += "; five payouts taken, new attempt next session"
+        return ev
+
+
 # ---------------------------------------------------------------- the log
 
 LOG_DIR = os.path.join("data", "nq_forward")
@@ -632,6 +767,7 @@ PD_DIR = os.path.join(LOG_DIR, "pdhl")
 VX_DIR = os.path.join(LOG_DIR, "vxn")
 TA_DIR = os.path.join(LOG_DIR, "tenam")
 LH_DIR = os.path.join(LOG_DIR, "long")
+FX_DIR = os.path.join(LOG_DIR, "flex")
 DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
 SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
     "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup", DAY_COLS),
@@ -648,14 +784,24 @@ SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
     "long": (os.path.join(LH_DIR, "state.json"), os.path.join(LH_DIR, "trades.csv"),
              os.path.join(LH_DIR, "days.csv"), TRADE_COLS,
              "Long hold: core entries, 3R target, held to the stop, target or 16:00 (exploratory)", DAY_COLS),
+    "flex": (os.path.join(FX_DIR, "state.json"), os.path.join(FX_DIR, "trades.csv"),
+             os.path.join(FX_DIR, "days.csv"), TRADE_COLS,
+             "Long hold on Lucid Flex: 2 MNQ, evaluation days closed at +$1,500 or at the target (exploratory)",
+             DAY_COLS),
 }
 
 
-def load_state(path: str = STATE) -> Account:
+def load_state(path: str = STATE, cls: type = Account) -> Account:
     if os.path.exists(path):
         d = json.load(open(path))
-        return Account(**d)
-    return Account()
+        return cls(**d)
+    return cls()
+
+
+def size_label(setup: str, small: bool) -> str:
+    if setup == "flex":
+        return "1 MNQ" if small else "2 MNQ"
+    return "5 MNQ" if small else "1 NQ"
 
 
 def process(g: Grid, acct: Account, after: int, until: int | None = None, setup: str = "core",
@@ -681,12 +827,15 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
             sig = combo_signals(g, F, LF, d)
         elif setup == "tenam":
             sig = tenam_signals(g, F, TF, d)
-        elif setup == "long":
+        elif setup in ("long", "flex"):
             sig = long_signals(g, F, d)
         else:
             sig, rule = vxn_signals(g, F, d, VP[d])
             extra = {"rule": rule, "vxn_pct": "" if np.isnan(VP[d]) else round(float(VP[d]), 1)}
-        pnl, worst, taken = apply_day(sig, small)
+        if setup == "flex":
+            pnl, worst, taken = flex_day(g, sig, d, small, acct.room(), acct.day_cap())
+        else:
+            pnl, worst, taken = apply_day(sig, small)
         ev = acct.step(day, pnl, worst)
         if extra.get("rule") == "normal (no VXN)":
             ev = "no VXN, used normal rule" + ("; " + ev if ev else "")
@@ -696,8 +845,8 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
                            "reason": t["reason"], "inst": t["inst"], "qty": t["qty"],
                            "net_pts": round(t["net_pts"], 2), "R": round(t["R"], 3), "usd": round(t["usd"], 2),
                            **({"src": t["src"]} if setup == "pdhl" else {})})
-        bal = (acct.bal - START) if acct.stage == "combine" else acct.fbal
-        days.append({"day": day, "attempt": attempt, "stage": stage, "size": "5 MNQ" if small else "1 NQ",
+        bal = acct.fbal if acct.stage == "funded" else acct.bal - START
+        days.append({"day": day, "attempt": attempt, "stage": stage, "size": size_label(setup, small),
                      "trades": len(taken), "pnl_usd": round(pnl, 2), "worst_usd": round(worst, 2),
                      "balance": round(bal, 2), "event": ev, **extra})
     return trades, days
@@ -716,13 +865,13 @@ def _section(name: str, acct: Account) -> list[str]:
     td = pd.read_csv(tp) if os.path.exists(tp) else pd.DataFrame(columns=cols)
     dd = pd.read_csv(dp) if os.path.exists(dp) else pd.DataFrame(columns=dcols)
     lines = [f"## {label}", "",
-             "### Account (Topstep 50K model)",
+             f"### Account ({'Lucid Flex' if name == 'flex' else 'Topstep'} 50K model)",
              f"- Attempt {acct.attempt}, stage **{acct.stage}**"
-             + (f", Combine P&L ${acct.bal - START:,.0f}, day {acct.cdays}" if acct.stage == "combine"
+             + (f", {acct.stage.capitalize()} P&L ${acct.bal - START:,.0f}, day {acct.cdays}" if acct.stage != "funded"
                 else f", funded balance ${acct.fbal:,.0f}, day {acct.fdays}, payouts {acct.npay}"),
              f"- Passes so far: {acct.passes}. Fees paid: ${acct.fees:,.0f}. Payouts kept: ${acct.paid:,.0f}. "
              f"**Net: ${acct.paid - acct.fees:,.0f}**",
-             f"- Size next session: {'5 MNQ (near drawdown)' if acct.small() else '1 NQ'}",
+             f"- Size next session: {size_label(name, acct.small())}{' (near drawdown)' if acct.small() else ''}",
              ""]
     if len(td):
         w = (td["usd"] > 0).mean() * 100
@@ -754,7 +903,7 @@ def write_note(accts: dict) -> None:
     lines = ["---", "tags: [data, nq, forward-test]", "---", "# NQ Forward Log",
              "",
              "Paper only: what the frozen NQ setups from daytrade-lab would have done each session on "
-             "real NQ futures, each with its own simulated Topstep account. Updated by the `nq-forward` "
+             "real NQ futures, each with its own simulated prop account (Topstep, or Lucid Flex where it says so). Updated by the `nq-forward` "
              "workflow after each close. Nothing is traded.",
              ""]
     for name, acct in accts.items():
@@ -762,7 +911,8 @@ def write_note(accts: dict) -> None:
     lines += ["Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` "
               "(core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` "
               "(VXN-loose; VXN daily close from Cboe's public history), `data/nq_forward/tenam/` "
-              "(10 AM model) and `data/nq_forward/long/` (long hold)."]
+              "(10 AM model), `data/nq_forward/long/` (long hold) and `data/nq_forward/flex/` "
+              "(long hold on Lucid Flex)."]
     os.makedirs(os.path.dirname(NOTE), exist_ok=True)
     with open(NOTE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -807,6 +957,7 @@ def main(argv=None) -> None:
     os.makedirs(VX_DIR, exist_ok=True)
     os.makedirs(TA_DIR, exist_ok=True)
     os.makedirs(LH_DIR, exist_ok=True)
+    os.makedirs(FX_DIR, exist_ok=True)
     g = build_grid(fetch_bars())
     if not len(g.days):
         print("no complete sessions in the pulled bars")
@@ -817,8 +968,8 @@ def main(argv=None) -> None:
     vxn = fetch_vxn()
     accts = {}
     for name, (sp, tp, dp, cols, _, dcols) in SETUPS.items():
-        acct = load_state(sp)
-        after = acct.last_day or a.start_after
+        acct = load_state(sp, FlexAccount if name == "flex" else Account)
+        after = acct.last_day or a.start_after or (FLEX_START_AFTER if name == "flex" else 0)
         if not after and name != "core" and os.path.exists(DAYS):
             # a setup added later starts on the core log's first session, so all logs line up
             first = int(pd.read_csv(DAYS)["day"].min())
