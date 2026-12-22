@@ -23,10 +23,11 @@ Rule (frozen, do not tune here):
     finished attempt restarts the next session. Fees $49 per started Combine
     month + $149 activation.
 
-Three more setups get their own logs and accounts (see their sections below):
+Four more setups get their own logs and accounts (see their sections below):
 core + prior-day high/low breakout (data/nq_forward/pdhl), VXN-loose
-(data/nq_forward/vxn: looser band and checks when Cboe's VXN is high) and the
-10 AM model (data/nq_forward/tenam: no edge in the backtest, tracked anyway).
+(data/nq_forward/vxn: looser band and checks when Cboe's VXN is high), the
+10 AM model (data/nq_forward/tenam: no edge in the backtest, tracked anyway) and
+long hold (data/nq_forward/long: the core with a 3R target, held to 16:00).
 
 LSE's terms forbid passing on their data and this repo is public: nothing
 here stores, prints or commits prices. The log keeps times, direction, exit
@@ -158,11 +159,11 @@ def band_feats(g: Grid) -> dict:
 
 # ------------------------------------------------------------------ trades
 
-def _exit(g, d, em, side, S):
-    """Bracket + 30-min time stop. Returns (xm, xp, worst_pts, reason)."""
+def _exit(g, d, em, side, S, tgt_r: float = M_TGT, hold: int = HOLD):
+    """Bracket + time stop (never past 16:00). Returns (xm, xp, worst_pts, reason)."""
     ep = g.O[d, em]
-    stop, tgt = ep - side * K_STOP * S, ep + side * M_TGT * S
-    end = min(em + HOLD, C1600)
+    stop, tgt = ep - side * K_STOP * S, ep + side * tgt_r * S
+    end = min(em + hold, C1600)
     lo = hi = ep
 
     def worst(xp):
@@ -178,14 +179,14 @@ def _exit(g, d, em, side, S):
         if (side > 0 and h >= tgt) or (side < 0 and l <= tgt):
             return j, tgt, worst(tgt), "target"
         lo, hi = min(lo, l), max(hi, h)
-    xm = min(em + HOLD, NCOL - 1)
-    xp = g.O[d, xm]
-    return xm, xp, worst(xp), "time"
+    xp = g.O[d, end]
+    return end, xp, worst(xp), "time"
 
 
-def day_signals(g: Grid, F: dict, d: int, mult: float = MULT, checks: list = CHECKS) -> list[dict]:
+def day_signals(g: Grid, F: dict, d: int, mult: float = MULT, checks: list = CHECKS,
+                tgt_r: float = M_TGT, hold: int = HOLD) -> list[dict]:
     """All trades the rule takes on grid row d (before the day layer).
-    mult/checks default to the core; the VXN-loose setup passes its looser ones."""
+    The defaults are the core; VXN-loose passes its own mult/checks, long hold its own target/hold/checks."""
     if np.isnan(F["sig"][d, 0]) or np.isnan(F["pdc"][d]):
         return []
     rows, busy = [], -1
@@ -203,7 +204,7 @@ def day_signals(g: Grid, F: dict, d: int, mult: float = MULT, checks: list = CHE
         ep = g.O[d, em]
         lvl = max(ub, F["vwap"][d, i]) if side > 0 else min(lb, F["vwap"][d, i])
         S = max(side * (ep - lvl), 0.25 * F["sig"][d, cmin - 1] * F["op"][d])
-        xm, xp, w, why = _exit(g, d, em, side, S)
+        xm, xp, w, why = _exit(g, d, em, side, S, tgt_r, hold)
         rows.append({"em": em, "xm": xm, "dir": side, "pts": side * (xp - ep), "worst_pts": w,
                      "S": S, "reason": why})
         busy = xm
@@ -370,6 +371,27 @@ def vxn_signals(g: Grid, F: dict, d: int, pct: float) -> tuple[list[dict], str]:
     if pct >= VXN_PCT:
         return day_signals(g, F, d, LOOSE_MULT, CHECKS15), "loose"
     return day_signals(g, F, d), "normal"
+
+
+# --------------------------------------------- fifth setup: core, long hold
+# The core's entries, stop, day layer, sizing and costs, but a 3R target and no
+# 30-minute limit: out at the stop, the target or 16:00. On Fed decision days no
+# new entry from 13:55 to 14:44 ET. Tested 2026-12-22 on 1 NQ after costs,
+# without the Fed pause: 2017-24 $119/trade vs $32 for the core, 2025-26 $155 vs
+# $69, but with a 34% win rate and all of the 2025-26 profit after Sep 21, 2026.
+# The Fed calendar needs new dates before 2028.
+LONG_TGT, LONG_HOLD = 3.0, C1600 - O930
+FED_PAUSE = (265, 315)           # minutes after 9:30, entry time
+FED_DAYS = frozenset((           # last day of each scheduled meeting with a decision
+    20260128, 20260318, 20260429, 20260617, 20260729, 20260916, 20261028, 20261209,
+    20270127, 20270317, 20270428, 20270609, 20270728, 20270915, 20271117))
+
+
+def long_signals(g: Grid, F: dict, d: int) -> list[dict]:
+    checks = CHECKS
+    if int(g.days[d]) in FED_DAYS:
+        checks = [c for c in CHECKS if not FED_PAUSE[0] <= c < FED_PAUSE[1]]
+    return day_signals(g, F, d, checks=checks, tgt_r=LONG_TGT, hold=LONG_HOLD)
 
 
 # --------------------------------------------- fourth setup: 10 AM model
@@ -609,6 +631,7 @@ TRADE_COLS = ["day", "attempt", "stage", "entry_et", "exit_et", "dir", "reason",
 PD_DIR = os.path.join(LOG_DIR, "pdhl")
 VX_DIR = os.path.join(LOG_DIR, "vxn")
 TA_DIR = os.path.join(LOG_DIR, "tenam")
+LH_DIR = os.path.join(LOG_DIR, "long")
 DAY_COLS = ["day", "attempt", "stage", "size", "trades", "pnl_usd", "worst_usd", "balance", "event"]
 SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
     "core": (STATE, TRADES, DAYS, TRADE_COLS, "Core: noise-boundary setup", DAY_COLS),
@@ -622,6 +645,9 @@ SETUPS = {   # name: (state, trades, days, trade columns, label, day columns)
     "tenam": (os.path.join(TA_DIR, "state.json"), os.path.join(TA_DIR, "trades.csv"),
               os.path.join(TA_DIR, "days.csv"), TRADE_COLS,
               "10 AM model, 10:00-11:30 (exploratory, no edge in the backtest)", DAY_COLS),
+    "long": (os.path.join(LH_DIR, "state.json"), os.path.join(LH_DIR, "trades.csv"),
+             os.path.join(LH_DIR, "days.csv"), TRADE_COLS,
+             "Long hold: core entries, 3R target, held to the stop, target or 16:00 (exploratory)", DAY_COLS),
 }
 
 
@@ -655,6 +681,8 @@ def process(g: Grid, acct: Account, after: int, until: int | None = None, setup:
             sig = combo_signals(g, F, LF, d)
         elif setup == "tenam":
             sig = tenam_signals(g, F, TF, d)
+        elif setup == "long":
+            sig = long_signals(g, F, d)
         else:
             sig, rule = vxn_signals(g, F, d, VP[d])
             extra = {"rule": rule, "vxn_pct": "" if np.isnan(VP[d]) else round(float(VP[d]), 1)}
@@ -733,8 +761,8 @@ def write_note(accts: dict) -> None:
         lines += _section(name, acct)
     lines += ["Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` "
               "(core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` "
-              "(VXN-loose; VXN daily close from Cboe's public history) and `data/nq_forward/tenam/` "
-              "(10 AM model)."]
+              "(VXN-loose; VXN daily close from Cboe's public history), `data/nq_forward/tenam/` "
+              "(10 AM model) and `data/nq_forward/long/` (long hold)."]
     os.makedirs(os.path.dirname(NOTE), exist_ok=True)
     with open(NOTE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -767,6 +795,7 @@ def main(argv=None) -> None:
     os.makedirs(PD_DIR, exist_ok=True)
     os.makedirs(VX_DIR, exist_ok=True)
     os.makedirs(TA_DIR, exist_ok=True)
+    os.makedirs(LH_DIR, exist_ok=True)
     g = build_grid(fetch_bars())
     if not len(g.days):
         print("no complete sessions in the pulled bars")
