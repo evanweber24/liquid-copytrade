@@ -161,3 +161,51 @@ def test_tenam_runs_through_process():
     tr, days = nqfwd.process(g, nqfwd.Account(), int(g.days[d]) - 1, setup="tenam")
     assert len(days) == 1 and len(tr) == 1 and tr[0]["dir"] == "short" and tr[0]["entry_et"] == "10:05"
     assert set(tr[0]) == set(nqfwd.TRADE_COLS)
+
+
+def _core_long_grid():
+    """20 sessions with a 20-pt drift by the close; on the last one 9:59 breaks out long at 21,100."""
+    import numpy as np
+    n, o = 20, nqfwd.O930
+    a = np.full((n, nqfwd.NCOL), 21_000.0)
+    C = a.copy()
+    C[:, o:nqfwd.C1600] = 21_010.0
+    d = n - 1
+    C[d, o + 29:] = 21_100.0
+    O = a.copy()
+    O[d, o + 30:] = 21_100.0
+    H, L = np.maximum(O, C) + 0.5, np.minimum(O, C) - 0.5
+    return nqfwd.Grid(np.arange(20261201, 20261201 + n), O, H, L, C, np.ones_like(a), np.ones_like(a, bool), []), d
+
+
+def test_long_hold_exits():
+    g, d = _core_long_grid()
+    F = nqfwd.band_feats(g)
+    core, t = nqfwd.day_signals(g, F, d)[0], nqfwd.long_signals(g, F, d)[0]
+    assert (t["em"], t["dir"], t["S"]) == (core["em"], core["dir"], core["S"]) and t["em"] == 960
+    assert (core["xm"], core["reason"]) == (990, "time")
+    assert (t["xm"], t["reason"]) == (nqfwd.C1600, "time")         # held to 16:00
+    g.H[d, 1200] = 21_100.0 + 3 * t["S"] + 1
+    t = nqfwd.long_signals(g, F, d)[0]
+    assert (t["xm"], t["reason"]) == (1200, "target") and abs(t["pts"] - 3 * t["S"]) < 1e-6
+    g.L[d, 1100] = 21_100.0 - t["S"] - 1
+    t = nqfwd.long_signals(g, F, d)[0]
+    assert (t["xm"], t["reason"]) == (1100, "stop") and abs(t["pts"] + t["S"]) < 1e-6
+
+
+def test_long_hold_fed_pause():
+    g, d = _core_long_grid()
+    o = nqfwd.O930
+    for a in (g.O, g.H, g.L, g.C):                                 # break out only from 13:59 on
+        a[d, o + 29:o + 269] = 21_010.0
+    F = nqfwd.band_feats(g)
+    assert nqfwd.long_signals(g, F, d)[0]["em"] == o + 270         # 14:00 on a normal day
+    g.days[d] = 20270127
+    assert nqfwd.long_signals(g, F, d)[0]["em"] == o + 330         # 14:00 and 14:30 skipped
+
+
+def test_long_hold_runs_through_process():
+    g, d = _core_long_grid()
+    tr, days = nqfwd.process(g, nqfwd.Account(), int(g.days[d]) - 1, setup="long")
+    assert len(days) == 1 and tr[0]["entry_et"] == "10:00" and tr[0]["exit_et"] == "16:00"
+    assert set(tr[0]) == set(nqfwd.TRADE_COLS)
