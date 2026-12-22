@@ -1,0 +1,25 @@
+name: account5
+# Fifth paper account (simulated only), separate from Accounts 1-4. See scripts/account5_loop.sh.
+on:
+  schedule:
+    - cron: "22 * * * *"   # only restarts the chain if it breaks
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: account5
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[scoring]"
+      - run: bash scripts/account5_loop.sh
+      - run: gh workflow run account5.yml --ref main
