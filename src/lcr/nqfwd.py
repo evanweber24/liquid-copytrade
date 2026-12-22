@@ -787,6 +787,17 @@ def fetch_bars(days_back: int = 45) -> pd.DataFrame:
     return df[~df.index.duplicated(keep="last")].sort_index()
 
 
+def last_complete(g: Grid, now_et: pd.Timestamp) -> int:
+    """Newest session that can be logged: over (today only after 16:05 ET) and with the feed
+    caught up to the close. build_grid accepts a day from 300 bars on and fills the rest with
+    the last price, so a half-arrived day would otherwise be logged for good with wrong exits."""
+    day, today = int(g.days[-1]), int(now_et.strftime("%Y%m%d"))
+    over = day < today or now_et.hour * 60 + now_et.minute >= 16 * 60 + 5
+    if over and g.has[-1, C1600:].any():
+        return day
+    return int(g.days[-2]) if len(g.days) > 1 else 0
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--start-after", type=int, default=0,
@@ -800,11 +811,9 @@ def main(argv=None) -> None:
     if not len(g.days):
         print("no complete sessions in the pulled bars")
         return
-    # the session is complete once its 16:00 bar is in; today's session only after 16:00 ET
-    now_et = pd.Timestamp.now(tz=ET)
-    today = int(now_et.strftime("%Y%m%d"))
-    until = int(g.days[-1]) if (int(g.days[-1]) < today or now_et.hour * 60 + now_et.minute >= 16 * 60 + 5) \
-        else int(g.days[-2]) if len(g.days) > 1 else 0
+    until = last_complete(g, pd.Timestamp.now(tz=ET))
+    last = int(np.flatnonzero(g.has[-1])[-1])
+    print(f"feed ends {int(g.days[-1])} {minute_label(last)} ET; logging sessions through {until}")
     vxn = fetch_vxn()
     accts = {}
     for name, (sp, tp, dp, cols, _, dcols) in SETUPS.items():
