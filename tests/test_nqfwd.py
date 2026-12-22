@@ -209,3 +209,20 @@ def test_long_hold_runs_through_process():
     tr, days = nqfwd.process(g, nqfwd.Account(), int(g.days[d]) - 1, setup="long")
     assert len(days) == 1 and tr[0]["entry_et"] == "10:00" and tr[0]["exit_et"] == "16:00"
     assert set(tr[0]) == set(nqfwd.TRADE_COLS)
+
+
+def test_half_arrived_session_waits():
+    # The feed has stopped at 15:20 ET on the newest day: 350 bars, enough for the grid,
+    # but the exits after 15:20 would be made up. It must not be logged yet.
+    df = synth(days=30)
+    g = nqfwd.build_grid(df)
+    day, prev = int(g.days[-1]), int(g.days[-2])
+    later = pd.Timestamp(str(day), tz=nqfwd.ET) + pd.Timedelta(days=1, hours=17)
+    assert nqfwd.last_complete(g, later) == day
+    et = df.index.tz_convert(nqfwd.ET)
+    cut = pd.Timestamp(str(day), tz=nqfwd.ET) + pd.Timedelta(hours=15, minutes=20)
+    part = nqfwd.build_grid(df[et < cut])
+    assert int(part.days[-1]) == day                       # the grid itself accepts it
+    assert nqfwd.last_complete(part, later) == prev
+    # same day, before the close: never, even with bars
+    assert nqfwd.last_complete(g, cut) == prev
