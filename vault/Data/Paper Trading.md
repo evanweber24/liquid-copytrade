@@ -6,7 +6,7 @@ updated: 2026-12-22
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $462 (started at $500, -7.7%) · **Closed trades:** 4, 1 won
+**Equity:** $463 (started at $500, -7.4%) · **Closed trades:** 5, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[ETH]] | short | 2026-12-22 | 1506.45 | 1556.66 | $462 | +0.00 |
+| – | none | | | | | |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -26,10 +26,12 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 |---|---|---|---|---|---|
 | 12-22 20:29 | [[BTC]] | short | 4 | skip | closed in the last 24 hours |
 | 12-22 20:29 | [[ETH]] | short | 4 | open | $462 at 3x, stop 1556.66 |
+| 12-22 20:32 | [[ETH]] | short | 2 | close | consensus faded: consensus flipped to long; pnl +0.66 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
 |---|---|---|---|---|---|---|---|
+| [[ETH]] | short | 2026-12-22 | 2026-12-22 | 1506.45 | 1501.45 | +0.66 | consensus faded: consensus flipped to long |
 | [[BTC]] | short | 2026-12-20 | 2026-12-22 | 46753.1 | 45209.9 | +14.09 | consensus faded: only 1 holders, 100% agree |
 | [[HYPE]] | long | 2026-12-17 | 2026-12-17 | 65.4407 | 63.2277 | -17.24 | stop-loss |
 | [[ETH]] | short | 2026-12-17 | 2026-12-18 | 1485.76 | 1535.33 | -16.93 | stop-loss |
@@ -38,20 +40,20 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $489 (-2.2%) · **Exposure:** 0.36x gross, +0.36x net
+**Equity:** $489 (-2.3%) · **Exposure:** 0.36x gross, +0.36x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:ORCL | long | $89 | +18% |
-| [[ETH]] | long | $33 | +7% |
-| [[BTC]] | long | $53 | +11% |
+| [[ETH]] | long | $32 | +7% |
+| [[BTC]] | long | $52 | +11% |
 
 Last rebalance: 2026-12-22 20:29 UTC, 1 trades, $0.23 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $504 (+0.9%) · **Exposure:** 0.36x gross, -0.33x net · watching 25 traders
+**Equity:** $505 (+0.9%) · **Exposure:** 0.36x gross, -0.33x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
