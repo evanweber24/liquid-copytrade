@@ -69,4 +69,20 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 |---|---|---|---|---|---|
 | 20261218 | combine | 1 NQ | 0 | $0 |  |
 
-Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` (VXN-loose; VXN daily close from Cboe's public history) and `data/nq_forward/tenam/` (10 AM model).
+## Long hold: core entries, 3R target, held to the stop, target or 16:00 (exploratory)
+
+### Account (Topstep 50K model)
+- Attempt 1, stage **combine**, Combine P&L $-1,182, day 1
+- Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
+- Size next session: 5 MNQ (near drawdown)
+
+### Trades so far
+- 1 trades on 1 days of 1 sessions; win rate 0%; avg -59.1 pts; avg R -1.01; total $-1,182
+
+### Last 15 sessions
+
+| Day | Stage | Size | Trades | P&L | Event |
+|---|---|---|---|---|---|
+| 20261218 | combine | 1 NQ | 1 | $-1,182 |  |
+
+Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` (VXN-loose; VXN daily close from Cboe's public history), `data/nq_forward/tenam/` (10 AM model) and `data/nq_forward/long/` (long hold).
