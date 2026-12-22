@@ -40,20 +40,20 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $489 (-2.3%) · **Exposure:** 0.36x gross, +0.36x net
+**Equity:** $489 (-2.2%) · **Exposure:** 0.36x gross, +0.36x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:ORCL | long | $89 | +18% |
-| [[ETH]] | long | $32 | +7% |
-| [[BTC]] | long | $52 | +11% |
+| [[ETH]] | long | $33 | +7% |
+| [[BTC]] | long | $53 | +11% |
 
 Last rebalance: 2026-12-22 20:29 UTC, 1 trades, $0.23 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $505 (+0.9%) · **Exposure:** 0.36x gross, -0.33x net · watching 25 traders
+**Equity:** $504 (+0.9%) · **Exposure:** 0.48x gross, -0.45x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -76,11 +76,13 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | xyz:SOXL | short | $14 | -3% |
 | xyz:SMH | short | $20 | -4% |
 | xyz:ORCL | long | $8 | +2% |
+| AERO | short | $60 | -12% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-22 20:44 | 0x21c4… | AERO | opened | $60 |
 | 12-22 20:29 | 0xde29… | [[HYPE]] | closed | $0 |
 | 12-22 16:44 | 0xaf6f… | VVV | added | $0 |
 | 12-22 16:43 | 0xaf6f… | VVV | added | $0 |
@@ -92,12 +94,11 @@ Latest copied moves (UTC):
 | 12-22 15:17 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-22 14:35 | 0xb133… | XTEN | closed | $0 |
 | 12-22 14:34 | 0xb133… | XTEN | added | $45 |
-| 12-22 14:33 | 0xb133… | XTEN | opened | $12 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $501 (+0.1%) · **Exposure:** 0.15x gross, -0.03x net · 25 traders · **Costs paid:** $0.25
+**Equity:** $500 (+0.1%) · **Exposure:** 0.15x gross, -0.03x net · 25 traders · **Costs paid:** $0.25
 
 | market | side | size | share of equity |
 |---|---|---|---|
