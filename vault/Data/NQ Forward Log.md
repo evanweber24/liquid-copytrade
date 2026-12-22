@@ -3,7 +3,7 @@ tags: [data, nq, forward-test]
 ---
 # NQ Forward Log
 
-Paper only: what the frozen NQ setups from daytrade-lab would have done each session on real NQ futures, each with its own simulated Topstep account. Updated by the `nq-forward` workflow after each close. Nothing is traded.
+Paper only: what the frozen NQ setups from daytrade-lab would have done each session on real NQ futures, each with its own simulated prop account (Topstep, or Lucid Flex where it says so). Updated by the `nq-forward` workflow after each close. Nothing is traded.
 
 ## Core: noise-boundary setup
 
@@ -85,4 +85,16 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 |---|---|---|---|---|---|
 | 20261218 | combine | 1 NQ | 1 | $-1,182 |  |
 
-Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` (VXN-loose; VXN daily close from Cboe's public history), `data/nq_forward/tenam/` (10 AM model) and `data/nq_forward/long/` (long hold).
+## Long hold on Lucid Flex: 2 MNQ, evaluation days closed at +$1,500 or at the target (exploratory)
+
+### Account (Lucid Flex 50K model)
+- Attempt 1, stage **eval**, Eval P&L $0, day 0
+- Passes so far: 0. Fees paid: $0. Payouts kept: $0. **Net: $0**
+- Size next session: 2 MNQ
+
+### Last 15 sessions
+
+| Day | Stage | Size | Trades | P&L | Event |
+|---|---|---|---|---|---|
+
+Rules, costs and account rules: `src/lcr/nqfwd.py`. Raw logs: `data/nq_forward/` (core), `data/nq_forward/pdhl/` (core + prior-day breakout), `data/nq_forward/vxn/` (VXN-loose; VXN daily close from Cboe's public history), `data/nq_forward/tenam/` (10 AM model), `data/nq_forward/long/` (long hold) and `data/nq_forward/flex/` (long hold on Lucid Flex).
