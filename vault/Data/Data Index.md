@@ -1,45 +1,44 @@
 ---
 tags: [data-index]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-22]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-23]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
 - [[0x6fdc…e930]]
-- [[0xc9b2…481e]]
-- [[0xde29…5232]]
-- [[Penision Fund (0x0ddf)]]
+- [[0x8ec2…d981]]
+- [[0x05a1…f40f]]
 - [[0x29e1…e415]]
+- [[0xde29…5232]]
 - [[0x21c4…bd57]]
-- [[DOXXED (0x71df)]]
+- [[Penision Fund (0x0ddf)]]
+- [[0x8bae…ab6d]]
+- [[0xc9b2…481e]]
 - [[0x8eef…d985]]
-- [[0x4a70…cf32]]
-- [[0x67ab…fdc1]]
+- [[0xa6ac…d02d]]
 - [[0x0c89…f2df]]
-- [[0x56cd…276a]]
-- [[0x300b…060f]]
-- [[0x220e…eff9]]
-- [[0x3f96…9671]]
-- [[0x0133…1ab0]]
 - [[0x0a39…6312]]
-- [[0x6adc…072d]]
+- [[0x56cd…276a]]
 - [[0x54c3…17d0]]
-- [[0x7991…e3a2]]
-- [[0xacb6…efbd]]
+- [[0x605f…8011]]
 - [[0x89b7…1a77]]
-- [[0xf94b…82d5]]
+- [[0x86f2…2c39]]
+- [[0x9378…3183]]
 - [[0x0044…dc04]]
+- [[0x6434…cdd5]]
+- [[0x7991…e3a2]]
+- [[0x0133…1ab0]]
+- [[0xb798…4fbf]]
 
 ## Signals today
-- [[BTC]] (short)
-- [[ETH]] (short)
+- none
 
-## All trader notes (66)
+## All trader notes (69)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -85,9 +84,11 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x8eef…d985]]
 - [[0x91a9…3f70]]
 - [[0x9378…3183]]
+- [[0x93f0…369e]]
 - [[0x9490…2cef]]
 - [[0x9c52…d176]]
 - [[0xa36d…fc41]]
+- [[0xa6ac…d02d]]
 - [[0xacb6…efbd]]
 - [[0xaf6f…efc7]]
 - [[0xb133…6b2e]]
@@ -96,6 +97,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xb798…4fbf]]
 - [[0xc5f0…89ba]]
 - [[0xc9b2…481e]]
+- [[0xdab9…80a0]]
 - [[0xde29…5232]]
 - [[0xe1b4…9d8a]]
 - [[0xf642…9016]]
@@ -108,8 +110,8 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[ddan330 (0x102c)]]
 
 ## Market notes (5)
-- [[BTC]]
-- [[ETH]]
+- [[BTC]] (not a signal today)
+- [[ETH]] (not a signal today)
 - [[HYPE]] (not a signal today)
 - [[SOL]] (not a signal today)
 - [[ZEC]] (not a signal today)
