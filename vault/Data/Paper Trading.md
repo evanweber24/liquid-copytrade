@@ -40,13 +40,13 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $490 (-2.0%) · **Exposure:** 0.90x gross, -0.53x net
+**Equity:** $492 (-1.7%) · **Exposure:** 0.89x gross, -0.52x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:ORCL | long | $90 | +18% |
-| [[BTC]] | short | $157 | -32% |
-| [[SOL]] | short | $193 | -39% |
+| [[BTC]] | short | $156 | -32% |
+| [[SOL]] | short | $191 | -39% |
 
 Last rebalance: 2026-12-23 20:07 UTC, 3 trades, $0.42 in fees and slippage
 
@@ -80,6 +80,7 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-23 21:25 | 0x9378… | [[ZEC]] | closed | $0 |
 | 12-23 20:07 | 0x220e… | [[BTC]] | left watchlist | $0 |
 | 12-23 18:50 | 0x220e… | [[HYPE]] | added | $0 |
 | 12-23 18:50 | 0x220e… | [[ETH]] | added | $0 |
@@ -91,18 +92,16 @@ Latest copied moves (UTC):
 | 12-23 16:32 | 0x220e… | [[HYPE]] | added | $0 |
 | 12-23 16:27 | 0xde29… | [[HYPE]] | closed | $0 |
 | 12-23 15:56 | 0xde29… | [[HYPE]] | cut | $0 |
-| 12-23 15:27 | 0x220e… | [[ETH]] | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.3%) · **Exposure:** 0.13x gross, +0.00x net · 25 traders · **Costs paid:** $0.33
+**Equity:** $499 (-0.3%) · **Exposure:** 0.12x gross, -0.01x net · 25 traders · **Costs paid:** $0.34
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $2 | -0% |
 | [[ETH]] | short | $1 | -0% |
-| XMR | long | $6 | +1% |
 | xyz:SKHY | short | $23 | -5% |
 | xyz:EWY | long | $0 | +0% |
 | xyz:SKHX | long | $23 | +5% |
@@ -110,7 +109,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | [[HYPE]] | short | $4 | -1% |
 | xyz:PURRDAT | long | $4 | +1% |
 
-Last adjustment: 12-23 02:08 UTC, 2 trades, $0.03 in costs
+Last adjustment: 12-23 22:02 UTC, 1 trades, $0.00 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
