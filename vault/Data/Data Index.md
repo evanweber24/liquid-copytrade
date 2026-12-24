@@ -1,44 +1,44 @@
 ---
 tags: [data-index]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-23]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-24]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
 - [[0x6fdc…e930]]
 - [[0x8ec2…d981]]
-- [[0x05a1…f40f]]
 - [[0x29e1…e415]]
 - [[0xde29…5232]]
+- [[0x4a0b…e13a]]
 - [[0x21c4…bd57]]
-- [[Penision Fund (0x0ddf)]]
-- [[0x8bae…ab6d]]
-- [[0xc9b2…481e]]
 - [[0x8eef…d985]]
-- [[0xa6ac…d02d]]
-- [[0x0c89…f2df]]
-- [[0x0a39…6312]]
 - [[0x56cd…276a]]
+- [[0x220e…eff9]]
+- [[0x0a39…6312]]
 - [[0x54c3…17d0]]
+- [[0x809f…c436]]
+- [[0x9b5a…053c]]
 - [[0x605f…8011]]
 - [[0x89b7…1a77]]
-- [[0x86f2…2c39]]
-- [[0x9378…3183]]
-- [[0x0044…dc04]]
 - [[0x6434…cdd5]]
+- [[0xf94b…82d5]]
 - [[0x7991…e3a2]]
-- [[0x0133…1ab0]]
-- [[0xb798…4fbf]]
+- [[scaleup100x (0xccd7)]]
+- [[0x0044…dc04]]
+- [[0x86f2…2c39]]
+- [[0xfce0…f4c0]]
+- [[0xa26b…2f4a]]
+- [[0x3d5f…ebcf]]
 
 ## Signals today
 - none
 
-## All trader notes (69)
+## All trader notes (75)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -61,6 +61,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x3d5f…ebcf]]
 - [[0x3f96…9671]]
 - [[0x418a…8888]]
+- [[0x4a0b…e13a]]
 - [[0x4a70…cf32]]
 - [[0x4deb…1371]]
 - [[0x54c3…17d0]]
@@ -76,9 +77,11 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x7991…e3a2]]
 - [[0x7c27…c626]]
 - [[0x7df0…ceb3]]
+- [[0x809f…c436]]
 - [[0x8376…9a1e]]
 - [[0x86f2…2c39]]
 - [[0x89b7…1a77]]
+- [[0x8a65…215c]]
 - [[0x8bae…ab6d]]
 - [[0x8ec2…d981]]
 - [[0x8eef…d985]]
@@ -86,7 +89,9 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x9378…3183]]
 - [[0x93f0…369e]]
 - [[0x9490…2cef]]
+- [[0x9b5a…053c]]
 - [[0x9c52…d176]]
+- [[0xa26b…2f4a]]
 - [[0xa36d…fc41]]
 - [[0xa6ac…d02d]]
 - [[0xacb6…efbd]]
@@ -108,6 +113,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[DOXXED (0x71df)]]
 - [[Penision Fund (0x0ddf)]]
 - [[ddan330 (0x102c)]]
+- [[scaleup100x (0xccd7)]]
 
 ## Market notes (5)
 - [[BTC]] (not a signal today)
