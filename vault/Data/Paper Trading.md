@@ -51,16 +51,21 @@ Last rebalance: 2026-12-24 20:04 UTC, 2 trades, $0.25 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.8%) · **Exposure:** 0.32x gross, -0.32x net · watching 25 traders
+**Equity:** $496 (-0.8%) · **Exposure:** 0.43x gross, -0.43x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| VVV | short | $157 | -32% |
+| VVV | short | $214 | -43% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-24 23:21 | 0x0044… | VVV | added | $70 |
+| 12-24 23:10 | 0x0044… | VVV | added | $64 |
+| 12-24 23:09 | 0x0044… | VVV | added | $52 |
+| 12-24 23:08 | 0x0044… | VVV | added | $30 |
+| 12-24 23:07 | 0x0044… | VVV | added | $15 |
 | 12-24 23:05 | 0x0044… | VVV | added | $13 |
 | 12-24 23:04 | 0x0044… | VVV | opened | $9 |
 | 12-24 22:57 | 0x21c4… | VVV | added | $84 |
@@ -68,11 +73,6 @@ Latest copied moves (UTC):
 | 12-24 22:51 | 0x21c4… | VVV | added | $73 |
 | 12-24 22:45 | 0x220e… | [[BTC]] | added | $0 |
 | 12-24 22:30 | 0xccd7… | [[ZEC]] | cut | $0 |
-| 12-24 22:30 | 0x220e… | [[BTC]] | cut | $0 |
-| 12-24 22:23 | 0x220e… | [[BTC]] | cut | $0 |
-| 12-24 22:20 | 0x21c4… | VVV | added | $60 |
-| 12-24 22:19 | 0x21c4… | VVV | added | $39 |
-| 12-24 22:18 | 0x21c4… | VVV | added | $36 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
@@ -87,7 +87,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:EWY | long | $0 | +0% |
 | xyz:SKHX | long | $23 | +5% |
 | [[ZEC]] | short | $2 | -0% |
-| [[HYPE]] | short | $4 | -1% |
+| [[HYPE]] | short | $5 | -1% |
 | xyz:PURRDAT | long | $4 | +1% |
 
 Last adjustment: 12-23 22:02 UTC, 1 trades, $0.00 in costs
