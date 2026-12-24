@@ -51,16 +51,17 @@ Last rebalance: 2026-12-24 20:04 UTC, 2 trades, $0.25 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $497 (-0.6%) · **Exposure:** 0.00x gross, +0.00x net · watching 25 traders
+**Equity:** $497 (-0.6%) · **Exposure:** 0.12x gross, +0.12x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| – | flat | | |
+| VVV | long | $60 | +12% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-24 20:20 | 0x21c4… | VVV | opened | $60 |
 | 12-24 20:04 | 0x0ddf… | xyz:XYZ100 | left watchlist | $0 |
 | 12-24 20:04 | 0x0133… | kPEPE | left watchlist | $0 |
 | 12-24 20:04 | 0x0133… | [[ZEC]] | left watchlist | $0 |
@@ -72,7 +73,6 @@ Latest copied moves (UTC):
 | 12-24 20:04 | 0x0133… | NEAR | left watchlist | $0 |
 | 12-24 20:04 | 0x0133… | LTC | left watchlist | $0 |
 | 12-24 20:04 | 0x0133… | INJ | left watchlist | $0 |
-| 12-24 20:04 | 0x0133… | ICP | left watchlist | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
