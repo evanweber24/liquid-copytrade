@@ -53,48 +53,48 @@ Last rebalance: 2026-12-23 20:07 UTC, 3 trades, $0.42 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $498 (-0.4%) · **Exposure:** 0.30x gross, -0.20x net · watching 25 traders
+**Equity:** $498 (-0.4%) · **Exposure:** 0.26x gross, -0.22x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| ALGO | short | $12 | -2% |
-| COMP | short | $7 | -1% |
-| NEAR | short | $16 | -3% |
-| AXS | short | $8 | -2% |
-| GMT | short | $5 | -1% |
-| ICP | short | $8 | -2% |
-| PAXG | short | $13 | -3% |
-| SKY | short | $6 | -1% |
 | UNI | long | $0 | +0% |
-| ETC | short | $7 | -2% |
-| INJ | short | $8 | -2% |
-| LINK | short | $12 | -2% |
 | xyz:ORCL | long | $8 | +2% |
-| [[ZEC]] | short | $20 | -4% |
-| [[BTC]] | long | $17 | +3% |
-| BIO | short | $3 | -1% |
+| ALGO | long | $0 | +0% |
+| ATOM | short | $5 | -1% |
+| AXS | long | $0 | +0% |
+| [[BTC]] | short | $25 | -5% |
+| COMP | short | $12 | -2% |
+| FET | short | $3 | -1% |
+| GMT | long | $0 | +0% |
+| ICP | short | $7 | -1% |
+| INJ | short | $6 | -1% |
+| NEAR | short | $14 | -3% |
+| PAXG | short | $11 | -2% |
+| SNX | short | $5 | -1% |
+| [[ZEC]] | short | $25 | -5% |
+| SKY | short | $5 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-24 00:01 | 0x0133… | XLM | closed | $0 |
-| 12-24 00:01 | 0x0133… | TRX | closed | $0 |
-| 12-24 00:01 | 0x0133… | RUNE | closed | $0 |
-| 12-24 00:01 | 0x0133… | PENGU | closed | $0 |
-| 12-24 00:01 | 0x0133… | ETC | cut | $7 |
-| 12-24 00:01 | 0x0133… | CRV | closed | $0 |
-| 12-24 00:01 | 0x0133… | BIO | cut | $3 |
-| 12-23 22:28 | 0xb798… | [[BTC]] | closed | $0 |
-| 12-23 21:25 | 0x9378… | [[ZEC]] | closed | $0 |
-| 12-23 20:07 | 0x220e… | [[BTC]] | left watchlist | $0 |
-| 12-23 18:50 | 0x220e… | [[HYPE]] | added | $0 |
-| 12-23 18:50 | 0x220e… | [[ETH]] | added | $0 |
+| 12-24 00:04 | 0x0133… | [[ZEC]] | added | $25 |
+| 12-24 00:04 | 0x0133… | SNX | added | $5 |
+| 12-24 00:04 | 0x0133… | SKY | cut | $5 |
+| 12-24 00:04 | 0x0133… | LTC | cut | $0 |
+| 12-24 00:04 | 0x0133… | FET | added | $3 |
+| 12-24 00:04 | 0x0133… | ATOM | added | $5 |
+| 12-24 00:03 | 0x0133… | kPEPE | cut | $0 |
+| 12-24 00:03 | 0x0133… | [[ZEC]] | added | $25 |
+| 12-24 00:03 | 0x0133… | UNI | cut | $0 |
+| 12-24 00:03 | 0x0133… | SNX | opened | $5 |
+| 12-24 00:03 | 0x0133… | SKY | cut | $5 |
+| 12-24 00:03 | 0x0133… | S | cut | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.3%) · **Exposure:** 0.12x gross, -0.01x net · 25 traders · **Costs paid:** $0.34
+**Equity:** $499 (-0.3%) · **Exposure:** 0.12x gross, -0.01x net · 25 traders · **Costs paid:** $0.34
 
 | market | side | size | share of equity |
 |---|---|---|---|
