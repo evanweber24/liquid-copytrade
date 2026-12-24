@@ -40,27 +40,32 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $481 (-3.8%) · **Exposure:** 0.41x gross, -0.41x net
+**Equity:** $480 (-3.9%) · **Exposure:** 0.41x gross, -0.41x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[SOL]] | short | $198 | -41% |
+| [[SOL]] | short | $199 | -41% |
 
 Last rebalance: 2026-12-24 20:04 UTC, 2 trades, $0.25 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.8%) · **Exposure:** 0.07x gross, -0.07x net · watching 25 traders
+**Equity:** $496 (-0.8%) · **Exposure:** 0.12x gross, -0.12x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| VVV | short | $36 | -7% |
+| VVV | short | $60 | -12% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-24 22:30 | 0xccd7… | [[ZEC]] | cut | $0 |
+| 12-24 22:30 | 0x220e… | [[BTC]] | cut | $0 |
+| 12-24 22:23 | 0x220e… | [[BTC]] | cut | $0 |
+| 12-24 22:20 | 0x21c4… | VVV | added | $60 |
+| 12-24 22:19 | 0x21c4… | VVV | added | $39 |
 | 12-24 22:18 | 0x21c4… | VVV | added | $36 |
 | 12-24 22:17 | 0x220e… | [[BTC]] | cut | $0 |
 | 12-24 22:14 | 0x220e… | [[BTC]] | cut | $0 |
@@ -68,11 +73,6 @@ Latest copied moves (UTC):
 | 12-24 21:59 | 0xde29… | [[HYPE]] | closed | $0 |
 | 12-24 21:46 | 0x220e… | [[HYPE]] | added | $0 |
 | 12-24 21:46 | 0x220e… | [[ETH]] | added | $0 |
-| 12-24 21:16 | 0x21c4… | VVV | opened | $0 |
-| 12-24 20:47 | 0x21c4… | MELANIA | closed | $0 |
-| 12-24 20:45 | 0x21c4… | VVV | closed | $0 |
-| 12-24 20:45 | 0x21c4… | MELANIA | opened | $60 |
-| 12-24 20:26 | 0x21c4… | VVV | flipped | $60 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
@@ -87,7 +87,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:EWY | long | $0 | +0% |
 | xyz:SKHX | long | $23 | +5% |
 | [[ZEC]] | short | $2 | -0% |
-| [[HYPE]] | short | $4 | -1% |
+| [[HYPE]] | short | $5 | -1% |
 | xyz:PURRDAT | long | $4 | +1% |
 
 Last adjustment: 12-23 22:02 UTC, 1 trades, $0.00 in costs
