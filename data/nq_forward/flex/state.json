@@ -4,7 +4,7 @@
  "bal": 50000.0,
  "peak": 50000.0,
  "best": 0.0,
- "cdays": 1,
+ "cdays": 2,
  "fbal": 0.0,
  "fpeak": 0.0,
  "fdays": 0,
@@ -13,7 +13,7 @@
  "paid": 0.0,
  "fees": 105.0,
  "passes": 0,
- "last_day": 20261221,
+ "last_day": 20261222,
  "history": [],
  "cycle": 0.0
 }
