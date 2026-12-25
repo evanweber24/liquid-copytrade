@@ -51,16 +51,20 @@ Last rebalance: 2026-12-24 20:04 UTC, 2 trades, $0.25 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $498 (-0.3%) · **Exposure:** 0.39x gross, -0.39x net · watching 25 traders
+**Equity:** $499 (-0.3%) · **Exposure:** 0.30x gross, -0.30x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| VVV | short | $194 | -39% |
+| VVV | short | $151 | -30% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-25 02:34 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-25 02:22 | 0x0044… | VVV | closed | $0 |
+| 12-25 02:21 | 0x0044… | VVV | cut | $20 |
+| 12-25 02:20 | 0x0044… | VVV | cut | $24 |
 | 12-25 02:19 | 0x0044… | VVV | cut | $42 |
 | 12-25 02:04 | 0x3d5f… | [[HYPE]] | added | $0 |
 | 12-25 01:33 | 0xde29… | [[HYPE]] | opened | $0 |
@@ -69,10 +73,6 @@ Latest copied moves (UTC):
 | 12-25 00:37 | 0x3d5f… | xyz:MU | added | $0 |
 | 12-25 00:18 | 0x3d5f… | [[HYPE]] | opened | $0 |
 | 12-25 00:17 | 0x3d5f… | xyz:MU | added | $0 |
-| 12-25 00:17 | 0x3d5f… | FARTCOIN | closed | $0 |
-| 12-25 00:05 | 0x220e… | [[BTC]] | closed | $0 |
-| 12-25 00:05 | 0x21c4… | VVV | added | $94 |
-| 12-24 23:51 | 0x220e… | [[BTC]] | cut | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
