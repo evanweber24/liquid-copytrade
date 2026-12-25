@@ -8,17 +8,18 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## Core: noise-boundary setup
 
 ### Account (Topstep 50K model)
-- Attempt 1, stage **combine**, Combine P&L $861, day 3
+- Attempt 1, stage **combine**, Combine P&L $861, day 4
 - Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
 - Size next session: 1 NQ
 
 ### Trades so far
-- 1 trades on 1 days of 3 sessions; win rate 100%; avg +43.0 pts; avg R +0.74; total $861
+- 1 trades on 1 days of 4 sessions; win rate 100%; avg +43.0 pts; avg R +0.74; total $861
 
 ### Last 15 sessions
 
 | Day | Stage | Size | Trades | P&L | Event |
 |---|---|---|---|---|---|
+| 20261223 | combine | 1 NQ | 0 | $0 |  |
 | 20261222 | combine | 1 NQ | 0 | $0 |  |
 | 20261221 | combine | 1 NQ | 0 | $0 |  |
 | 20261218 | combine | 1 NQ | 1 | $861 |  |
@@ -26,18 +27,19 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## Core + prior-day high/low breakout (lead, exploratory)
 
 ### Account (Topstep 50K model)
-- Attempt 1, stage **combine**, Combine P&L $-1,097, day 3
+- Attempt 1, stage **combine**, Combine P&L $-660, day 4
 - Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
-- Size next session: 5 MNQ (near drawdown)
+- Size next session: 1 NQ
 
 ### Trades so far
-- 1 trades on 1 days of 3 sessions; win rate 0%; avg -54.8 pts; avg R -1.01; total $-1,097
-- pdhl: 1 trades, win rate 0%, total $-1,097
+- 2 trades on 2 days of 4 sessions; win rate 50%; avg -5.6 pts; avg R -0.11; total $-660
+- pdhl: 2 trades, win rate 50%, total $-660
 
 ### Last 15 sessions
 
 | Day | Stage | Size | Trades | P&L | Event |
 |---|---|---|---|---|---|
+| 20261223 | combine | 5 MNQ | 1 | $436 |  |
 | 20261222 | combine | 5 MNQ | 0 | $0 |  |
 | 20261221 | combine | 5 MNQ | 0 | $0 |  |
 | 20261218 | combine | 1 NQ | 1 | $-1,097 |  |
@@ -45,19 +47,20 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## VXN-loose: core, looser (1.25x band, 15-min checks) when VXN >= its 1-year median (exploratory)
 
 ### Account (Topstep 50K model)
-- Attempt 1, stage **combine**, Combine P&L $1,851, day 3
+- Attempt 1, stage **combine**, Combine P&L $1,851, day 4
 - Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
 - Size next session: 1 NQ
 
 ### Trades so far
-- 2 trades on 1 days of 3 sessions; win rate 100%; avg +46.3 pts; avg R +0.74; total $1,851
+- 2 trades on 1 days of 4 sessions; win rate 100%; avg +46.3 pts; avg R +0.74; total $1,851
 
-- Rule used: 1 loose days, 2 normal days
+- Rule used: 1 loose days, 3 normal days
 
 ### Last 15 sessions
 
 | Day | Stage | Size | Rule | VXN pct | Trades | P&L | Event |
 |---|---|---|---|---|---|---|---|
+| 20261223 | combine | 1 NQ | normal | 45 | 0 | $0 |  |
 | 20261222 | combine | 1 NQ | normal | 32 | 0 | $0 |  |
 | 20261221 | combine | 1 NQ | normal | 43 | 0 | $0 |  |
 | 20261218 | combine | 1 NQ | loose | 69 | 2 | $1,851 |  |
@@ -65,7 +68,7 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## 10 AM model, 10:00-11:30 (exploratory, no edge in the backtest)
 
 ### Account (Topstep 50K model)
-- Attempt 1, stage **combine**, Combine P&L $0, day 3
+- Attempt 1, stage **combine**, Combine P&L $0, day 4
 - Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
 - Size next session: 1 NQ
 
@@ -73,6 +76,7 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 
 | Day | Stage | Size | Trades | P&L | Event |
 |---|---|---|---|---|---|
+| 20261223 | combine | 1 NQ | 0 | $0 |  |
 | 20261222 | combine | 1 NQ | 0 | $0 |  |
 | 20261221 | combine | 1 NQ | 0 | $0 |  |
 | 20261218 | combine | 1 NQ | 0 | $0 |  |
@@ -80,17 +84,18 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## Long hold: core entries, 3R target, held to the stop, target or 16:00 (exploratory)
 
 ### Account (Topstep 50K model)
-- Attempt 1, stage **combine**, Combine P&L $-1,182, day 3
+- Attempt 1, stage **combine**, Combine P&L $-1,182, day 4
 - Passes so far: 0. Fees paid: $49. Payouts kept: $0. **Net: $-49**
 - Size next session: 5 MNQ (near drawdown)
 
 ### Trades so far
-- 1 trades on 1 days of 3 sessions; win rate 0%; avg -59.1 pts; avg R -1.01; total $-1,182
+- 1 trades on 1 days of 4 sessions; win rate 0%; avg -59.1 pts; avg R -1.01; total $-1,182
 
 ### Last 15 sessions
 
 | Day | Stage | Size | Trades | P&L | Event |
 |---|---|---|---|---|---|
+| 20261223 | combine | 5 MNQ | 0 | $0 |  |
 | 20261222 | combine | 5 MNQ | 0 | $0 |  |
 | 20261221 | combine | 5 MNQ | 0 | $0 |  |
 | 20261218 | combine | 1 NQ | 1 | $-1,182 |  |
@@ -98,7 +103,7 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 ## Long hold on Lucid Flex: 2 MNQ, evaluation days closed at +$1,500 or at the target (exploratory)
 
 ### Account (Lucid Flex 50K model)
-- Attempt 1, stage **eval**, Eval P&L $0, day 2
+- Attempt 1, stage **eval**, Eval P&L $0, day 3
 - Passes so far: 0. Fees paid: $105. Payouts kept: $0. **Net: $-105**
 - Size next session: 2 MNQ
 
@@ -106,6 +111,7 @@ Paper only: what the frozen NQ setups from daytrade-lab would have done each ses
 
 | Day | Stage | Size | Trades | P&L | Event |
 |---|---|---|---|---|---|
+| 20261223 | eval | 2 MNQ | 0 | $0 |  |
 | 20261222 | eval | 2 MNQ | 0 | $0 |  |
 | 20261221 | eval | 2 MNQ | 0 | $0 |  |
 
