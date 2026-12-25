@@ -1,44 +1,44 @@
 ---
 tags: [data-index]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-24]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-25]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
 - [[0x6fdc…e930]]
-- [[0x8ec2…d981]]
+- [[0xd24e…73b4]]
+- [[0x4a0b…e13a]]
 - [[0x29e1…e415]]
 - [[0xde29…5232]]
-- [[0x4a0b…e13a]]
 - [[0x21c4…bd57]]
-- [[0x8eef…d985]]
-- [[0x56cd…276a]]
-- [[0x220e…eff9]]
+- [[0x8bae…ab6d]]
+- [[Penision Fund (0x0ddf)]]
+- [[0x8376…9a1e]]
 - [[0x0a39…6312]]
+- [[0x5f2f…3a71]]
 - [[0x54c3…17d0]]
 - [[0x809f…c436]]
 - [[0x9b5a…053c]]
-- [[0x605f…8011]]
 - [[0x89b7…1a77]]
+- [[0x605f…8011]]
 - [[0x6434…cdd5]]
-- [[0xf94b…82d5]]
+- [[0x86f2…2c39]]
+- [[0xbd7b…e69a]]
 - [[0x7991…e3a2]]
 - [[scaleup100x (0xccd7)]]
-- [[0x0044…dc04]]
-- [[0x86f2…2c39]]
-- [[0xfce0…f4c0]]
+- [[0xe653…e6d2]]
+- [[0xe1b4…9d8a]]
 - [[0xa26b…2f4a]]
-- [[0x3d5f…ebcf]]
 
 ## Signals today
 - none
 
-## All trader notes (75)
+## All trader notes (80)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -64,6 +64,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x4a0b…e13a]]
 - [[0x4a70…cf32]]
 - [[0x4deb…1371]]
+- [[0x4fe1…2548]]
 - [[0x54c3…17d0]]
 - [[0x56cd…276a]]
 - [[0x58d1…f6ad]]
@@ -75,6 +76,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x6adc…072d]]
 - [[0x6fdc…e930]]
 - [[0x7991…e3a2]]
+- [[0x7b29…0794]]
 - [[0x7c27…c626]]
 - [[0x7df0…ceb3]]
 - [[0x809f…c436]]
@@ -100,11 +102,14 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xb3fe…495f]]
 - [[0xb428…2667]]
 - [[0xb798…4fbf]]
+- [[0xbd7b…e69a]]
 - [[0xc5f0…89ba]]
 - [[0xc9b2…481e]]
+- [[0xd24e…73b4]]
 - [[0xdab9…80a0]]
 - [[0xde29…5232]]
 - [[0xe1b4…9d8a]]
+- [[0xe653…e6d2]]
 - [[0xf642…9016]]
 - [[0xf92d…9b74]]
 - [[0xf94b…82d5]]
