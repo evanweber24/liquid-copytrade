@@ -44,7 +44,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $81 | -17% |
+| [[ETH]] | short | $80 | -17% |
 | [[SOL]] | short | $17 | -3% |
 | [[ZEC]] | long | $73 | +15% |
 | xyz:KIOXIA | long | $90 | +19% |
@@ -54,16 +54,18 @@ Last rebalance: 2026-12-25 19:51 UTC, 4 trades, $0.49 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.8%) · **Exposure:** 0.04x gross, -0.04x net · watching 25 traders
+**Equity:** $496 (-0.8%) · **Exposure:** 0.05x gross, -0.05x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
+| ME | short | $6 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-26 12:00 | 0x809f… | ME | opened | $6 |
 | 12-26 11:00 | 0x0a39… | XMR | closed | $0 |
 | 12-26 10:59 | 0x0a39… | XMR | opened | $99 |
 | 12-26 10:07 | 0xe653… | [[BTC]] | closed | $0 |
@@ -75,7 +77,6 @@ Latest copied moves (UTC):
 | 12-26 01:42 | 0xe1b4… | [[BTC]] | closed | $0 |
 | 12-26 01:41 | 0xe1b4… | [[BTC]] | cut | $0 |
 | 12-26 01:39 | 0xe1b4… | [[BTC]] | cut | $0 |
-| 12-26 00:55 | 0xde29… | [[HYPE]] | cut | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
