@@ -1,6 +1,6 @@
 ---
 tags: [paper-trading]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Paper Trading
 
@@ -40,13 +40,13 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $481 (-3.8%) · **Exposure:** 0.54x gross, +0.14x net
+**Equity:** $481 (-3.7%) · **Exposure:** 0.55x gross, +0.14x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ETH]] | short | $81 | -17% |
 | [[SOL]] | short | $17 | -4% |
-| [[ZEC]] | long | $73 | +15% |
+| [[ZEC]] | long | $74 | +15% |
 | xyz:KIOXIA | long | $90 | +19% |
 
 Last rebalance: 2026-12-25 19:51 UTC, 4 trades, $0.49 in fees and slippage
@@ -64,23 +64,23 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-25 18:41 | 0x220e… | [[HYPE]] | added | $0 |
-| 12-25 18:41 | 0x220e… | [[ETH]] | added | $0 |
-| 12-25 16:59 | 0x3d5f… | [[ZEC]] | cut | $0 |
-| 12-25 16:43 | 0xccd7… | [[ZEC]] | cut | $0 |
-| 12-25 16:35 | 0x220e… | [[HYPE]] | added | $0 |
-| 12-25 16:35 | 0x220e… | [[ETH]] | added | $0 |
-| 12-25 16:21 | 0x3d5f… | [[ZEC]] | added | $0 |
-| 12-25 16:14 | 0x4a0b… | [[BTC]] | opened | $21 |
-| 12-25 15:15 | 0x220e… | [[BTC]] | cut | $0 |
-| 12-25 15:10 | 0x220e… | [[BTC]] | cut | $0 |
-| 12-25 15:09 | 0x220e… | [[BTC]] | cut | $0 |
-| 12-25 14:38 | 0x220e… | [[BTC]] | cut | $0 |
+| 12-26 01:42 | 0xe1b4… | [[BTC]] | closed | $0 |
+| 12-26 01:41 | 0xe1b4… | [[BTC]] | cut | $0 |
+| 12-26 01:39 | 0xe1b4… | [[BTC]] | cut | $0 |
+| 12-26 00:55 | 0xde29… | [[HYPE]] | cut | $0 |
+| 12-26 00:29 | 0xde29… | [[HYPE]] | added | $0 |
+| 12-25 23:48 | 0xde29… | [[HYPE]] | opened | $0 |
+| 12-25 22:37 | 0xe1b4… | [[BTC]] | added | $0 |
+| 12-25 22:18 | 0xe1b4… | [[BTC]] | cut | $0 |
+| 12-25 22:09 | 0xe1b4… | [[BTC]] | added | $0 |
+| 12-25 20:44 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-25 20:35 | 0x4a0b… | [[BTC]] | added | $21 |
+| 12-25 20:32 | 0x4a0b… | SUI | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.4%) · **Exposure:** 0.12x gross, -0.01x net · 25 traders · **Costs paid:** $0.34
+**Equity:** $498 (-0.4%) · **Exposure:** 0.14x gross, +0.02x net · 25 traders · **Costs paid:** $0.35
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -90,10 +90,10 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:EWY | long | $0 | +0% |
 | xyz:SKHX | long | $23 | +5% |
 | [[ZEC]] | short | $2 | -0% |
-| [[HYPE]] | short | $4 | -1% |
 | xyz:PURRDAT | long | $4 | +1% |
+| [[HYPE]] | long | $13 | +3% |
 
-Last adjustment: 12-23 22:02 UTC, 1 trades, $0.00 in costs
+Last adjustment: 12-26 01:43 UTC, 1 trades, $0.01 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
