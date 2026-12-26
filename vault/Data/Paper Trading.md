@@ -40,14 +40,14 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $481 (-3.8%) · **Exposure:** 0.69x gross, +0.29x net
+**Equity:** $480 (-4.0%) · **Exposure:** 0.69x gross, +0.29x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $81 | -17% |
+| [[ETH]] | short | $80 | -17% |
 | [[SOL]] | short | $17 | -3% |
-| [[ZEC]] | long | $73 | +15% |
-| ETHFI | long | $88 | +18% |
+| [[ZEC]] | long | $72 | +15% |
+| ETHFI | long | $87 | +18% |
 | xyz:ORCL | long | $75 | +16% |
 
 Last rebalance: 2026-12-26 18:35 UTC, 3 trades, $0.33 in fees and slippage
@@ -81,7 +81,7 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.4%) · **Exposure:** 0.10x gross, -0.02x net · 25 traders · **Costs paid:** $0.36
+**Equity:** $498 (-0.4%) · **Exposure:** 0.07x gross, -0.05x net · 25 traders · **Costs paid:** $0.37
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -91,10 +91,10 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:EWY | long | $0 | +0% |
 | [[ZEC]] | short | $2 | -0% |
 | xyz:PURRDAT | long | $4 | +1% |
-| [[HYPE]] | long | $13 | +3% |
 | xyz:SKHX | long | $2 | +0% |
+| [[HYPE]] | short | $3 | -1% |
 
-Last adjustment: 12-26 17:36 UTC, 1 trades, $0.01 in costs
+Last adjustment: 12-26 21:35 UTC, 1 trades, $0.01 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
