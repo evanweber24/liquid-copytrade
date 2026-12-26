@@ -1,39 +1,39 @@
 ---
 tags: [data-index]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-25]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-26]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x9490…2cef]]
 - [[0x6fdc…e930]]
 - [[0xd24e…73b4]]
-- [[0x4a0b…e13a]]
+- [[0x8ec2…d981]]
 - [[0x29e1…e415]]
 - [[0xde29…5232]]
+- [[0x4a0b…e13a]]
 - [[0x21c4…bd57]]
-- [[0x8bae…ab6d]]
-- [[Penision Fund (0x0ddf)]]
 - [[0x8376…9a1e]]
+- [[0x8eef…d985]]
+- [[Penision Fund (0x0ddf)]]
 - [[0x0a39…6312]]
-- [[0x5f2f…3a71]]
+- [[0x0c89…f2df]]
 - [[0x54c3…17d0]]
-- [[0x809f…c436]]
-- [[0x9b5a…053c]]
 - [[0x89b7…1a77]]
-- [[0x605f…8011]]
+- [[0x809f…c436]]
 - [[0x6434…cdd5]]
+- [[0x605f…8011]]
 - [[0x86f2…2c39]]
-- [[0xbd7b…e69a]]
 - [[0x7991…e3a2]]
+- [[0xf94b…82d5]]
 - [[scaleup100x (0xccd7)]]
-- [[0xe653…e6d2]]
-- [[0xe1b4…9d8a]]
-- [[0xa26b…2f4a]]
+- [[0xdab9…80a0]]
+- [[0x3d5f…ebcf]]
+- [[0xf642…9016]]
 
 ## Signals today
 - none
