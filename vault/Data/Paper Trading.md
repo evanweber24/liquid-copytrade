@@ -44,7 +44,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $82 | -17% |
+| [[ETH]] | short | $81 | -17% |
 | [[SOL]] | short | $17 | -3% |
 | [[ZEC]] | long | $73 | +15% |
 | ETHFI | long | $88 | +18% |
@@ -55,17 +55,22 @@ Last rebalance: 2026-12-26 18:35 UTC, 3 trades, $0.33 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $496 (-0.9%) · **Exposure:** 0.11x gross, +0.03x net · watching 25 traders
+**Equity:** $496 (-0.9%) · **Exposure:** 0.11x gross, +0.02x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
 | [[ZEC]] | long | $34 | +7% |
+| xyz:XYZ100 | short | $1 | -0% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-27 15:03 | 0x0ddf… | xyz:XYZ100 | added | $1 |
+| 12-27 14:41 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-27 14:18 | 0xde29… | [[HYPE]] | cut | $0 |
+| 12-27 14:12 | 0xde29… | [[HYPE]] | cut | $0 |
 | 12-27 12:45 | 0xde29… | [[HYPE]] | added | $0 |
 | 12-27 10:10 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-27 09:42 | 0xf642… | [[ZEC]] | added | $34 |
@@ -74,10 +79,6 @@ Latest copied moves (UTC):
 | 12-27 09:39 | 0xf642… | [[ZEC]] | opened | $12 |
 | 12-27 07:06 | 0x0a39… | [[HYPE]] | closed | $0 |
 | 12-27 07:03 | 0x0a39… | [[HYPE]] | cut | $0 |
-| 12-27 06:55 | 0x0a39… | [[HYPE]] | added | $0 |
-| 12-27 06:54 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 12-27 06:48 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-27 06:45 | 0x0a39… | [[HYPE]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
