@@ -5,12 +5,12 @@ tags: [data, paper]
 
 Paper only. Account 4's idea run the way it was backtested: every trader's usual size is checked against what they really hold, and trader data is refreshed separately. Code: `src/lcr/account5.py`.
 
-**Equity:** $492.13 (-1.6% from $500) · **Exposure:** 0.69x gross, -0.54x net · 25 traders · **Costs paid:** $0.92
-Started 2026-12-22 04:36 UTC. Average exposure so far 0.60x. Updated 2026-12-27 16:45 UTC.
+**Equity:** $491.48 (-1.7% from $500) · **Exposure:** 0.69x gross, -0.55x net · 25 traders · **Costs paid:** $0.92
+Started 2026-12-22 04:36 UTC. Average exposure so far 0.60x. Updated 2026-12-27 20:45 UTC.
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| MEGA | short | $18 | -4% |
+| MEGA | short | $19 | -4% |
 | PONS | short | $20 | -4% |
 | XPL | short | $38 | -8% |
 | xyz:SKHX | long | $16 | +3% |
