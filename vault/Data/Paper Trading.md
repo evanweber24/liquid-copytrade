@@ -66,6 +66,8 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-27 12:45 | 0xde29… | [[HYPE]] | added | $0 |
+| 12-27 10:10 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-27 09:42 | 0xf642… | [[ZEC]] | added | $34 |
 | 12-27 09:41 | 0xf642… | [[ZEC]] | added | $34 |
 | 12-27 09:40 | 0xf642… | [[ZEC]] | added | $31 |
@@ -76,13 +78,11 @@ Latest copied moves (UTC):
 | 12-27 06:54 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-27 06:48 | 0x0a39… | [[HYPE]] | closed | $0 |
 | 12-27 06:45 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 12-27 06:09 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-27 06:04 | 0x0a39… | [[HYPE]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.5%) · **Exposure:** 0.08x gross, -0.05x net · 25 traders · **Costs paid:** $0.37
+**Equity:** $498 (-0.5%) · **Exposure:** 0.11x gross, -0.00x net · 25 traders · **Costs paid:** $0.38
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -93,9 +93,9 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | [[ZEC]] | short | $2 | -0% |
 | xyz:PURRDAT | long | $4 | +1% |
 | xyz:SKHX | long | $2 | +0% |
-| [[HYPE]] | short | $3 | -1% |
+| [[HYPE]] | long | $20 | +4% |
 
-Last adjustment: 12-26 21:35 UTC, 1 trades, $0.01 in costs
+Last adjustment: 12-27 13:29 UTC, 1 trades, $0.01 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
