@@ -61,24 +61,24 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
 | [[ZEC]] | long | $34 | +7% |
-| xyz:XYZ100 | short | $4 | -1% |
+| xyz:XYZ100 | short | $5 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-27 17:08 | 0x0ddf… | xyz:XYZ100 | added | $5 |
+| 12-27 17:08 | 0x4a0b… | STRK | added | $0 |
+| 12-27 17:04 | 0x4a0b… | NEAR | opened | $0 |
+| 12-27 17:02 | 0x4a0b… | xyz:QNT | opened | $0 |
+| 12-27 16:59 | 0x4a0b… | UNI | opened | $0 |
+| 12-27 16:57 | 0x4a0b… | STRK | opened | $0 |
+| 12-27 16:32 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-27 16:20 | 0x0ddf… | xyz:XYZ100 | added | $4 |
 | 12-27 15:43 | 0x0ddf… | xyz:XYZ100 | added | $2 |
 | 12-27 15:03 | 0x0ddf… | xyz:XYZ100 | added | $1 |
 | 12-27 14:41 | 0xde29… | [[HYPE]] | closed | $0 |
 | 12-27 14:18 | 0xde29… | [[HYPE]] | cut | $0 |
-| 12-27 14:12 | 0xde29… | [[HYPE]] | cut | $0 |
-| 12-27 12:45 | 0xde29… | [[HYPE]] | added | $0 |
-| 12-27 10:10 | 0xde29… | [[HYPE]] | opened | $0 |
-| 12-27 09:42 | 0xf642… | [[ZEC]] | added | $34 |
-| 12-27 09:41 | 0xf642… | [[ZEC]] | added | $34 |
-| 12-27 09:40 | 0xf642… | [[ZEC]] | added | $31 |
-| 12-27 09:39 | 0xf642… | [[ZEC]] | opened | $12 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
