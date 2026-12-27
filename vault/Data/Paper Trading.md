@@ -40,7 +40,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $482 (-3.7%) · **Exposure:** 0.71x gross, -0.08x net
+**Equity:** $482 (-3.6%) · **Exposure:** 0.71x gross, -0.08x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -60,12 +60,13 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
-| xyz:XYZ100 | short | $7 | -1% |
+| xyz:XYZ100 | short | $8 | -2% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-27 19:47 | 0x0ddf… | xyz:XYZ100 | added | $8 |
 | 12-27 19:23 | 0x0ddf… | xyz:XYZ100 | added | $7 |
 | 12-27 19:01 | 0xf642… | [[ZEC]] | left watchlist | $0 |
 | 12-27 17:49 | 0xf642… | [[ZEC]] | cut | $18 |
@@ -77,7 +78,6 @@ Latest copied moves (UTC):
 | 12-27 17:13 | 0x4a0b… | NEAR | added | $0 |
 | 12-27 17:10 | 0xde29… | [[HYPE]] | closed | $0 |
 | 12-27 17:08 | 0x0ddf… | xyz:XYZ100 | added | $5 |
-| 12-27 17:08 | 0x4a0b… | STRK | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
