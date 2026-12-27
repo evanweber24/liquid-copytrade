@@ -46,7 +46,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 |---|---|---|---|
 | [[ETH]] | short | $82 | -17% |
 | [[SOL]] | short | $17 | -3% |
-| [[ZEC]] | long | $73 | +15% |
+| [[ZEC]] | long | $74 | +15% |
 | ETHFI | long | $88 | +18% |
 | xyz:ORCL | long | $75 | +16% |
 
@@ -61,12 +61,13 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
 | [[ZEC]] | long | $34 | +7% |
-| xyz:XYZ100 | short | $2 | -0% |
+| xyz:XYZ100 | short | $4 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-27 16:20 | 0x0ddf… | xyz:XYZ100 | added | $4 |
 | 12-27 15:43 | 0x0ddf… | xyz:XYZ100 | added | $2 |
 | 12-27 15:03 | 0x0ddf… | xyz:XYZ100 | added | $1 |
 | 12-27 14:41 | 0xde29… | [[HYPE]] | closed | $0 |
@@ -78,7 +79,6 @@ Latest copied moves (UTC):
 | 12-27 09:41 | 0xf642… | [[ZEC]] | added | $34 |
 | 12-27 09:40 | 0xf642… | [[ZEC]] | added | $31 |
 | 12-27 09:39 | 0xf642… | [[ZEC]] | opened | $12 |
-| 12-27 07:06 | 0x0a39… | [[HYPE]] | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
