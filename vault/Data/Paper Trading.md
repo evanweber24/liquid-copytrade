@@ -6,7 +6,7 @@ updated: 2026-12-28
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $458 (started at $500, -8.3%) · **Closed trades:** 5, 2 won
+**Equity:** $456 (started at $500, -8.7%) · **Closed trades:** 5, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -45,10 +45,10 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $78 | -16% |
+| [[ETH]] | short | $79 | -16% |
 | [[SOL]] | short | $16 | -3% |
-| [[ZEC]] | long | $70 | +15% |
-| xyz:ORCL | long | $73 | +15% |
+| [[ZEC]] | long | $71 | +15% |
+| xyz:ORCL | long | $74 | +15% |
 | xyz:XYZ100 | short | $90 | -19% |
 
 Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
@@ -56,7 +56,7 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-0.9%) · **Exposure:** 0.16x gross, -0.03x net · watching 25 traders
+**Equity:** $495 (-0.9%) · **Exposure:** 0.11x gross, -0.08x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -64,12 +64,12 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | xyz:XYZ100 | short | $20 | -4% |
 | [[HYPE]] | short | $7 | -1% |
 | xyz:PURRDAT | long | $7 | +1% |
-| xyz:KIOXIA | long | $27 | +5% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 13:04 | 0xd24e… | xyz:KIOXIA | closed | $0 |
 | 12-28 12:17 | 0x102c… | TRB | added | $0 |
 | 12-28 12:17 | 0x102c… | NEO | added | $0 |
 | 12-28 12:16 | 0x102c… | JTO | added | $0 |
@@ -81,12 +81,11 @@ Latest copied moves (UTC):
 | 12-28 11:58 | 0x102c… | INIT | added | $0 |
 | 12-28 11:57 | 0x102c… | XTEN | closed | $0 |
 | 12-28 11:09 | 0xd24e… | xyz:KIOXIA | cut | $17 |
-| 12-28 11:07 | 0xd24e… | xyz:KIOXIA | cut | $24 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.3%) · **Exposure:** 0.11x gross, -0.08x net · 25 traders · **Costs paid:** $0.40
+**Equity:** $498 (-0.3%) · **Exposure:** 0.11x gross, -0.08x net · 25 traders · **Costs paid:** $0.40
 
 | market | side | size | share of equity |
 |---|---|---|---|
