@@ -6,7 +6,7 @@ updated: 2026-12-28
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $455 (started at $500, -9.0%) · **Closed trades:** 6, 2 won
+**Equity:** $456 (started at $500, -8.8%) · **Closed trades:** 6, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| – | none | | | | | |
+| [[BTC]] | long | 2026-12-28 | 48497 | 46880.4 | $455 | -0.01 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -29,6 +29,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 | 12-22 20:32 | [[ETH]] | short | 2 | close | consensus faded: consensus flipped to long; pnl +0.66 |
 | 12-28 07:46 | [[HYPE]] | short | 4 | open | $463 at 3x, stop 69.7786 |
 | 12-28 14:36 | [[HYPE]] | short | 4 | close | consensus faded: consensus flipped to long; pnl -7.59 |
+| 12-28 16:48 | [[BTC]] | long | 4 | open | $455 at 3x, stop 46880.4 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
@@ -43,7 +44,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $482 (-3.7%) · **Exposure:** 0.69x gross, -0.08x net
+**Equity:** $481 (-3.7%) · **Exposure:** 0.69x gross, -0.08x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -58,19 +59,23 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.0%) · **Exposure:** 0.09x gross, -0.07x net · watching 25 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.16x gross, -0.06x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:XYZ100 | short | $21 | -4% |
 | [[HYPE]] | short | $7 | -1% |
 | xyz:PURRDAT | long | $7 | +1% |
-| [[ETH]] | short | $12 | -2% |
+| [[ETH]] | short | $28 | -6% |
+| [[BTC]] | long | $18 | +4% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 16:48 | 0x4a0b… | [[BTC]] | opened | $18 |
+| 12-28 16:47 | 0x4a0b… | [[ETH]] | added | $28 |
+| 12-28 16:46 | 0x4a0b… | [[ETH]] | added | $18 |
 | 12-28 16:45 | 0x4a0b… | [[ETH]] | added | $12 |
 | 12-28 16:26 | 0x4a0b… | xyz:QNT | closed | $0 |
 | 12-28 16:26 | 0x4a0b… | [[BTC]] | closed | $0 |
@@ -80,9 +85,6 @@ Latest copied moves (UTC):
 | 12-28 15:59 | 0x4a0b… | xyz:QNT | cut | $0 |
 | 12-28 15:54 | 0x4a0b… | [[BTC]] | cut | $3 |
 | 12-28 15:49 | 0x102c… | xyz:XYZ100 | added | $0 |
-| 12-28 15:48 | 0x102c… | xyz:BMNR | closed | $0 |
-| 12-28 15:48 | 0x102c… | [[BTC]] | closed | $0 |
-| 12-28 15:47 | 0xde29… | [[HYPE]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
