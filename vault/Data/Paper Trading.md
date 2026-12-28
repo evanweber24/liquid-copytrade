@@ -6,7 +6,7 @@ updated: 2026-12-28
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $456 (started at $500, -8.7%) · **Closed trades:** 5, 2 won
+**Equity:** $455 (started at $500, -9.0%) · **Closed trades:** 6, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[HYPE]] | short | 2026-12-28 | 67.5276 | 69.7786 | $463 | +0.04 |
+| – | none | | | | | |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -28,10 +28,12 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 | 12-22 20:29 | [[ETH]] | short | 4 | open | $462 at 3x, stop 1556.66 |
 | 12-22 20:32 | [[ETH]] | short | 2 | close | consensus faded: consensus flipped to long; pnl +0.66 |
 | 12-28 07:46 | [[HYPE]] | short | 4 | open | $463 at 3x, stop 69.7786 |
+| 12-28 14:36 | [[HYPE]] | short | 4 | close | consensus faded: consensus flipped to long; pnl -7.59 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
 |---|---|---|---|---|---|---|---|
+| [[HYPE]] | short | 2026-12-28 | 2026-12-28 | 67.5276 | 68.5124 | -7.59 | consensus faded: consensus flipped to long |
 | [[ETH]] | short | 2026-12-22 | 2026-12-22 | 1506.45 | 1501.45 | +0.66 | consensus faded: consensus flipped to long |
 | [[BTC]] | short | 2026-12-20 | 2026-12-22 | 46753.1 | 45209.9 | +14.09 | consensus faded: only 1 holders, 100% agree |
 | [[HYPE]] | long | 2026-12-17 | 2026-12-17 | 65.4407 | 63.2277 | -17.24 | stop-loss |
@@ -56,12 +58,12 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.0%) · **Exposure:** 0.11x gross, -0.08x net · watching 25 traders
+**Equity:** $495 (-0.9%) · **Exposure:** 0.11x gross, -0.08x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $20 | -4% |
-| xyz:XYZ100 | short | $21 | -4% |
+| xyz:XYZ100 | short | $20 | -4% |
 | [[HYPE]] | short | $7 | -1% |
 | xyz:PURRDAT | long | $7 | +1% |
 
@@ -69,6 +71,9 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 14:31 | 0xde29… | [[HYPE]] | opened | $0 |
+| 12-28 14:30 | 0x4a0b… | STRK | added | $0 |
+| 12-28 14:22 | 0x4a0b… | STRK | added | $0 |
 | 12-28 14:14 | 0xd24e… | xyz:KIOXIA | closed | $0 |
 | 12-28 14:09 | 0xd24e… | xyz:KIOXIA | cut | $6 |
 | 12-28 14:05 | 0xd24e… | xyz:KIOXIA | cut | $7 |
@@ -78,9 +83,6 @@ Latest copied moves (UTC):
 | 12-28 13:36 | 0x8eef… | [[HYPE]] | added | $8 |
 | 12-28 13:23 | 0x102c… | USELESS | opened | $0 |
 | 12-28 13:12 | 0x102c… | STRK | opened | $0 |
-| 12-28 13:04 | 0xd24e… | xyz:KIOXIA | closed | $0 |
-| 12-28 12:17 | 0x102c… | TRB | added | $0 |
-| 12-28 12:17 | 0x102c… | NEO | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
