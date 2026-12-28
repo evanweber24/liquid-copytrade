@@ -6,7 +6,7 @@ updated: 2026-12-28
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $463 (started at $500, -7.4%) · **Closed trades:** 5, 2 won
+**Equity:** $462 (started at $500, -7.5%) · **Closed trades:** 5, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| – | none | | | | | |
+| [[HYPE]] | short | 2026-12-28 | 67.5276 | 69.7786 | $463 | +0.00 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -27,6 +27,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 | 12-22 20:29 | [[BTC]] | short | 4 | skip | closed in the last 24 hours |
 | 12-22 20:29 | [[ETH]] | short | 4 | open | $462 at 3x, stop 1556.66 |
 | 12-22 20:32 | [[ETH]] | short | 2 | close | consensus faded: consensus flipped to long; pnl +0.66 |
+| 12-28 07:46 | [[HYPE]] | short | 4 | open | $463 at 3x, stop 69.7786 |
 
 ## Closed trades
 | market | side | opened | closed | entry | exit | PnL | reason |
@@ -44,9 +45,9 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[ETH]] | short | $79 | -16% |
+| [[ETH]] | short | $78 | -16% |
 | [[SOL]] | short | $16 | -3% |
-| [[ZEC]] | long | $70 | +15% |
+| [[ZEC]] | long | $69 | +14% |
 | xyz:ORCL | long | $73 | +15% |
 | xyz:XYZ100 | short | $90 | -19% |
 
@@ -68,6 +69,7 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 07:46 | 0x89b7… | xyz:NATGAS | closed | $0 |
 | 12-28 07:14 | 0x8eef… | xyz:PURRDAT | opened | $7 |
 | 12-28 07:14 | 0x8eef… | [[HYPE]] | opened | $7 |
 | 12-28 06:22 | 0x8ec2… | [[BTC]] | opened | $0 |
@@ -79,7 +81,6 @@ Latest copied moves (UTC):
 | 12-28 02:09 | 0x102c… | SPX | closed | $0 |
 | 12-28 01:55 | 0x102c… | WLD | added | $0 |
 | 12-28 01:55 | 0x0a39… | XMR | closed | $0 |
-| 12-28 01:54 | 0x0a39… | XMR | added | $98 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
