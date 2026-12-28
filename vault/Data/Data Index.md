@@ -1,49 +1,50 @@
 ---
 tags: [data-index]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-27]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-28]] · [[Paper Trading]]
 
 ## Ranked today
-- [[0x9490…2cef]]
 - [[0xd24e…73b4]]
-- [[0x8ec2…d981]]
 - [[0x29e1…e415]]
 - [[0x4a0b…e13a]]
-- [[0xde29…5232]]
-- [[0x8376…9a1e]]
 - [[Penision Fund (0x0ddf)]]
-- [[0x7b9f…1733]]
-- [[0x5366…2b1c]]
+- [[0xde29…5232]]
 - [[0x8eef…d985]]
+- [[0x8376…9a1e]]
 - [[0x21c4…bd57]]
-- [[0x0c89…f2df]]
-- [[0x54c3…17d0]]
+- [[0x5366…2b1c]]
+- [[0xc960…d3a5]]
+- [[0xee85…4a47]]
+- [[zimbabwe trade (0x93ab)]]
 - [[0x0a39…6312]]
-- [[0x89b7…1a77]]
-- [[ddan330 (0x102c)]]
+- [[0x220e…eff9]]
+- [[0xffe4…7b52]]
 - [[0x0044…dc04]]
+- [[0x89b7…1a77]]
 - [[0x605f…8011]]
+- [[0x0905…a80e]]
+- [[0x9378…3183]]
 - [[0x6434…cdd5]]
-- [[0x7991…e3a2]]
 - [[0xf94b…82d5]]
+- [[0x7991…e3a2]]
 - [[0x86f2…2c39]]
-- [[0xe1b4…9d8a]]
-- [[scaleup100x (0xccd7)]]
+- [[0xa92f…97fc]]
 
 ## Signals today
 - none
 
-## All trader notes (83)
+## All trader notes (91)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
 - [[0x055d…0bc0]]
 - [[0x05a1…f40f]]
+- [[0x0905…a80e]]
 - [[0x0a39…6312]]
 - [[0x0c89…f2df]]
 - [[0x0e6d…8fe7]]
@@ -99,7 +100,9 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xa333…0766]]
 - [[0xa36d…fc41]]
 - [[0xa6ac…d02d]]
+- [[0xa92f…97fc]]
 - [[0xacb6…efbd]]
+- [[0xad22…4e44]]
 - [[0xaf6f…efc7]]
 - [[0xb133…6b2e]]
 - [[0xb3fe…495f]]
@@ -107,21 +110,26 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xb798…4fbf]]
 - [[0xbd7b…e69a]]
 - [[0xc5f0…89ba]]
+- [[0xc960…d3a5]]
 - [[0xc9b2…481e]]
 - [[0xd24e…73b4]]
 - [[0xdab9…80a0]]
 - [[0xde29…5232]]
 - [[0xe1b4…9d8a]]
 - [[0xe653…e6d2]]
+- [[0xee85…4a47]]
 - [[0xf642…9016]]
 - [[0xf92d…9b74]]
 - [[0xf94b…82d5]]
 - [[0xfce0…f4c0]]
+- [[0xffe4…7b52]]
 - [[BookeryTrucker94 (0x742b)]]
 - [[DOXXED (0x71df)]]
 - [[Penision Fund (0x0ddf)]]
 - [[ddan330 (0x102c)]]
+- [[eht (0x22c6)]]
 - [[scaleup100x (0xccd7)]]
+- [[zimbabwe trade (0x93ab)]]
 
 ## Market notes (5)
 - [[BTC]] (not a signal today)
