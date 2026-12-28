@@ -49,7 +49,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 |---|---|---|---|
 | [[ETH]] | short | $79 | -16% |
 | [[SOL]] | short | $16 | -3% |
-| [[ZEC]] | long | $71 | +15% |
+| [[ZEC]] | long | $72 | +15% |
 | xyz:ORCL | long | $74 | +15% |
 | xyz:XYZ100 | short | $90 | -19% |
 
@@ -58,36 +58,36 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-0.9%) · **Exposure:** 0.11x gross, -0.08x net · watching 25 traders
+**Equity:** $495 (-0.9%) · **Exposure:** 0.09x gross, -0.06x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
-| [[BTC]] | short | $20 | -4% |
-| xyz:XYZ100 | short | $20 | -4% |
+| xyz:XYZ100 | short | $21 | -4% |
 | [[HYPE]] | short | $7 | -1% |
 | xyz:PURRDAT | long | $7 | +1% |
+| [[BTC]] | short | $10 | -2% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 12-28 14:38 | 0x7991… | xyz:USAR | closed | $0 |
-| 12-28 14:37 | 0x7991… | xyz:USAR | opened | $12 |
-| 12-28 14:31 | 0xde29… | [[HYPE]] | opened | $0 |
-| 12-28 14:30 | 0x4a0b… | STRK | added | $0 |
-| 12-28 14:22 | 0x4a0b… | STRK | added | $0 |
-| 12-28 14:14 | 0xd24e… | xyz:KIOXIA | closed | $0 |
-| 12-28 14:09 | 0xd24e… | xyz:KIOXIA | cut | $6 |
-| 12-28 14:05 | 0xd24e… | xyz:KIOXIA | cut | $7 |
-| 12-28 13:49 | 0xd24e… | xyz:KIOXIA | added | $39 |
-| 12-28 13:48 | 0xd24e… | xyz:KIOXIA | opened | $3 |
-| 12-28 13:36 | 0x8eef… | xyz:PURRDAT | added | $8 |
-| 12-28 13:36 | 0x8eef… | [[HYPE]] | added | $8 |
+| 12-28 15:37 | 0x4a0b… | [[BTC]] | cut | $10 |
+| 12-28 15:33 | 0x54c3… | xyz:CRCL | closed | $0 |
+| 12-28 15:33 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-28 15:32 | 0x54c3… | xyz:CRCL | opened | $0 |
+| 12-28 15:29 | 0x4a0b… | xyz:STRC | closed | $0 |
+| 12-28 15:27 | 0x4a0b… | LIT | closed | $0 |
+| 12-28 15:17 | 0x4a0b… | xyz:SOXS | added | $0 |
+| 12-28 15:17 | 0x4a0b… | xyz:SOXL | added | $0 |
+| 12-28 15:13 | 0x102c… | xyz:SP500 | opened | $0 |
+| 12-28 15:13 | 0x4a0b… | MORPHO | added | $0 |
+| 12-28 15:12 | 0x4a0b… | MORPHO | opened | $0 |
+| 12-28 15:05 | 0x4a0b… | ALGO | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.3%) · **Exposure:** 0.19x gross, +0.00x net · 25 traders · **Costs paid:** $0.51
+**Equity:** $499 (-0.2%) · **Exposure:** 0.19x gross, +0.01x net · 25 traders · **Costs paid:** $0.51
 
 | market | side | size | share of equity |
 |---|---|---|---|
