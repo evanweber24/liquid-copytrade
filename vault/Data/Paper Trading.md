@@ -60,12 +60,14 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $20 | -4% |
-| xyz:XYZ100 | short | $19 | -4% |
+| xyz:XYZ100 | short | $21 | -4% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 02:37 | 0x0ddf… | xyz:XYZ100 | added | $21 |
+| 12-28 02:09 | 0x102c… | SPX | closed | $0 |
 | 12-28 01:55 | 0x102c… | WLD | added | $0 |
 | 12-28 01:55 | 0x0a39… | XMR | closed | $0 |
 | 12-28 01:54 | 0x0a39… | XMR | added | $98 |
@@ -76,8 +78,6 @@ Latest copied moves (UTC):
 | 12-28 01:45 | 0x0a39… | XMR | opened | $99 |
 | 12-28 01:27 | 0x102c… | VVV | cut | $0 |
 | 12-28 01:24 | 0x102c… | INIT | added | $0 |
-| 12-28 01:23 | 0x102c… | SPX | opened | $0 |
-| 12-28 01:22 | 0x102c… | XTEN | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
@@ -88,7 +88,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 |---|---|---|---|
 | [[BTC]] | short | $2 | -0% |
 | [[ETH]] | short | $1 | -0% |
-| xyz:SKHY | short | $22 | -4% |
+| xyz:SKHY | short | $22 | -5% |
 | xyz:EWY | long | $0 | +0% |
 | [[ZEC]] | short | $2 | -0% |
 | xyz:PURRDAT | long | $4 | +1% |
