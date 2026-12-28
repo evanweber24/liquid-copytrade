@@ -55,17 +55,20 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-0.9%) · **Exposure:** 0.08x gross, -0.08x net · watching 25 traders
+**Equity:** $495 (-0.9%) · **Exposure:** 0.28x gross, -0.28x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[BTC]] | short | $21 | -4% |
 | xyz:XYZ100 | short | $19 | -4% |
+| XMR | short | $99 | -20% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 01:45 | 0x0a39… | XMR | opened | $99 |
+| 12-28 01:27 | 0x102c… | VVV | cut | $0 |
 | 12-28 01:24 | 0x102c… | INIT | added | $0 |
 | 12-28 01:23 | 0x102c… | SPX | opened | $0 |
 | 12-28 01:22 | 0x102c… | XTEN | opened | $0 |
@@ -76,8 +79,6 @@ Latest copied moves (UTC):
 | 12-28 00:44 | 0x102c… | PUMP | added | $0 |
 | 12-28 00:10 | 0x102c… | MOVE | closed | $0 |
 | 12-27 23:38 | 0x102c… | INIT | added | $0 |
-| 12-27 23:37 | 0x102c… | BLUR | closed | $0 |
-| 12-27 23:34 | 0xccd7… | [[ZEC]] | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
