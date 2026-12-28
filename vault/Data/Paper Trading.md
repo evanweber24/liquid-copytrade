@@ -6,7 +6,7 @@ updated: 2026-12-28
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $457 (started at $500, -8.6%) · **Closed trades:** 6, 2 won
+**Equity:** $456 (started at $500, -8.8%) · **Closed trades:** 6, 2 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[BTC]] | long | 2026-12-28 | 48497 | 46880.4 | $455 | -0.03 |
+| [[BTC]] | long | 2026-12-28 | 48497 | 46880.4 | $455 | -0.04 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -59,7 +59,7 @@ Last rebalance: 2026-12-27 19:01 UTC, 2 trades, $0.20 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.1%) · **Exposure:** 0.39x gross, -0.29x net · watching 25 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.16x gross, -0.06x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -68,24 +68,23 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | xyz:PURRDAT | long | $7 | +1% |
 | [[ETH]] | short | $28 | -6% |
 | [[BTC]] | long | $18 | +4% |
-| ONDO | short | $114 | -23% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 23:03 | 0x9490… | xyz:SKHX | closed | $0 |
+| 12-28 23:01 | 0x9490… | xyz:SMSN | closed | $0 |
+| 12-28 23:00 | 0x9490… | xyz:SMSN | opened | $31 |
+| 12-28 23:00 | 0x9490… | xyz:SKHX | opened | $68 |
+| 12-28 22:55 | 0x54c3… | ONDO | closed | $0 |
+| 12-28 22:54 | 0x54c3… | ONDO | added | $114 |
 | 12-28 22:53 | 0x54c3… | ONDO | opened | $114 |
 | 12-28 22:40 | 0x102c… | xyz:SP500 | cut | $0 |
 | 12-28 22:39 | 0x102c… | NEO | closed | $0 |
 | 12-28 22:39 | 0x102c… | JTO | closed | $0 |
 | 12-28 22:39 | 0x102c… | INIT | closed | $0 |
 | 12-28 22:38 | 0x102c… | INIT | cut | $0 |
-| 12-28 22:37 | 0x102c… | INIT | cut | $0 |
-| 12-28 22:26 | 0x102c… | STRK | closed | $0 |
-| 12-28 22:17 | 0x102c… | TRB | closed | $0 |
-| 12-28 22:17 | 0x102c… | DYM | closed | $0 |
-| 12-28 22:16 | 0x102c… | BIGTIME | closed | $0 |
-| 12-28 22:14 | 0x102c… | WLD | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
@@ -104,7 +103,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:CL | short | $16 | -3% |
 | [[HYPE]] | long | $14 | +3% |
 | PURR | short | $5 | -1% |
-| SAGA | long | $39 | +8% |
+| SAGA | long | $38 | +8% |
 
 Last adjustment: 12-28 21:20 UTC, 1 trades, $0.08 in costs
 
