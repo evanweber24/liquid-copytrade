@@ -71,6 +71,8 @@ Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-28 14:38 | 0x7991… | xyz:USAR | closed | $0 |
+| 12-28 14:37 | 0x7991… | xyz:USAR | opened | $12 |
 | 12-28 14:31 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-28 14:30 | 0x4a0b… | STRK | added | $0 |
 | 12-28 14:22 | 0x4a0b… | STRK | added | $0 |
@@ -81,8 +83,6 @@ Latest copied moves (UTC):
 | 12-28 13:48 | 0xd24e… | xyz:KIOXIA | opened | $3 |
 | 12-28 13:36 | 0x8eef… | xyz:PURRDAT | added | $8 |
 | 12-28 13:36 | 0x8eef… | [[HYPE]] | added | $8 |
-| 12-28 13:23 | 0x102c… | USELESS | opened | $0 |
-| 12-28 13:12 | 0x102c… | STRK | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
