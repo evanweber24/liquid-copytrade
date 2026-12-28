@@ -44,7 +44,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $481 (-3.7%) · **Exposure:** 0.69x gross, -0.08x net
+**Equity:** $482 (-3.7%) · **Exposure:** 0.69x gross, -0.08x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.3%) · **Exposure:** 0.19x gross, +0.01x net · 25 traders · **Costs paid:** $0.51
+**Equity:** $499 (-0.3%) · **Exposure:** 0.14x gross, -0.06x net · 25 traders · **Costs paid:** $0.65
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -100,11 +100,11 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | [[ZEC]] | short | $2 | -0% |
 | xyz:PURRDAT | long | $4 | +1% |
 | xyz:SKHX | long | $2 | +0% |
-| [[HYPE]] | short | $3 | -1% |
 | xyz:CL | short | $16 | -3% |
-| PURR | long | $42 | +8% |
+| [[HYPE]] | long | $14 | +3% |
+| PURR | short | $6 | -1% |
 
-Last adjustment: 12-28 13:22 UTC, 1 trades, $0.12 in costs
+Last adjustment: 12-28 17:21 UTC, 2 trades, $0.14 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
