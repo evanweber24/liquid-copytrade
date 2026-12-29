@@ -6,7 +6,7 @@ updated: 2026-12-29
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $455 (started at $500, -8.9%) · **Closed trades:** 7, 3 won
+**Equity:** $451 (started at $500, -9.8%) · **Closed trades:** 7, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| XMR | short | 2026-12-29 | 391.96 | 405.025 | $459 | +0.04 |
+| XMR | short | 2026-12-29 | 391.96 | 405.025 | $459 | +0.05 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -47,21 +47,21 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $482 (-3.6%) · **Exposure:** 0.52x gross, -0.52x net
+**Equity:** $480 (-3.9%) · **Exposure:** 0.53x gross, -0.53x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ETH]] | short | $79 | -16% |
 | [[SOL]] | short | $16 | -3% |
-| xyz:XYZ100 | short | $91 | -19% |
-| [[ZEC]] | short | $65 | -13% |
+| xyz:XYZ100 | short | $90 | -19% |
+| [[ZEC]] | short | $67 | -14% |
 
 Last rebalance: 2026-12-28 23:52 UTC, 2 trades, $0.21 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.1%) · **Exposure:** 0.31x gross, -0.13x net · watching 25 traders
+**Equity:** $495 (-1.1%) · **Exposure:** 0.33x gross, -0.11x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -77,13 +77,17 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | UNI | long | $1 | +0% |
 | xyz:SILVER | long | $20 | +4% |
 | [[HYPE]] | short | $21 | -4% |
-| xyz:PURRDAT | long | $21 | +4% |
 | STRK | short | $26 | -5% |
+| xyz:PURRDAT | long | $29 | +6% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-29 16:20 | 0x8eef… | xyz:PURRDAT | added | $29 |
+| 12-29 16:18 | 0x5366… | [[ZEC]] | cut | $0 |
+| 12-29 16:18 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-29 16:08 | 0x5366… | [[ZEC]] | cut | $0 |
 | 12-29 15:37 | 0x0905… | STRK | added | $26 |
 | 12-29 15:20 | 0x0905… | STRK | added | $20 |
 | 12-29 14:54 | 0xde29… | [[HYPE]] | opened | $0 |
@@ -92,15 +96,11 @@ Latest copied moves (UTC):
 | 12-29 14:15 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-29 14:13 | 0x0a39… | [[HYPE]] | closed | $0 |
 | 12-29 14:12 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 12-29 14:11 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-29 14:09 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 12-29 14:02 | 0x0a39… | [[HYPE]] | closed | $0 |
-| 12-29 13:57 | 0x0a39… | [[HYPE]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.2%) · **Exposure:** 0.18x gross, -0.07x net · 25 traders · **Costs paid:** $0.82
+**Equity:** $499 (-0.2%) · **Exposure:** 0.17x gross, -0.07x net · 25 traders · **Costs paid:** $0.82
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | [[ZEC]] | short | $2 | -0% |
 | xyz:SKHX | long | $2 | +0% |
 | xyz:CL | short | $16 | -3% |
-| PURR | short | $6 | -1% |
+| PURR | short | $5 | -1% |
 | [[HYPE]] | short | $12 | -2% |
 | xyz:PURRDAT | long | $24 | +5% |
 
