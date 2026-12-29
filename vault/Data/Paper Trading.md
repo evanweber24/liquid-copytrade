@@ -6,7 +6,7 @@ updated: 2026-12-29
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $457 (started at $500, -8.6%) · **Closed trades:** 7, 3 won
+**Equity:** $459 (started at $500, -8.2%) · **Closed trades:** 7, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -61,7 +61,7 @@ Last rebalance: 2026-12-28 23:52 UTC, 2 trades, $0.21 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $494 (-1.1%) · **Exposure:** 0.38x gross, -0.12x net · watching 25 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.40x gross, -0.13x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -77,13 +77,15 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | UNI | long | $1 | +0% |
 | xyz:SILVER | long | $20 | +4% |
 | STRK | short | $26 | -5% |
-| [[HYPE]] | short | $38 | -8% |
-| xyz:PURRDAT | long | $39 | +8% |
+| [[HYPE]] | short | $44 | -9% |
+| xyz:PURRDAT | long | $44 | +9% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-29 18:36 | 0x8eef… | xyz:PURRDAT | added | $44 |
+| 12-29 18:36 | 0x8eef… | [[HYPE]] | added | $44 |
 | 12-29 18:35 | 0x8eef… | xyz:PURRDAT | added | $39 |
 | 12-29 18:31 | 0x0044… | [[ZEC]] | closed | $0 |
 | 12-29 18:31 | 0x21c4… | [[ZEC]] | closed | $0 |
@@ -94,13 +96,11 @@ Latest copied moves (UTC):
 | 12-29 18:22 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-29 18:05 | 0x220e… | [[BTC]] | added | $0 |
 | 12-29 17:37 | 0x8eef… | xyz:PURRDAT | added | $40 |
-| 12-29 17:37 | 0x8eef… | [[HYPE]] | added | $39 |
-| 12-29 17:32 | 0x220e… | [[BTC]] | added | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $500 (+0.0%) · **Exposure:** 0.18x gross, -0.08x net · 25 traders · **Costs paid:** $0.85
+**Equity:** $500 (+0.1%) · **Exposure:** 0.18x gross, -0.08x net · 25 traders · **Costs paid:** $0.85
 
 | market | side | size | share of equity |
 |---|---|---|---|
