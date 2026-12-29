@@ -1,44 +1,42 @@
 ---
 tags: [data-index]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-28]] · [[Paper Trading]]
+**Latest:** [[Data 2026-12-29]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0xd24e…73b4]]
+- [[0x8ec2…d981]]
 - [[0x29e1…e415]]
-- [[0x4a0b…e13a]]
-- [[Penision Fund (0x0ddf)]]
 - [[0xde29…5232]]
-- [[0x8eef…d985]]
-- [[0x8376…9a1e]]
-- [[0x21c4…bd57]]
+- [[Penision Fund (0x0ddf)]]
+- [[0x1f88…8609]]
 - [[0x5366…2b1c]]
-- [[0xc960…d3a5]]
-- [[0xee85…4a47]]
-- [[zimbabwe trade (0x93ab)]]
-- [[0x0a39…6312]]
-- [[0x220e…eff9]]
-- [[0xffe4…7b52]]
-- [[0x0044…dc04]]
-- [[0x89b7…1a77]]
-- [[0x605f…8011]]
+- [[0x4d79…8bd2]]
+- [[0x21c4…bd57]]
+- [[0x8eef…d985]]
+- [[0x8bae…ab6d]]
 - [[0x0905…a80e]]
-- [[0x9378…3183]]
-- [[0x6434…cdd5]]
+- [[0x0a39…6312]]
+- [[0xc360…bda0]]
+- [[0x0044…dc04]]
+- [[0x605f…8011]]
+- [[0xbe19…8bd1]]
 - [[0xf94b…82d5]]
+- [[0xacb6…efbd]]
 - [[0x7991…e3a2]]
+- [[0xe1b4…9d8a]]
 - [[0x86f2…2c39]]
-- [[0xa92f…97fc]]
+- [[eht (0x22c6)]]
 
 ## Signals today
 - none
 
-## All trader notes (91)
+## All trader notes (94)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -64,6 +62,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x418a…8888]]
 - [[0x4a0b…e13a]]
 - [[0x4a70…cf32]]
+- [[0x4d79…8bd2]]
 - [[0x4deb…1371]]
 - [[0x4fe1…2548]]
 - [[0x5366…2b1c]]
@@ -109,6 +108,8 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xb428…2667]]
 - [[0xb798…4fbf]]
 - [[0xbd7b…e69a]]
+- [[0xbe19…8bd1]]
+- [[0xc360…bda0]]
 - [[0xc5f0…89ba]]
 - [[0xc960…d3a5]]
 - [[0xc9b2…481e]]
