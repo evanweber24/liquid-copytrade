@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| XMR | short | 2026-12-29 | 391.96 | 405.025 | $459 | +0.02 |
+| XMR | short | 2026-12-29 | 391.96 | 405.025 | $459 | +0.03 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -47,21 +47,21 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $484 (-3.3%) · **Exposure:** 0.52x gross, -0.52x net
+**Equity:** $483 (-3.4%) · **Exposure:** 0.52x gross, -0.52x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ETH]] | short | $79 | -16% |
 | [[SOL]] | short | $16 | -3% |
 | xyz:XYZ100 | short | $90 | -19% |
-| [[ZEC]] | short | $63 | -13% |
+| [[ZEC]] | short | $64 | -13% |
 
 Last rebalance: 2026-12-28 23:52 UTC, 2 trades, $0.21 in fees and slippage
 
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-0.9%) · **Exposure:** 0.26x gross, -0.07x net · watching 25 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.26x gross, -0.08x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $499 (-0.3%) · **Exposure:** 0.14x gross, -0.11x net · 25 traders · **Costs paid:** $0.81
+**Equity:** $499 (-0.2%) · **Exposure:** 0.18x gross, -0.07x net · 25 traders · **Costs paid:** $0.82
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -108,13 +108,13 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:SKHY | short | $22 | -4% |
 | xyz:EWY | long | $0 | +0% |
 | [[ZEC]] | short | $2 | -0% |
-| xyz:PURRDAT | long | $4 | +1% |
 | xyz:SKHX | long | $2 | +0% |
 | xyz:CL | short | $16 | -3% |
 | PURR | short | $5 | -1% |
 | [[HYPE]] | short | $12 | -2% |
+| xyz:PURRDAT | long | $24 | +5% |
 
-Last adjustment: 12-29 01:18 UTC, 2 trades, $0.08 in costs
+Last adjustment: 12-29 13:14 UTC, 1 trades, $0.02 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
