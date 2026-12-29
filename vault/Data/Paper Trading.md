@@ -65,19 +65,24 @@ Last rebalance: 2026-12-29 21:19 UTC, 4 trades, $0.36 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $495 (-1.0%) · **Exposure:** 0.32x gross, -0.09x net · watching 23 traders
+**Equity:** $495 (-1.0%) · **Exposure:** 0.36x gross, -0.05x net · watching 23 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:XYZ100 | short | $20 | -4% |
 | STRK | short | $25 | -5% |
-| [[HYPE]] | short | $56 | -11% |
+| [[HYPE]] | short | $57 | -11% |
 | xyz:PURRDAT | long | $56 | +11% |
+| [[ETH]] | long | $22 | +4% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-29 22:38 | 0x22c6… | [[ETH]] | opened | $22 |
+| 12-29 22:29 | 0xde29… | [[HYPE]] | closed | $0 |
+| 12-29 22:24 | 0x22c6… | [[SOL]] | closed | $0 |
+| 12-29 22:24 | 0x22c6… | [[ETH]] | closed | $0 |
 | 12-29 21:19 | 0xde29… | [[HYPE]] | opened | $0 |
 | 12-29 21:19 | 0x6434… | xyz:DRAM | left watchlist | $0 |
 | 12-29 21:19 | 0x4a0b… | xyz:SOXS | left watchlist | $0 |
@@ -86,10 +91,6 @@ Latest copied moves (UTC):
 | 12-29 21:19 | 0x4a0b… | XMR | left watchlist | $0 |
 | 12-29 21:19 | 0x4a0b… | VVV | left watchlist | $0 |
 | 12-29 21:19 | 0x4a0b… | UNI | left watchlist | $0 |
-| 12-29 21:19 | 0x4a0b… | SUI | left watchlist | $0 |
-| 12-29 21:19 | 0x4a0b… | NEAR | left watchlist | $0 |
-| 12-29 21:19 | 0x4a0b… | MORPHO | left watchlist | $0 |
-| 12-29 21:19 | 0x4a0b… | [[ETH]] | left watchlist | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
