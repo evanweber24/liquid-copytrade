@@ -6,7 +6,7 @@ updated: 2026-12-30
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $452 (started at $500, -9.5%) · **Closed trades:** 8, 3 won
+**Equity:** $450 (started at $500, -9.9%) · **Closed trades:** 8, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -17,7 +17,7 @@ Simulated only. No real orders are placed. Written by the daily job after the da
 ## Open positions
 | market | side | opened | entry | stop | size | funding |
 |---|---|---|---|---|---|---|
-| [[HYPE]] | short | 2026-12-30 | 64.7702 | 66.9292 | $457 | +0.05 |
+| [[HYPE]] | short | 2026-12-30 | 64.7702 | 66.9292 | $457 | +0.06 |
 
 ## Latest decisions
 Every signal from the morning run, plus any trade the 15-minute checker made since (UTC times).
@@ -50,7 +50,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $481 (-3.8%) · **Exposure:** 0.70x gross, -0.51x net
+**Equity:** $480 (-3.9%) · **Exposure:** 0.71x gross, -0.51x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 | xyz:XYZ100 | short | $90 | -19% |
 | [[BTC]] | short | $90 | -19% |
 | [[ETH]] | long | $21 | +4% |
-| [[HYPE]] | short | $94 | -20% |
+| [[HYPE]] | short | $95 | -20% |
 | [[ZEC]] | long | $27 | +6% |
 
 Last rebalance: 2026-12-29 21:19 UTC, 4 trades, $0.36 in fees and slippage
@@ -66,21 +66,24 @@ Last rebalance: 2026-12-29 21:19 UTC, 4 trades, $0.36 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $490 (-1.9%) · **Exposure:** 0.61x gross, +0.08x net · watching 23 traders
+**Equity:** $489 (-2.3%) · **Exposure:** 0.46x gross, -0.08x net · watching 23 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | xyz:XYZ100 | short | $21 | -4% |
-| STRK | short | $30 | -6% |
-| xyz:PURRDAT | long | $79 | +16% |
-| [[HYPE]] | short | $78 | -16% |
+| xyz:PURRDAT | long | $80 | +16% |
+| [[HYPE]] | short | $79 | -16% |
 | NEAR | long | $13 | +3% |
-| XMR | long | $77 | +16% |
+| STRK | short | $33 | -7% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-30 14:01 | 0x0905… | STRK | added | $32 |
+| 12-30 13:57 | 0x0a39… | [[HYPE]] | closed | $0 |
+| 12-30 13:53 | 0x0a39… | XMR | closed | $0 |
+| 12-30 13:53 | 0x0a39… | [[HYPE]] | opened | $0 |
 | 12-30 13:43 | 0x0a39… | XMR | added | $77 |
 | 12-30 13:37 | 0x0a39… | XMR | added | $44 |
 | 12-30 13:36 | 0x0a39… | XMR | added | $36 |
@@ -89,10 +92,6 @@ Latest copied moves (UTC):
 | 12-30 11:58 | 0xe1b4… | NEAR | added | $13 |
 | 12-30 11:57 | 0xe1b4… | NEAR | added | $13 |
 | 12-30 11:52 | 0xe1b4… | NEAR | added | $11 |
-| 12-30 11:51 | 0xe1b4… | NEAR | added | $11 |
-| 12-30 11:49 | 0xe1b4… | NEAR | added | $10 |
-| 12-30 11:47 | 0xe1b4… | NEAR | added | $9 |
-| 12-30 11:47 | 0xde29… | [[HYPE]] | opened | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
