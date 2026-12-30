@@ -1,31 +1,31 @@
 ---
 address: 0x0ddf9bae2af4b874b96d287a5ad42eb47138a902
-score: 66
-updated: 2026-12-29
+score: 64
+updated: 2026-12-30
 tags: [trader, ranked]
 ---
 # Penision Fund (0x0ddf)
 
 `0x0ddf9bae2af4b874b96d287a5ad42eb47138a902` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/0x0ddf9bae2af4b874b96d287a5ad42eb47138a902)
 
-**Passes all filters, rank 5** (updated [[Data 2026-12-29]])
+**Passes all filters, rank 8** (updated [[Data 2026-12-30]])
 
 | | |
 |---|---|
-| Score | 66 / 100 |
-| Return 7d / 30d / 90d | 0.0% / 10.7% / 11% |
-| PnL 90d / all time | $2,739,846 / $20,602,251 |
-| Sharpe-like (90d) | 8.1 |
+| Score | 64 / 100 |
+| Return 7d / 30d / 90d | 1.6% / 12.1% / 12% |
+| PnL 90d / all time | $3,068,065 / $20,851,443 |
+| Sharpe-like (90d) | 7.7 |
 | Drawdown 90d (theirs / at your 2.5x) | 1% / 1% |
-| Leverage now | 2.9x |
+| Leverage now | 2.8x |
 | Trades (30d) | 7382 |
-| Typical account | $26,595,138 |
-| Money in/out (30d) | $-2,017,187 |
+| Typical account | $26,597,258 |
+| Money in/out (30d) | $-2,025,233 |
 
 ## Open positions
 | market | side | size | leverage |
 |---|---|---|---|
-| xyz:XYZ100 | short | $27,755,000 | 3x |
+| xyz:XYZ100 | short | $27,431,000 | 3x |
 
 ## History
 <!-- history: one row per day, newest last -->
@@ -39,3 +39,4 @@ tags: [trader, ranked]
 | 2026-12-27 | 66 | 3.2% | 10.2% | 10% | 1% | 3.0x | 1 |
 | 2026-12-28 | 70 | -0.0% | 10.1% | 10% | 1% | 3.0x | 1 |
 | 2026-12-29 | 66 | 0.0% | 10.7% | 11% | 1% | 2.9x | 1 |
+| 2026-12-30 | 64 | 1.6% | 12.1% | 12% | 1% | 2.8x | 1 |

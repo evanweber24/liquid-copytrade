@@ -1,34 +1,34 @@
 ---
 address: 0x8bae3527e5a33fa0cf184f37bc112d071463ab6d
-score: 52
-updated: 2026-12-29
+score: 49
+updated: 2026-12-30
 tags: [trader, ranked]
 ---
 # 0x8bae…ab6d
 
 `0x8bae3527e5a33fa0cf184f37bc112d071463ab6d` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/0x8bae3527e5a33fa0cf184f37bc112d071463ab6d)
 
-**Passes all filters, rank 11** (updated [[Data 2026-12-29]])
+**Passes all filters, rank 15** (updated [[Data 2026-12-30]])
 
 | | |
 |---|---|
-| Score | 52 / 100 |
-| Return 7d / 30d / 90d | 4.4% / 9.6% / 43% |
-| PnL 90d / all time | $1,571,589 / $13,090,090 |
-| Sharpe-like (90d) | 4.6 |
+| Score | 49 / 100 |
+| Return 7d / 30d / 90d | 5.8% / 11.0% / 43% |
+| PnL 90d / all time | $1,548,600 / $13,138,958 |
+| Sharpe-like (90d) | 4.5 |
 | Drawdown 90d (theirs / at your 2.5x) | 4% / 5% |
-| Leverage now | 2.0x |
+| Leverage now | 1.9x |
 | Trades (30d) | 466 |
-| Typical account | $3,357,281 |
-| Money in/out (30d) | $-174 |
+| Typical account | $3,357,313 |
+| Money in/out (30d) | $-0 |
 
 ## Open positions
 | market | side | size | leverage |
 |---|---|---|---|
-| NXPC | long | $521,709 | 3x |
-| YGG | long | $519,719 | 3x |
-| SUSHI | long | $496,660 | 3x |
-| xyz:BABA | long | $178,822 | 1x |
+| NXPC | long | $534,175 | 3x |
+| YGG | long | $531,989 | 3x |
+| SUSHI | long | $515,911 | 3x |
+| xyz:BABA | long | $179,017 | 1x |
 
 ## History
 <!-- history: one row per day, newest last -->
@@ -42,3 +42,4 @@ tags: [trader, ranked]
 | 2026-12-23 | 63 | 0.0% | 4.9% | 44% | 3% | 3.0x | 2 |
 | 2026-12-25 | 66 | 0.0% | 5.0% | 42% | 3% | 3.0x | 2 |
 | 2026-12-29 | 52 | 4.4% | 9.6% | 43% | 5% | 2.0x | 4 |
+| 2026-12-30 | 49 | 5.8% | 11.0% | 43% | 5% | 1.9x | 4 |
