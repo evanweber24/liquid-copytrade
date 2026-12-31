@@ -41,7 +41,7 @@ jobs:
           git config user.name "liquid-copytrade bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
-          last_note=0; pending_note=0
+          last_note=0; pending_note=0; bad=0
           # Skip a check while the daily job is running: it rewrites the same paper account.
           daily_busy() {
             n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-pull.yml/runs?status=in_progress" --jq '.total_count' 2>/dev/null || echo 0)
@@ -50,13 +50,12 @@ jobs:
           }
           check() {
             if daily_busy; then echo "$(date -u +%H:%M) daily job running, skip"; return; fi
-            rm -f data/paper.sqlite data/paper.sqlite.gz changed.txt; mkdir -p data
-            gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data --clobber && gunzip -f data/paper.sqlite.gz \
-              || { echo "no paper account yet"; return; }
-            python -m lcr.paper --watch --paper-db data/paper.sqlite --changed-file changed.txt || { echo "check failed"; return; }
+            rm -f changed.txt
+            bash scripts/paper_store.sh get || { echo "couldn't load the paper account"; bad=$((bad + 1)); return 0; }
+            python -m lcr.paper --watch --paper-db data/paper.sqlite --changed-file changed.txt || { echo "check failed"; bad=$((bad + 1)); return 0; }
             if daily_busy; then echo "daily job started meanwhile, discard this check"; return; fi
-            gzip -kf data/paper.sqlite
-            gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
+            bash scripts/paper_store.sh put || { echo "couldn't save the paper account"; bad=$((bad + 1)); return 0; }
+            bad=0
             [ "$(cat changed.txt 2>/dev/null)" = "1" ] && pending_note=1
             [ "$pending_note" = "1" ] || return 0
             [ $(( $(date +%s) - last_note )) -ge "$NOTE_EVERY_SECONDS" ] || return 0
@@ -70,6 +69,8 @@ jobs:
           }
           while :; do
             echo "::group::check $(date -u '+%F %H:%M:%S')"; check; echo "::endgroup::"
+            # 15 bad checks in a row: fail, so GitHub sends an email. The hourly cron starts it again.
+            [ "$bad" -lt 15 ] || { echo "::error::paper accounts not updating"; exit 1; }
             now=$(date +%s); next=$(( (now / CHECK_SECONDS + 1) * CHECK_SECONDS ))
             [ "$next" -lt "$end" ] || break
             sleep $(( next - now ))
