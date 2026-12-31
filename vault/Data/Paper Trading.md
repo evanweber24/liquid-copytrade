@@ -52,7 +52,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $474 (-5.2%) · **Exposure:** 1.07x gross, -0.64x net
+**Equity:** $475 (-5.0%) · **Exposure:** 1.07x gross, -0.63x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 | xyz:XYZ100 | short | $89 | -19% |
 | [[BTC]] | short | $95 | -20% |
 | [[ETH]] | long | $22 | +5% |
-| [[HYPE]] | short | $98 | -21% |
+| [[HYPE]] | short | $99 | -21% |
 | STRK | short | $104 | -22% |
 | xyz:PURRDAT | long | $81 | +17% |
 
@@ -97,7 +97,7 @@ Latest copied moves (UTC):
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $500 (-0.1%) · **Exposure:** 0.32x gross, -0.05x net · 25 traders · **Costs paid:** $0.97
+**Equity:** $500 (-0.1%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $1.03
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -109,10 +109,10 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:CL | short | $16 | -3% |
 | PURR | short | $5 | -1% |
 | xyz:SKHY | short | $2 | -0% |
-| [[HYPE]] | short | $64 | -13% |
-| xyz:PURRDAT | long | $65 | +13% |
+| [[HYPE]] | short | $9 | -2% |
+| xyz:PURRDAT | long | $9 | +2% |
 
-Last adjustment: 12-30 21:11 UTC, 2 trades, $0.07 in costs
+Last adjustment: 12-31 01:10 UTC, 2 trades, $0.06 in costs
 
 ## How closely we follow them
 Since 2026-12-17, measured at each daily run. The traders' number is what they made on their own accounts; ours are at our own prices, after costs, at our smaller size, so a gap is expected. A gap that keeps growing means the copying itself is losing money.
