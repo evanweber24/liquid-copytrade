@@ -104,13 +104,11 @@ jobs:
         run: |
           mkdir -p data
           gh release download "$RELEASE_TAG" -p hl.sqlite.gz -D data && gunzip -f data/hl.sqlite.gz
-          gh release download "$RELEASE_TAG" -p paper.sqlite.gz -D data && gunzip -f data/paper.sqlite.gz || echo "no paper account yet"
+          bash scripts/paper_store.sh get
       - name: Paper trade (simulated only)
         run: python -m lcr.paper --db "$DB" --paper-db data/paper.sqlite
       - name: Upload paper account
-        run: |
-          gzip -kf data/paper.sqlite
-          gh release upload "$RELEASE_TAG" data/paper.sqlite.gz --clobber
+        run: bash scripts/paper_store.sh put
       - name: Write vault notes
         run: |
           python -m lcr.vault --db "$DB" --vault vault --paper-db data/paper.sqlite
