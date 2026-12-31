@@ -52,7 +52,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $475 (-4.9%) · **Exposure:** 1.06x gross, -0.63x net
+**Equity:** $476 (-4.7%) · **Exposure:** 1.06x gross, -0.63x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -61,8 +61,8 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 | [[BTC]] | short | $94 | -20% |
 | [[ETH]] | long | $22 | +5% |
 | [[HYPE]] | short | $98 | -21% |
-| STRK | short | $105 | -22% |
-| xyz:PURRDAT | long | $80 | +17% |
+| STRK | short | $104 | -22% |
+| xyz:PURRDAT | long | $81 | +17% |
 
 Last rebalance: 2026-12-30 20:42 UTC, 3 trades, $0.24 in fees and slippage
 
@@ -76,24 +76,24 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | xyz:XYZ100 | short | $20 | -4% |
 | [[HYPE]] | short | $47 | -10% |
 | xyz:PURRDAT | long | $49 | +10% |
-| [[BTC]] | short | $1 | -0% |
+| [[BTC]] | short | $4 | -1% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 12-31 02:02 | 0x0ddf… | [[BTC]] | added | $4 |
+| 12-31 02:01 | 0x0ddf… | [[BTC]] | added | $4 |
+| 12-31 02:00 | 0x0ddf… | [[BTC]] | added | $3 |
+| 12-31 01:59 | 0x0ddf… | [[BTC]] | added | $3 |
+| 12-31 01:56 | 0x0ddf… | [[BTC]] | added | $3 |
+| 12-31 01:52 | 0x0ddf… | [[BTC]] | added | $2 |
+| 12-31 01:51 | 0x0ddf… | [[BTC]] | added | $2 |
+| 12-31 01:49 | 0x0ddf… | [[BTC]] | added | $2 |
+| 12-31 01:48 | 0x0ddf… | [[BTC]] | added | $1 |
 | 12-31 01:47 | 0x0ddf… | [[BTC]] | added | $1 |
 | 12-31 01:45 | 0x0ddf… | [[BTC]] | added | $1 |
 | 12-31 01:44 | 0x0ddf… | [[BTC]] | added | $0 |
-| 12-31 01:43 | 0x0ddf… | [[BTC]] | opened | $0 |
-| 12-31 01:03 | 0x6fdc… | [[ZEC]] | closed | $0 |
-| 12-31 01:02 | 0x6fdc… | [[ZEC]] | opened | $0 |
-| 12-31 01:00 | 0x0905… | STRK | closed | $0 |
-| 12-31 00:59 | 0x0905… | STRK | cut | $3 |
-| 12-31 00:58 | 0x0905… | STRK | cut | $10 |
-| 12-31 00:57 | 0x0905… | STRK | cut | $17 |
-| 12-31 00:56 | 0x0905… | STRK | cut | $20 |
-| 12-31 00:55 | 0x0905… | STRK | cut | $22 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
