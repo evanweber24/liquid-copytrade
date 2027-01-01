@@ -6,7 +6,7 @@ updated: 2027-01-01
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $442 (started at $500, -11.6%) · **Closed trades:** 9, 3 won
+**Equity:** $442 (started at $500, -11.5%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -72,17 +72,17 @@ Last rebalance: 2026-12-21 22:07 UTC, 1 trades, $0.09 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $489 (-2.3%) · **Exposure:** 0.20x gross, -0.19x net · watching 25 traders
+**Equity:** $489 (-2.3%) · **Exposure:** 0.00x gross, +0.00x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | [[ZEC]] | long | $2 | +0% |
-| PENGU | short | $97 | -20% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 01-01 20:24 | 0x6fdc… | PENGU | closed | $0 |
 | 01-01 20:23 | 0x6fdc… | PENGU | opened | $97 |
 | 01-01 20:02 | 0xc481… | [[ZEC]] | added | $2 |
 | 01-01 19:20 | 0xc481… | [[ZEC]] | added | $2 |
@@ -94,12 +94,11 @@ Latest copied moves (UTC):
 | 01-01 17:41 | 0xc481… | [[ZEC]] | added | $2 |
 | 01-01 17:40 | 0xc481… | [[ZEC]] | added | $2 |
 | 01-01 17:14 | 0xc481… | PUMP | opened | $0 |
-| 01-01 17:13 | 0xc481… | [[ZEC]] | added | $2 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.3%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
+**Equity:** $498 (-0.4%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
 
 | market | side | size | share of equity |
 |---|---|---|---|
