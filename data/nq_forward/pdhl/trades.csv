@@ -2,3 +2,4 @@ day,attempt,stage,entry_et,exit_et,dir,reason,inst,qty,net_pts,R,usd,src
 20261218,1,combine,09:49,09:55,long,stop,NQ,1,-54.83,-1.013,-1096.64,pdhl
 20261223,1,combine,09:41,09:56,long,time,MNQ,5,43.63,0.793,436.3,pdhl
 20261228,1,combine,14:24,14:39,long,time,NQ,1,0.28,0.005,5.5,pdhl
+20261230,1,combine,10:36,10:51,short,time,NQ,1,-33.22,-0.627,-664.5,pdhl
