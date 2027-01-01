@@ -6,7 +6,7 @@ updated: 2027-01-01
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $456 (started at $500, -8.9%) · **Closed trades:** 9, 3 won
+**Equity:** $456 (started at $500, -8.8%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -42,7 +42,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $478 (-4.3%) · **Exposure:** 0.83x gross, -0.40x net
+**Equity:** $478 (-4.4%) · **Exposure:** 0.83x gross, -0.40x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -59,35 +59,35 @@ Last rebalance: 2027-01-01 21:19 UTC, 1 trades, $0.12 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $489 (-2.3%) · **Exposure:** 0.04x gross, -0.01x net · watching 25 traders
+**Equity:** $489 (-2.3%) · **Exposure:** 0.05x gross, -0.02x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | NEAR | long | $7 | +1% |
-| [[BTC]] | short | $11 | -2% |
 | ADA | short | $2 | -0% |
+| [[BTC]] | short | $16 | -3% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 01-01 23:04 | 0x102c… | xyz:XYZ100 | cut | $0 |
-| 01-01 23:04 | 0x4a0b… | ADA | added | $2 |
-| 01-01 23:03 | 0x102c… | BANANA | opened | $0 |
-| 01-01 23:02 | 0x102c… | xyz:SP500 | cut | $0 |
-| 01-01 23:01 | 0x6434… | [[HYPE]] | cut | $0 |
-| 01-01 22:54 | 0x102c… | xyz:SP500 | cut | $0 |
-| 01-01 22:52 | 0x102c… | ZEN | closed | $0 |
-| 01-01 22:52 | 0x102c… | WLFI | cut | $0 |
-| 01-01 22:51 | 0x102c… | xyz:XYZ100 | cut | $0 |
-| 01-01 22:50 | 0x102c… | xyz:XYZ100 | cut | $0 |
-| 01-01 22:49 | 0x102c… | xyz:XYZ100 | cut | $0 |
-| 01-01 22:48 | 0x102c… | xyz:XYZ100 | cut | $0 |
+| 01-01 23:20 | 0x102c… | xyz:SP500 | cut | $0 |
+| 01-01 23:18 | 0xb1b6… | [[ETH]] | closed | $0 |
+| 01-01 23:16 | 0x102c… | POPCAT | added | $0 |
+| 01-01 23:12 | 0x102c… | UNI | cut | $0 |
+| 01-01 23:12 | 0x102c… | FARTCOIN | closed | $0 |
+| 01-01 23:10 | 0x696c… | [[BTC]] | cut | $0 |
+| 01-01 23:09 | 0x102c… | xyz:SP500 | cut | $0 |
+| 01-01 23:08 | 0x102c… | xyz:XYZ100 | cut | $0 |
+| 01-01 23:07 | 0x102c… | xyz:XYZ100 | cut | $0 |
+| 01-01 23:06 | 0x102c… | UNI | cut | $0 |
+| 01-01 23:06 | 0x102c… | HEMI | closed | $0 |
+| 01-01 23:05 | 0x4a0b… | [[BTC]] | added | $16 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $498 (-0.4%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
+**Equity:** $498 (-0.5%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
 
 | market | side | size | share of equity |
 |---|---|---|---|
