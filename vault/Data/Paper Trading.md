@@ -59,22 +59,25 @@ Last rebalance: 2027-01-01 21:19 UTC, 1 trades, $0.12 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $489 (-2.2%) · **Exposure:** 0.13x gross, -0.09x net · watching 25 traders
+**Equity:** $489 (-2.2%) · **Exposure:** 0.15x gross, -0.08x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | ADA | short | $2 | -0% |
 | VVV | short | $3 | -1% |
 | AVAX | short | $2 | -0% |
-| [[BTC]] | short | $20 | -4% |
+| [[BTC]] | short | $19 | -4% |
 | [[ETH]] | short | $10 | -2% |
-| NEAR | long | $9 | +2% |
+| NEAR | long | $10 | +2% |
 | ORDI | short | $17 | -4% |
+| xyz:SSI | long | $8 | +2% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 01-02 06:15 | 0x8bae… | xyz:SSI | opened | $8 |
+| 01-02 06:15 | 0x8bae… | xyz:BABA | cut | $0 |
 | 01-02 06:06 | 0x8bae… | ORDI | opened | $17 |
 | 01-02 06:05 | 0xe1b4… | NEAR | cut | $5 |
 | 01-02 06:04 | 0xe1b4… | NEAR | cut | $5 |
@@ -85,8 +88,6 @@ Latest copied moves (UTC):
 | 01-02 05:56 | 0x696c… | PUMP | cut | $58 |
 | 01-02 05:54 | 0x8bae… | xyz:BABA | cut | $0 |
 | 01-02 05:52 | 0x8bae… | xyz:BABA | cut | $0 |
-| 01-02 05:51 | 0x8bae… | xyz:CRUSOE | cut | $0 |
-| 01-02 05:33 | 0x696c… | [[ZEC]] | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
