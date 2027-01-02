@@ -6,7 +6,7 @@ updated: 2027-01-02
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $458 (started at $500, -8.4%) · **Closed trades:** 9, 3 won
+**Equity:** $459 (started at $500, -8.3%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -59,7 +59,7 @@ Last rebalance: 2027-01-01 21:19 UTC, 1 trades, $0.12 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $488 (-2.4%) · **Exposure:** 0.33x gross, -0.26x net · watching 25 traders
+**Equity:** $488 (-2.4%) · **Exposure:** 0.34x gross, -0.27x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -70,12 +70,15 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | NEAR | long | $9 | +2% |
 | ORDI | short | $17 | -4% |
 | xyz:SSI | long | $7 | +1% |
-| [[BTC]] | short | $111 | -23% |
+| [[BTC]] | short | $116 | -24% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 01-02 10:38 | 0x0ddf… | [[BTC]] | added | $97 |
+| 01-02 10:33 | 0x0ddf… | [[BTC]] | added | $94 |
+| 01-02 10:31 | 0x0ddf… | [[BTC]] | added | $93 |
 | 01-02 10:30 | 0x0ddf… | [[BTC]] | added | $92 |
 | 01-02 10:28 | 0x0ddf… | [[BTC]] | added | $88 |
 | 01-02 10:23 | 0x0ddf… | [[BTC]] | added | $87 |
@@ -85,9 +88,6 @@ Latest copied moves (UTC):
 | 01-02 10:16 | 0x0ddf… | [[BTC]] | added | $73 |
 | 01-02 10:15 | 0x0ddf… | [[BTC]] | added | $60 |
 | 01-02 09:52 | 0x0ddf… | [[BTC]] | added | $52 |
-| 01-02 09:48 | 0x0ddf… | [[BTC]] | added | $24 |
-| 01-02 09:47 | 0x0ddf… | [[BTC]] | added | $24 |
-| 01-02 09:46 | 0x0ddf… | [[BTC]] | added | $15 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
