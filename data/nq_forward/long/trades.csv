@@ -1,2 +1,3 @@
 day,attempt,stage,entry_et,exit_et,dir,reason,inst,qty,net_pts,R,usd
 20261218,1,combine,12:00,12:52,long,stop,NQ,1,-59.09,-1.012,-1181.72
+20261231,1,combine,11:30,14:52,short,stop,MNQ,5,-57.05,-1.02,-570.47

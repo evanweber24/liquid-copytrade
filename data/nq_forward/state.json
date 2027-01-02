@@ -1,10 +1,10 @@
 {
  "attempt": 1,
  "stage": "combine",
- "bal": 50860.91268279143,
+ "bal": 50161.209128599396,
  "peak": 50860.91268279143,
  "best": 860.9126827914297,
- "cdays": 7,
+ "cdays": 8,
  "fbal": 0.0,
  "fpeak": 0.0,
  "fdays": 0,
@@ -13,6 +13,6 @@
  "paid": 0.0,
  "fees": 49.0,
  "passes": 0,
- "last_day": 20261230,
+ "last_day": 20261231,
  "history": []
 }

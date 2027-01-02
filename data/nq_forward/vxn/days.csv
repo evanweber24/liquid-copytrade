@@ -6,3 +6,4 @@ day,attempt,stage,size,trades,pnl_usd,worst_usd,balance,event,rule,vxn_pct
 20261228,1,combine,1 NQ,0,0.0,0.0,1850.87,,normal,7.1
 20261229,1,combine,1 NQ,0,0.0,0.0,1850.87,,normal,15.5
 20261230,1,combine,1 NQ,0,0.0,0.0,1850.87,,normal,21.4
+20261231,1,combine,1 NQ,3,-699.7,-759.5,1151.17,,normal,35.7

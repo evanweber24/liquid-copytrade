@@ -5,3 +5,4 @@ day,attempt,stage,size,trades,pnl_usd,worst_usd,balance,event
 20261228,1,eval,2 MNQ,0,0.0,0.0,0.0,
 20261229,1,eval,2 MNQ,0,0.0,0.0,0.0,
 20261230,1,eval,2 MNQ,0,0.0,0.0,0.0,
+20261231,1,eval,2 MNQ,1,-228.19,-228.19,-228.19,

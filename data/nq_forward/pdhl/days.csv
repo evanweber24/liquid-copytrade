@@ -6,3 +6,4 @@ day,attempt,stage,size,trades,pnl_usd,worst_usd,balance,event
 20261228,1,combine,1 NQ,1,5.5,-329.5,-654.84,
 20261229,1,combine,1 NQ,0,0.0,0.0,-654.84,
 20261230,1,combine,1 NQ,1,-664.5,-664.5,-1319.34,
+20261231,1,combine,5 MNQ,4,-122.9,-316.2,-1442.24,
