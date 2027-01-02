@@ -6,7 +6,7 @@ updated: 2027-01-02
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $460 (started at $500, -7.9%) · **Closed trades:** 9, 3 won
+**Equity:** $460 (started at $500, -8.0%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -42,7 +42,7 @@ Every signal from the morning run, plus any trade the 15-minute checker made sin
 ## Account 2: mirror the top traders
 Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone above 7x), at half their exposure and never more than 3x in total. Rebalanced once a day; a market is only traded when it's more than 15% of equity off target. Picked by the overnight backtest research: it was the only approach that made money in both halves of the 158-day test.
 
-**Equity:** $480 (-4.0%) · **Exposure:** 0.81x gross, -0.40x net
+**Equity:** $480 (-4.1%) · **Exposure:** 0.81x gross, -0.40x net
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -59,42 +59,41 @@ Last rebalance: 2027-01-01 21:19 UTC, 1 trades, $0.12 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $490 (-2.0%) · **Exposure:** 0.70x gross, +0.02x net · watching 25 traders
+**Equity:** $490 (-2.0%) · **Exposure:** 0.68x gross, +0.04x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
 | ADA | short | $2 | -0% |
-| VVV | short | $3 | -1% |
-| AVAX | short | $2 | -0% |
 | ORDI | short | $17 | -3% |
 | xyz:SSI | long | $7 | +2% |
-| [[BTC]] | short | $137 | -28% |
 | NEAR | long | $5 | +1% |
 | [[ETH]] | long | $64 | +13% |
 | xyz:SNDK | short | $5 | -1% |
 | PUMP | long | $99 | +20% |
+| [[BTC]] | short | $132 | -27% |
+| AVAX | short | $1 | -0% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
-| 01-02 15:59 | 0x696c… | PUMP | opened | $99 |
-| 01-02 15:57 | 0xe1b4… | [[ZEC]] | opened | $0 |
-| 01-02 15:50 | 0xe1b4… | xyz:MU | opened | $0 |
-| 01-02 15:49 | 0xe1b4… | xyz:SNDK | added | $5 |
-| 01-02 15:48 | 0xe1b4… | xyz:SNDK | cut | $0 |
-| 01-02 15:48 | 0xe1b4… | [[ZEC]] | closed | $0 |
-| 01-02 15:46 | 0xe1b4… | [[ZEC]] | added | $13 |
-| 01-02 15:45 | 0xe1b4… | xyz:SNDK | added | $1 |
-| 01-02 15:45 | 0xe1b4… | [[ZEC]] | added | $11 |
-| 01-02 15:44 | 0xe1b4… | [[ZEC]] | opened | $1 |
-| 01-02 15:43 | 0xb1b6… | [[ETH]] | added | $73 |
-| 01-02 15:42 | 0x102c… | xyz:SP500 | cut | $0 |
+| 01-02 16:15 | 0x102c… | xyz:XYZ100 | added | $0 |
+| 01-02 16:15 | 0x4a0b… | PENGU | cut | $0 |
+| 01-02 16:15 | 0x4a0b… | AVAX | cut | $1 |
+| 01-02 16:15 | 0x4a0b… | ADA | cut | $1 |
+| 01-02 16:14 | 0x4a0b… | xyz:SILVER | closed | $0 |
+| 01-02 16:14 | 0x4a0b… | SUI | closed | $0 |
+| 01-02 16:14 | 0x4a0b… | [[BTC]] | cut | $13 |
+| 01-02 16:13 | 0x4a0b… | VVV | closed | $0 |
+| 01-02 16:13 | 0x4a0b… | SUI | cut | $0 |
+| 01-02 16:13 | 0x4a0b… | PENDLE | closed | $0 |
+| 01-02 16:12 | 0x696c… | PUMP | opened | $98 |
+| 01-02 16:12 | 0x4a0b… | [[SOL]] | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
 
-**Equity:** $497 (-0.6%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
+**Equity:** $497 (-0.5%) · **Exposure:** 0.10x gross, -0.06x net · 25 traders · **Costs paid:** $0.25
 
 | market | side | size | share of equity |
 |---|---|---|---|
