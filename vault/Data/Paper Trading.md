@@ -6,7 +6,7 @@ updated: 2027-01-02
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $459 (started at $500, -8.3%) · **Closed trades:** 9, 3 won
+**Equity:** $458 (started at $500, -8.3%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -71,7 +71,7 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | ADA | short | $0 | -0% |
 | [[SOL]] | short | $4 | -1% |
 | STRK | long | $4 | +1% |
-| [[BTC]] | short | $148 | -30% |
+| [[BTC]] | short | $149 | -30% |
 | [[ETH]] | short | $8 | -2% |
 
 Latest copied moves (UTC):
