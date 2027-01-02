@@ -6,7 +6,7 @@ updated: 2027-01-02
 
 Simulated only. No real orders are placed. Written by the daily job after the data pull.
 
-**Equity:** $458 (started at $500, -8.4%) · **Closed trades:** 9, 3 won
+**Equity:** $459 (started at $500, -8.3%) · **Closed trades:** 9, 3 won
 
 ## Rules
 - Enter only when 4+ top traders hold it and 75%+ agree. Otherwise no trade.
@@ -50,7 +50,7 @@ Holds a blend of what the top 25 traders hold (score-weighted, skipping anyone a
 | xyz:XYZ100 | short | $86 | -18% |
 | [[BTC]] | short | $87 | -18% |
 | [[ETH]] | long | $20 | +4% |
-| [[HYPE]] | short | $99 | -21% |
+| [[HYPE]] | short | $98 | -20% |
 | xyz:PURRDAT | long | $77 | +16% |
 | STRK | long | $1 | +0% |
 
@@ -68,26 +68,26 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | AVAX | short | $2 | -0% |
 | [[ETH]] | short | $10 | -2% |
 | NEAR | long | $10 | +2% |
-| ORDI | short | $17 | -4% |
+| ORDI | short | $17 | -3% |
 | xyz:SSI | long | $7 | +2% |
-| [[BTC]] | short | $124 | -25% |
+| [[BTC]] | short | $126 | -26% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 01-02 11:47 | 0x0ddf… | [[BTC]] | added | $107 |
+| 01-02 11:44 | 0x58d1… | xyz:BRENTOIL | closed | $0 |
+| 01-02 11:43 | 0x58d1… | xyz:BRENTOIL | opened | $0 |
+| 01-02 11:42 | 0x58d1… | xyz:CL | closed | $0 |
+| 01-02 11:41 | 0x58d1… | xyz:CL | added | $0 |
+| 01-02 11:40 | 0x58d1… | xyz:CL | opened | $0 |
+| 01-02 11:40 | 0x0ddf… | [[BTC]] | added | $106 |
+| 01-02 11:39 | 0x0a39… | [[HYPE]] | closed | $0 |
 | 01-02 11:33 | 0x0ddf… | [[BTC]] | added | $105 |
 | 01-02 11:32 | 0x0a39… | [[HYPE]] | cut | $0 |
 | 01-02 11:31 | 0x0a39… | [[HYPE]] | cut | $0 |
 | 01-02 11:29 | 0x0a39… | [[HYPE]] | opened | $0 |
-| 01-02 11:27 | 0x0ddf… | [[BTC]] | added | $105 |
-| 01-02 11:21 | 0x0ddf… | [[BTC]] | added | $104 |
-| 01-02 11:16 | 0x0ddf… | [[BTC]] | added | $103 |
-| 01-02 11:10 | 0x0ddf… | [[BTC]] | added | $102 |
-| 01-02 11:04 | 0x0ddf… | [[BTC]] | added | $101 |
-| 01-02 10:56 | 0x0ddf… | [[BTC]] | added | $100 |
-| 01-02 10:52 | 0x0ddf… | [[BTC]] | added | $99 |
-| 01-02 10:49 | 0x0ddf… | [[BTC]] | added | $97 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
@@ -101,7 +101,7 @@ Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharp
 | xyz:EWY | long | $0 | +0% |
 | [[ZEC]] | short | $2 | -0% |
 | xyz:SKHX | long | $2 | +0% |
-| xyz:CL | short | $19 | -4% |
+| xyz:CL | short | $18 | -4% |
 | PURR | short | $5 | -1% |
 | xyz:SKHY | short | $2 | -0% |
 | [[HYPE]] | short | $9 | -2% |
