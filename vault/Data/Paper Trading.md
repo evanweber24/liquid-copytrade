@@ -59,7 +59,7 @@ Last rebalance: 2027-01-01 21:19 UTC, 1 trades, $0.12 in fees and slippage
 ## Account 3: copy new trades within a minute
 Never adopts positions a trader already held. Each of the top 25 traders gets 1/25 of our equity; when one opens, adds, cuts or closes a position, we do the same share within about a minute, at our own (later) price. Total exposure capped at 3x. Charged Hyperliquid's 0.045% fee plus order-book cost since 12-18 20:20 UTC (Liquid-style 0.095% before), to compare fast copying with Account 4 at the same cost.
 
-**Equity:** $491 (-1.9%) · **Exposure:** 0.24x gross, +0.09x net · watching 25 traders
+**Equity:** $490 (-1.9%) · **Exposure:** 0.23x gross, +0.08x net · watching 25 traders
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -67,14 +67,15 @@ Never adopts positions a trader already held. Each of the top 25 traders gets 1/
 | VVV | short | $3 | -1% |
 | AVAX | short | $2 | -0% |
 | NEAR | long | $11 | +2% |
-| PUMP | long | $72 | +15% |
 | [[BTC]] | short | $20 | -4% |
 | [[ETH]] | short | $10 | -2% |
+| PUMP | long | $65 | +13% |
 
 Latest copied moves (UTC):
 
 | time | trader | market | what they did | our size after |
 |---|---|---|---|---|
+| 01-02 05:07 | 0x696c… | PUMP | cut | $65 |
 | 01-02 04:37 | 0x4a0b… | [[ETH]] | added | $10 |
 | 01-02 04:37 | 0x4a0b… | [[BTC]] | added | $20 |
 | 01-02 04:35 | 0x4a0b… | [[ETH]] | added | $7 |
@@ -86,7 +87,6 @@ Latest copied moves (UTC):
 | 01-02 02:52 | 0x102c… | xyz:SP500 | added | $0 |
 | 01-02 02:51 | 0x102c… | xyz:SP500 | added | $0 |
 | 01-02 02:00 | 0x102c… | SUPER | cut | $0 |
-| 01-02 01:59 | 0x102c… | TURBO | closed | $0 |
 
 ## Account 4: low-fee copy of the stricter picks
 Top 25 traders with 90-day return 20%+ and drawdown 10% or less, ranked by Sharpe. Each trader is scaled by their own usual position size (30-day median), not their account value. Adjusts every 4 hours, only markets more than 3% off target. Charged Hyperliquid's 0.045% fee plus each market's order-book cost. Total exposure capped at 3x.
