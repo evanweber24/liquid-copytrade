@@ -5,8 +5,8 @@ tags: [data, paper]
 
 Paper only. Account 4's idea run the way it was backtested: every trader's usual size is checked against what they really hold, and trader data is refreshed separately. Code: `src/lcr/account5.py`.
 
-**Equity:** $485.92 (-2.8% from $500) · **Exposure:** 0.43x gross, -0.30x net · 25 traders · **Costs paid:** $1.62
-Started 2026-12-22 04:36 UTC. Average exposure so far 0.56x. Updated 2027-01-01 20:45 UTC.
+**Equity:** $494.08 (-1.2% from $500) · **Exposure:** 0.37x gross, -0.24x net · 25 traders · **Costs paid:** $1.66
+Started 2026-12-22 04:36 UTC. Average exposure so far 0.55x. Updated 2027-01-02 00:45 UTC.
 
 | market | side | size | share of equity |
 |---|---|---|---|
@@ -21,12 +21,12 @@ Started 2026-12-22 04:36 UTC. Average exposure so far 0.56x. Updated 2027-01-01 
 | xyz:EWY | long | $15 | +3% |
 | xyz:META | long | $1 | +0% |
 | VVV | short | $0 | -0% |
-| BTC | short | $15 | -3% |
-| ETH | short | $21 | -4% |
+| BTC | short | $14 | -3% |
+| ETH | short | $20 | -4% |
 | PONS | short | $1 | -0% |
 | PURR | short | $20 | -4% |
-| NEAR | short | $22 | -5% |
+| NEAR | short | $21 | -4% |
 | xyz:SPCX | long | $1 | +0% |
-| xyz:SOXL | short | $32 | -7% |
-| XPL | short | $21 | -4% |
-| HYPE | short | $14 | -3% |
+| HYPE | short | $44 | -9% |
+| XPL | long | $0 | +0% |
+| xyz:SOXL | short | $3 | -1% |
