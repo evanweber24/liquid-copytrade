@@ -1,33 +1,33 @@
 ---
 address: 0xaf6f7a06f7bfb3bdf7bcd2c751564f4990d1efc7
-score: 44
-updated: 2026-12-21
+score: 26
+updated: 2027-01-02
 tags: [trader, ranked]
 ---
 # 0xaf6f…efc7
 
 `0xaf6f7a06f7bfb3bdf7bcd2c751564f4990d1efc7` · [Hyperliquid explorer](https://app.hyperliquid.xyz/explorer/address/0xaf6f7a06f7bfb3bdf7bcd2c751564f4990d1efc7)
 
-**Passes all filters, rank 25** (updated [[Data 2026-12-21]])
+**Passes all filters, rank 36** (updated [[Data 2027-01-02]])
 
 | | |
 |---|---|
-| Score | 44 / 100 |
-| Return 7d / 30d / 90d | 3.0% / 31.4% / 42% |
-| PnL 90d / all time | $105,388 / $377,434 |
-| Sharpe-like (90d) | 3.5 |
-| Drawdown 90d (theirs / at your 2.5x) | 7% / 3% |
-| Leverage now | 4.9x |
-| Trades (30d) | 80 |
-| Typical account | $297,876 |
-| Money in/out (30d) | $-201,130 |
+| Score | 26 / 100 |
+| Return 7d / 30d / 90d | 3.0% / 11.5% / 31% |
+| PnL 90d / all time | $82,063 / $350,754 |
+| Sharpe-like (90d) | 2.3 |
+| Drawdown 90d (theirs / at your 2.5x) | 14% / 4% |
+| Leverage now | 8.2x |
+| Trades (30d) | 182 |
+| Typical account | $274,304 |
+| Money in/out (30d) | $0 |
 
 ## Open positions
 | market | side | size | leverage |
 |---|---|---|---|
-| [[BTC]] | short | $157,066 | 20x |
-| [[ZEC]] | short | $74,326 | 10x |
-| HYPE | long | $61,074 | 3x |
+| [[BTC]] | short | $260,024 | 20x |
+| VVV | short | $19,029 | 3x |
+| ZEC | short | $14,263 | 10x |
 
 ## History
 <!-- history: one row per day, newest last -->
@@ -38,3 +38,4 @@ tags: [trader, ranked]
 | 2026-12-19 | 46 | 3.1% | 27.3% | 39% | 3% | 6.5x | 3 |
 | 2026-12-20 | 45 | 3.5% | 25.7% | 39% | 3% | 6.4x | 3 |
 | 2026-12-21 | 44 | 3.0% | 31.4% | 42% | 3% | 4.9x | 3 |
+| 2027-01-02 | 26 | 3.0% | 11.5% | 31% | 4% | 8.2x | 3 |

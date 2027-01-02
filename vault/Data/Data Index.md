@@ -1,44 +1,45 @@
 ---
 tags: [data-index]
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 # Data Index
 
 Written automatically every morning by the daily data job. Don't edit files in `Data/` by hand: they get rewritten. Put your own notes elsewhere and link to these.
 
-**Latest:** [[Data 2026-12-30]] · [[Paper Trading]]
+**Latest:** [[Data 2027-01-02]] · [[Paper Trading]]
 
 ## Ranked today
 - [[0x6fdc…e930]]
 - [[0xd24e…73b4]]
 - [[0x7c27…c626]]
-- [[0xb1b6…36df]]
-- [[0x8ec2…d981]]
-- [[0x29e1…e415]]
-- [[0x5366…2b1c]]
-- [[Penision Fund (0x0ddf)]]
-- [[0x8eef…d985]]
+- [[0xde29…5232]]
+- [[0xc9b2…481e]]
+- [[0x4a0b…e13a]]
 - [[0x605f…8011]]
+- [[0xf92d…9b74]]
+- [[0x29e1…e415]]
+- [[0x1f88…8609]]
+- [[Penision Fund (0x0ddf)]]
+- [[highlightreel (0x66fc)]]
+- [[0x9b5a…053c]]
+- [[0x8eef…d985]]
+- [[0x4a96…500e]]
+- [[0xb798…4fbf]]
+- [[0x67ab…fdc1]]
+- [[0xcf53…ee11]]
 - [[0x21c4…bd57]]
-- [[0xb133…6b2e]]
-- [[0xc960…d3a5]]
-- [[0xd14d…7b78]]
-- [[0x8bae…ab6d]]
-- [[0x0905…a80e]]
-- [[0xbe19…8bd1]]
-- [[0xc360…bda0]]
-- [[0x0a39…6312]]
-- [[0x0044…dc04]]
-- [[0xacb6…efbd]]
-- [[0xb3fe…495f]]
+- [[0x001a…fef6]]
+- [[0x30d2…27c5]]
+- [[0x21c6…323c]]
+- [[0xa26b…2f4a]]
 - [[0x7991…e3a2]]
-- [[0x86f2…2c39]]
-- [[0xcac1…dae8]]
+- [[0x6434…cdd5]]
 
 ## Signals today
-- none
+- [[BTC]] (short)
+- [[HYPE]] (short)
 
-## All trader notes (98)
+## All trader notes (105)
 - [[0x001a…fef6]]
 - [[0x0044…dc04]]
 - [[0x0133…1ab0]]
@@ -57,6 +58,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x29e1…e415]]
 - [[0x2a30…eca4]]
 - [[0x300b…060f]]
+- [[0x30d2…27c5]]
 - [[0x314d…58dd]]
 - [[0x3923…0dab]]
 - [[0x3c16…7e92]]
@@ -65,6 +67,7 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0x418a…8888]]
 - [[0x4a0b…e13a]]
 - [[0x4a70…cf32]]
+- [[0x4a96…500e]]
 - [[0x4d79…8bd2]]
 - [[0x4deb…1371]]
 - [[0x4fe1…2548]]
@@ -118,13 +121,17 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[0xc960…d3a5]]
 - [[0xc9b2…481e]]
 - [[0xcac1…dae8]]
+- [[0xcf53…ee11]]
 - [[0xd14d…7b78]]
+- [[0xd193…d6fd]]
 - [[0xd24e…73b4]]
+- [[0xd901…d975]]
 - [[0xdab9…80a0]]
 - [[0xde29…5232]]
 - [[0xe1b4…9d8a]]
 - [[0xe653…e6d2]]
 - [[0xee85…4a47]]
+- [[0xf141…a01d]]
 - [[0xf642…9016]]
 - [[0xf92d…9b74]]
 - [[0xf94b…82d5]]
@@ -135,12 +142,13 @@ Written automatically every morning by the daily data job. Don't edit files in `
 - [[Penision Fund (0x0ddf)]]
 - [[ddan330 (0x102c)]]
 - [[eht (0x22c6)]]
+- [[highlightreel (0x66fc)]]
 - [[scaleup100x (0xccd7)]]
 - [[zimbabwe trade (0x93ab)]]
 
 ## Market notes (5)
-- [[BTC]] (not a signal today)
+- [[BTC]]
 - [[ETH]] (not a signal today)
-- [[HYPE]] (not a signal today)
+- [[HYPE]]
 - [[SOL]] (not a signal today)
 - [[ZEC]] (not a signal today)
